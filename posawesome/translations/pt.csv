@@ -23,7 +23,9 @@ DocType: POS Offer,Apply Rule On Item Group,Aplicar Regra no Grupo do Item
 DocType: POS Offer,Apply Type,Aplicar Tipo
 DocType: POS Offer,Auto Apply,Auto Aplicar
 Custom Field - label: POS Profile-posa_allow_delete,Auto Delete Draft Invoice,Auto Apagar Factura Rascunho
+Custom Field - label: POS Profile-posa_allow_delete_offline_invoice,Allow Delete Offline Invoice,Permitir Apagar Faturas Offline
 Custom Field - label: POS Profile-posa_auto_set_batch,Auto Set Batch,Auto Definir Lote
+Custom Field - label: POS Profile-posa_allow_price_list_rate_change,Allow Price List Rate Change,Permitir Alterar Preço da Lista
 DocType: POS Offer,Brand,Marca
 DocType: POS Opening Shift,Cancelled,Cancelado
 Custom Field - label: POS Profile-posa_cash_mode_of_payment,Cash Mode of Payment,Modo de Pagamento em Dinheiro
@@ -136,7 +138,6 @@ apps/posawesome/posawesome/posawesome/api/posapp.py,Invoice {0} Deleted,Factura 
 DocType: POS Offer,Title,Titulo
 DocType: POS Closing Shift,Total Quantity,Quantidade Total
 DocType: POS Offer,Transaction,Transação
-Custom Field - label: Item Barcode-posa_uom,UOM,UDM
 Custom Field - label: POS Profile-posa_local_storage,Use Browser Local Storage,Use o armazenamento local do navegador
 Custom Field - label: POS Profile-use_cashback,Use Cashback,Use Cashback
 Custom Field - label: POS Profile-use_customer_credit,Use Customer Credit,Usar Credito de Cliente
@@ -146,4 +147,4 @@ DocType: POS Offer,Valid Upto,Valido Até
 DocType: POS Offer,Warehouse,Armazém
 apps/posawesome/posawesome/posawesome/page/posapp/posapp.js,is Offer,é Oferta
 apps/posawesome/posawesome/posawesome/page/posapp/posapp.js,Type,Tipo
-apps/posawesome/posawesome/posawesome/page/posapp/posapp.js,Total Qty,Qtd Total
+apps/posawesome/posawesome/posawesome/page/posapp/posapp.js,Total Qty,Qtd TotalCustom Field - label: POS Profile-posa_create_only_sales_order,Create Only Sales Order,Criar Apenas Ordem de Venda

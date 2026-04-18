@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
-import frappe
 
-__version__ = "6.3.0"
+try:
+	import frappe
+except ModuleNotFoundError:  # pragma: no cover - frappe may not be installed during setup
+	frappe = None
+
+__version__ = "15.3.50"
 
 
 def console(*data):
-    frappe.publish_realtime("toconsole", data, user=frappe.session.user)
+	if frappe:
+		frappe.publish_realtime("toconsole", data, user=frappe.session.user)
