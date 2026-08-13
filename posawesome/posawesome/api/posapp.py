@@ -12,11 +12,8 @@ from erpnext.stock.get_item_details import get_item_details
 from erpnext.accounts.doctype.pos_profile.pos_profile import get_item_groups
 from frappe.utils.background_jobs import enqueue
 from erpnext.accounts.party import get_party_bank_account
-from erpnext.stock.doctype.batch.batch import (
-    get_batch_no,
-    get_batch_qty,
-    set_batch_nos,
-)
+from erpnext.stock.doctype.batch.batch import get_batch_qty
+
 from erpnext.accounts.doctype.payment_request.payment_request import (
     get_dummy_message,
     get_existing_payment_request_amount,
@@ -674,6 +671,54 @@ def submit_invoice(invoice, data):
     return {"name": invoice_doc.name, "status": invoice_doc.docstatus}
 
 
+def _auto_select_batch(item_code, warehouse, qty, throw, serial_no=None):
+    """Select an available batch for an outgoing item using ERPNext v16 APIs.
+
+    Replaces the removed erpnext ``get_batch_no(item_code, warehouse, qty, throw)``.
+    ``get_batches`` returns available batches ordered by expiry; we pick the
+    oldest batch with sufficient quantity. The Serial/Batch Bundle is then
+    auto-created by ERPNext's stock controller (Stock Settings >
+    auto_create_serial_and_batch_bundle_for_outward).
+    """
+    available = get_batch_qty(item_code=item_code, warehouse=warehouse) or []
+    for row in available:
+        if flt(row.get("qty")) >= flt(qty):
+            return row.get("batch_no")
+    if throw:
+        frappe.throw(
+            _("No batch available for item {0} in warehouse {1} with quantity {2}").format(
+                item_code, warehouse, qty
+            ),
+            title=_("Batch Not Available"),
+        )
+    return None
+
+
+def set_batch_nos(doc, warehouse_field, throw=False):
+    """Automatically select ``batch_no`` for outgoing items in doc.items.
+
+    Reimplements erpnext.stock.doctype.batch.batch.set_batch_nos, which was
+    removed in ERPNext v16 (batch handling moved to Serial and Batch Bundles).
+    """
+    for d in doc.items:
+        qty = d.get("stock_qty") or d.get("qty") or 0
+        has_batch_no = frappe.db.get_value("Item", d.item_code, "has_batch_no")
+        warehouse = d.get(warehouse_field, None)
+        if has_batch_no and warehouse and qty > 0:
+            if not d.batch_no:
+                d.batch_no = _auto_select_batch(
+                    d.item_code, warehouse, qty, throw, d.get("serial_no")
+                )
+            else:
+                batch_qty = get_batch_qty(batch_no=d.batch_no, warehouse=warehouse)
+                if flt(batch_qty, d.precision("qty")) < flt(qty, d.precision("qty")):
+                    frappe.throw(
+                        _(
+                            "Row #{0}: The batch {1} has only {2} qty. Please select another batch which has {3} qty available or split the row into multiple rows, to deliver/issue from multiple batches"
+                        ).format(d.idx, d.batch_no, batch_qty, qty)
+                    )
+
+
 def set_batch_nos_for_bundels(doc, warehouse_field, throw=False):
     """Automatically select `batch_no` for outgoing items in item table"""
     for d in doc.packed_items:
@@ -682,7 +727,7 @@ def set_batch_nos_for_bundels(doc, warehouse_field, throw=False):
         warehouse = d.get(warehouse_field, None)
         if has_batch_no and warehouse and qty > 0:
             if not d.batch_no:
-                d.batch_no = get_batch_no(
+                d.batch_no = _auto_select_batch(
                     d.item_code, warehouse, qty, throw, d.serial_no
                 )
             else:
