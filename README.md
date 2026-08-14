@@ -49,14 +49,27 @@
 
 One-click installing available if you are hosting on FC from [here](https://frappecloud.com/marketplace/apps/posawesome)
 
-#### Self Hosting:
+ #### Self Hosting:
+ 
+ 1. `bench get-app branch version-14 https://github.com/yrestom/POS-Awesome.git`
+ 2. `bench setup requirements`
+ 3. `bench build --app posawesome`
+ 4. `bench restart`
+ 5. `bench --site [your.site.name] install-app posawesome`
+ 6. `bench --site [your.site.name] migrate`
+ 
+#### ERPNext v16
 
-1. `bench get-app branch version-14 https://github.com/yrestom/POS-Awesome.git`
-2. `bench setup requirements`
-3. `bench build --app posawesome`
-4. `bench restart`
-5. `bench --site [your.site.name] install-app posawesome`
-6. `bench --site [your.site.name] migrate`
+The `v16` branch tracks the upstream `develop` branch with the compatibility
+fixes required for ERPNext v16 (most notably the batch/serial handling that
+moved to Serial and Batch Bundles). Install it with:
+
+```
+bench get-app posawesome https://github.com/albannatech/POS-Awesome.git --branch v16
+bench setup requirements
+bench --site [your.site.name] install-app posawesome
+bench --site [your.site.name] migrate
+```
 
 ---
 
