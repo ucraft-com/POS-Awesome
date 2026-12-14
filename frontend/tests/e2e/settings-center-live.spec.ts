@@ -63,6 +63,7 @@ for (const width of [1440, 390]) {
 			"posa_show_customer_balance",
 			"custom_allow_create_quotation",
 			"posa_enable_return_validity",
+			"posa_allow_delete_offline_invoice",
 			"posa_allow_user_to_edit_rate",
 			"posa_allow_multi_currency",
 			"posa_allow_make_new_payments",
@@ -77,6 +78,18 @@ for (const width of [1440, 390]) {
 			await page.getByRole("searchbox").fill(field);
 			await page.locator(".edit-flag input").click();
 		}
+		await page
+			.getByRole("searchbox")
+			.fill("posa_offline_cashier_access_hours");
+		const hours = page.getByRole("spinbutton");
+		const oldHours = await hours.inputValue();
+		for (const invalid of ["0", "1.5", "169"]) {
+			await hours.fill(invalid);
+			await expect(
+				page.getByRole("button", { name: "Review changes" }),
+			).toBeDisabled();
+		}
+		await hours.fill(oldHours === "168" ? "1" : "168");
 		let linksChanged = 0;
 		for (const field of [
 			"posa_cash_mode_of_payment",
@@ -128,8 +141,11 @@ for (const width of [1440, 390]) {
 		await expect(page.getByRole("dialog")).toContainText(
 			"→ " + newDiscount,
 		);
+		await expect(page.getByRole("dialog")).toContainText(
+			"pending invoices",
+		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			20 + linksChanged,
+			22 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

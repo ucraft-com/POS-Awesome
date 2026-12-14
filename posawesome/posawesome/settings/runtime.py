@@ -4,6 +4,8 @@ from decimal import Decimal
 
 import frappe
 
+from posawesome.posawesome.api.offline_cashier import ACCESS_HOURS_FIELD, MAX_ACCESS_HOURS
+
 DOCTYPE = "POS Awesome Profile Settings"
 LAYOUT_FLAGS = frozenset(
     {
@@ -93,6 +95,19 @@ EXPRESSION_DEPENDENCIES = {
     "posa_default_payment_currency": "posa_enable_multi_currency_payments",
     "posa_enable_multi_currency_change": "posa_enable_multi_currency_payments",
 }
+OFFLINE_FIELDS = frozenset(
+    {
+        "posa_allow_delete",
+        "posa_allow_delete_offline_invoice",
+        "posa_allow_offline_customer_credit",
+        "posa_allow_offline_sale_without_stock_verification",
+        "posa_allow_submissions_in_background_job",
+        "posa_local_storage",
+        "posa_offline_cache_max_age_hours",
+        "posa_offline_cashier_access_hours",
+        "posa_offline_stale_cache_action",
+    }
+)
 RETURN_FIELDS = frozenset(
     {
         "custom_allow_create_quotation",
@@ -130,15 +145,21 @@ SALES_FIELDS = frozenset(
         "posa_use_percentage_discount",
     }
 )
-DECIMAL_FIELDS = {"posa_max_discount_allowed": "Float", "posa_minimum_margin_percentage": "Percent"}
+DECIMAL_FIELDS = {
+    "posa_offline_cache_max_age_hours": "Float",
+    "posa_max_discount_allowed": "Float",
+    "posa_minimum_margin_percentage": "Percent",
+}
 SCAN_TYPE = "posa_camera_scan_type"
 SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
 SELECT_OPTIONS = {
+    "posa_offline_stale_cache_action": ("Warn", "Block"),
     SCAN_TYPE: SCAN_OPTIONS,
     "posa_below_cost_action": ("Block", "POS Supervisor Override", "Warning Only"),
     "posa_missing_cost_action": ("Allow", "Block"),
 }
 INTEGER_FIELDS = {
+    ACCESS_HOURS_FIELD,
     "posa_return_validity_days",
     "posa_hot_catalog_limit",
     "posa_search_limit",
@@ -165,6 +186,7 @@ PROFILE_FLAGS = (
     | STOCK_FIELDS
     | CUSTOMER_FIELDS
     | PAYMENT_FIELDS
+    | OFFLINE_FIELDS
     | RETURN_FIELDS
     | SALES_FIELDS
 )
@@ -196,6 +218,8 @@ def valid_value(key, value):
     if key in DECIMAL_FIELDS:
         # Preserve historical values on reads. New edits must fit decimal(21,9).
         return type(value) in (float, int) and -(10**12) < value < 10**12
+    if key == ACCESS_HOURS_FIELD:
+        return type(value) is int and 1 <= value <= MAX_ACCESS_HOURS
     if key in INTEGER_FIELDS:
         return type(value) is int and 0 <= value <= 2147483647
     return type(value) in (int, bool) and value in (0, 1)
@@ -223,6 +247,7 @@ def available_groups(meta):
         ("payments_migrated", PAYMENT_FIELDS),
         ("sales_migrated", SALES_FIELDS),
         ("returns_migrated", RETURN_FIELDS),
+        ("offline_migrated", OFFLINE_FIELDS),
     ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
@@ -261,7 +286,7 @@ def checkout_profile(profile):
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
     # Keep each group aligned with native server permissions and invoice validation.
-    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS, RETURN_FIELDS):
+    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS, RETURN_FIELDS, OFFLINE_FIELDS):
         if any(profile.get(key) != values[key] for key in group.intersection(values)):
             for key in group:
                 values.pop(key, None)

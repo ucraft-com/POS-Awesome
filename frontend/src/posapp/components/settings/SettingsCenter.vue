@@ -101,6 +101,13 @@
 						)
 					}}
 				</p>
+				<p v-if="edits.some((row) => row.category === 'offline')">
+					{{
+						__(
+							"Saving keeps pending invoices and cached data on this device. Cashier access duration changes the next time access is prepared online.",
+						)
+					}}
+				</p>
 				<p v-if="saveError" role="alert" class="settings-error">{{ saveError }}</p>
 				<button :disabled="saving" @click="review?.close()">{{ __("Back to editing") }}</button>
 				<button :disabled="saving || invalid || !dirty || !online" class="review" @click="save">
@@ -183,10 +190,10 @@
 									"
 									class="edit-number"
 									type="number"
-									min="0"
+									:min="row.minimum ?? 0"
 									:max="
 										row.type === 'Int'
-											? 2147483647
+											? (row.maximum ?? 2147483647)
 											: row.field === 'posa_max_discount_allowed'
 												? 100
 												: undefined
@@ -300,11 +307,17 @@ const numberError = computed(() => {
 	for (const row of edits.value) {
 		const value = draft.value[row.field];
 		if (typeof value !== "number") continue;
+		if (
+			row.minimum != null &&
+			row.maximum != null &&
+			(!Number.isInteger(value) || value < row.minimum || value > row.maximum)
+		)
+			return "Enter a whole number of hours within the cashier access range shown in the setting.";
 		if (row.type === "Int" && (!Number.isInteger(value) || value < 0 || value > 2147483647))
 			return "Enter whole numbers from 0 to 2147483647.";
 		if (row.type === "Float" || row.type === "Percent") {
 			if (!Number.isFinite(value) || value < 0 || value >= 1e12 || Number(value.toFixed(9)) !== value)
-				return "Enter a nonnegative percentage below one trillion with up to nine decimal places.";
+				return "Enter a nonnegative number below one trillion with up to nine decimal places.";
 			if (row.field === "posa_max_discount_allowed" && value > 100)
 				return "Maximum discount cannot exceed 100%.";
 		}

@@ -6,6 +6,7 @@ from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
     CUSTOMER_FIELDS,
     LAYOUT_FLAGS,
+    OFFLINE_FIELDS,
     PAYMENT_FIELDS,
     PRINT_FLAGS,
     RETURN_FIELDS,
@@ -37,6 +38,10 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def offline_report():
+    return _report(OFFLINE_FIELDS)
 
 
 def returns_report():

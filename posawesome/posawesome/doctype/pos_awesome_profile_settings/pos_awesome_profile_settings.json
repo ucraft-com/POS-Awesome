@@ -93,7 +93,17 @@
   "posa_default_sales_order",
   "posa_enable_return_validity",
   "posa_return_validity_days",
-  "returns_migrated"
+  "returns_migrated",
+  "posa_allow_delete",
+  "posa_allow_delete_offline_invoice",
+  "posa_allow_offline_customer_credit",
+  "posa_allow_offline_sale_without_stock_verification",
+  "posa_allow_submissions_in_background_job",
+  "posa_local_storage",
+  "posa_offline_cache_max_age_hours",
+  "posa_offline_cashier_access_hours",
+  "posa_offline_stale_cache_action",
+  "offline_migrated"
  ],
  "fields": [
   {
@@ -638,6 +648,68 @@
    "fieldname": "returns_migrated",
    "fieldtype": "Check",
    "label": "Returns and orders migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_delete",
+   "fieldtype": "Check",
+   "label": "Auto Delete Draft Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_delete_offline_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Delete Offline Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_offline_customer_credit",
+   "fieldtype": "Check",
+   "label": "Allow Customer Credit Redemption Offline",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_offline_sale_without_stock_verification",
+   "fieldtype": "Check",
+   "label": "Allow Offline Sale Without Stock Verification",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_submissions_in_background_job",
+   "fieldtype": "Check",
+   "label": "Allow Submissions in background job",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_local_storage",
+   "fieldtype": "Check",
+   "label": "Use Browser Local Storage",
+   "default": "1"
+  },
+  {
+   "fieldname": "posa_offline_cache_max_age_hours",
+   "fieldtype": "Float",
+   "label": "Offline Cache Maximum Age (Hours)",
+   "default": "24"
+  },
+  {
+   "fieldname": "posa_offline_cashier_access_hours",
+   "fieldtype": "Int",
+   "label": "Offline Cashier Access Duration (Hours)",
+   "default": "24"
+  },
+  {
+   "fieldname": "posa_offline_stale_cache_action",
+   "fieldtype": "Select",
+   "label": "Offline Stale Cache Action",
+   "options": "Warn\nBlock"
+  },
+  {
+   "fieldname": "offline_migrated",
+   "fieldtype": "Check",
+   "label": "Offline and recovery migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

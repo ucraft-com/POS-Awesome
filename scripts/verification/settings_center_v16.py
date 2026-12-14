@@ -63,6 +63,7 @@ def verify_backfill(doc):
         record.printing_migrated
         == record.catalog_migrated
         == record.stock_migrated
+        == record.offline_migrated
         == record.returns_migrated
         == record.sales_migrated
         == record.payments_migrated
@@ -158,6 +159,19 @@ def verify_backfill(doc):
     config = get_settings(doc.name, doc.company)
     assert next(row for row in config["settings"] if row["field"] == "posa_allow_item_exchange")["read_only"]
     frappe.db.rollback()
+    age = "posa_offline_cache_max_age_hours"
+    credit_policy = "posa_allow_offline_customer_credit"
+    frappe.db.set_value(DOCTYPE, name, {"offline_migrated": 0, age: 24, credit_policy: 1})
+    frappe.db.set_value("POS Profile", doc.name, {age: 0, credit_policy: 0})
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, [age, credit_policy]) == (0, 0)
+    frappe.db.set_value(DOCTYPE, name, credit_policy, 1)
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(credit_policy) == 0
+    frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
     desired = {**dict.fromkeys(PRINT_FLAGS, 0), "posa_open_print_in_new_tab": 1}
@@ -220,6 +234,7 @@ def run(site="pos.localhost"):
                     "payments",
                     "sales",
                     "returns",
+                    "offline",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -241,6 +256,8 @@ def run(site="pos.localhost"):
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
         change.update(
+            posa_offline_stale_cache_action="Block",
+            posa_offline_cache_max_age_hours=2.5,
             posa_below_cost_action="POS Supervisor Override",
             posa_missing_cost_action="Block",
             posa_minimum_margin_percentage=125.25,
@@ -255,6 +272,11 @@ def run(site="pos.localhost"):
         if "posa_allow_item_exchange" in change:
             change["posa_allow_item_exchange"] = 1
         for invalid in (
+            {"posa_offline_cashier_access_hours": 0},
+            {"posa_offline_cashier_access_hours": 169},
+            {"posa_offline_stale_cache_action": "Ignore"},
+            {"posa_offline_cache_max_age_hours": -1},
+            {"clear_cache": 1},
             {"posa_allow_return": 0, "posa_allow_item_exchange": 1},
             {"posa_return_validity_days": -1},
             {"posa_return_validity_days": 2147483647},

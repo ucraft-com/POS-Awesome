@@ -29,7 +29,7 @@ const url = "http://127.0.0.1:" + server.address().port;
 const dir = mkdtempSync("/tmp/layout-profile-");
 const launch = () => chromium.launchPersistentContext(dir, { headless: true });
 let ctx = await launch();
-const keys = [
+const layoutKeys = [
 	"posa_display_item_code",
 	"posa_display_discount_percentage",
 	"posa_display_discount_amount",
@@ -39,6 +39,18 @@ const keys = [
 	"posa_input_qty",
 	"posa_new_line",
 ];
+const offlineKeys = [
+	"posa_allow_delete",
+	"posa_allow_delete_offline_invoice",
+	"posa_allow_offline_customer_credit",
+	"posa_allow_offline_sale_without_stock_verification",
+	"posa_allow_submissions_in_background_job",
+	"posa_local_storage",
+	"posa_offline_cache_max_age_hours",
+	"posa_offline_cashier_access_hours",
+	"posa_offline_stale_cache_action",
+];
+const keys = [...layoutKeys, ...offlineKeys];
 const stop = () => {
 	server.close();
 	server.closeAllConnections();
@@ -88,7 +100,11 @@ try {
 		).json()
 	).message;
 	assert.equal(layout.pos_opening_shift.name, data.pos_opening_shift.name);
-	for (const key of keys) {
+	for (const key of offlineKeys) {
+		assert.notEqual(data.pos_profile[key], undefined, key);
+		assert.equal(layout.pos_profile[key], undefined, key);
+	}
+	for (const key of layoutKeys) {
 		assert([0, 1].includes(data.pos_profile[key]));
 		assert.equal(layout.pos_profile[key], data.pos_profile[key]);
 	}
@@ -118,7 +134,7 @@ try {
 	const actual = await read(p);
 	assert.deepEqual(actual, expected);
 	console.log(
-		"Offline restart matched all eight switches, profile and opening shift.",
+		"Offline restart matched eight layout switches, nine offline settings, profile and opening shift.",
 	);
 } finally {
 	await ctx.close();

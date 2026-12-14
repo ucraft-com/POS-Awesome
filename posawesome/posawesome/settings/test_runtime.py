@@ -29,6 +29,7 @@ class TestLayoutResolution(unittest.TestCase):
                     "payments_migrated",
                     "sales_migrated",
                     "returns_migrated",
+                    "offline_migrated",
                 }
             ),
             as_dict=True,
@@ -170,3 +171,25 @@ class TestLayoutResolution(unittest.TestCase):
         row["posa_allow_return_without_invoice"] = 1
         runtime.checkout_profile(self.profile)
         self.profile.set.assert_not_called()
+
+    @patch.object(runtime, "frappe")
+    def test_offline_permissions_require_a_complete_matching_group(self, api):
+        self.profile.meta.get_field.side_effect = lambda key: SimpleNamespace(
+            fieldtype=runtime.field_type(key), is_virtual=0, options="Warn\nBlock"
+        )
+        native = dict.fromkeys(runtime.OFFLINE_FIELDS, 0)
+        native.update(posa_offline_cashier_access_hours=24, posa_offline_stale_cache_action="Block")
+        self.profile.get = native.get
+        row = {**native, "offline_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+        row["offline_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), native)
+        row["posa_allow_offline_customer_credit"] = 1
+        runtime.checkout_profile(self.profile)
+        self.profile.set.assert_not_called()
+        for hours in (0, 169, 1.5, True):
+            row["posa_offline_cashier_access_hours"] = hours
+            self.assertEqual(runtime.stored_switches(self.profile), {})
+        for hours in (1, 168):
+            self.assertTrue(runtime.valid_edit("posa_offline_cashier_access_hours", hours))

@@ -13,6 +13,8 @@ export interface SettingEntry {
 	active_when?: string;
 	options?: string | null;
 	choices?: string[];
+	minimum?: number;
+	maximum?: number;
 	category: string;
 	scope: string;
 	ui_section: string;

@@ -14,6 +14,7 @@ from pathlib import Path
 import frappe
 from frappe import _
 
+from posawesome.posawesome.api.offline_cashier import ACCESS_HOURS_FIELD, MAX_ACCESS_HOURS
 from posawesome.posawesome.api.pos_access import (
     get_authenticated_pos_user,
     user_is_pos_profile_manager,
@@ -224,6 +225,17 @@ def read_configuration(profile):
         parent = DEPENDENCIES.get(key)
         if parent and parent not in labels:
             row["read_only"] = True
+        elif key == ACCESS_HOURS_FIELD:
+            row["minimum"] = 1
+            row["maximum"] = MAX_ACCESS_HOURS
+        elif key == "posa_offline_cache_max_age_hours":
+            row["description"] = _(
+                "Hours before the stale cache policy applies. Zero uses the 24-hour default."
+            )
+        elif key == "posa_allow_delete_offline_invoice":
+            row["description"] = _(
+                "Allows manual deletion of eligible offline invoices. Saving this setting does not delete invoices."
+            )
         elif key == "posa_allow_item_exchange":
             mode = "create_pos_invoice_instead_of_sales_invoice"
             if mode not in labels or "posa_allow_return" not in labels or profile.get(mode):
