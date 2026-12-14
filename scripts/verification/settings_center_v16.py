@@ -5,6 +5,56 @@ import json
 import frappe
 
 from posawesome.posawesome.api.settings import get_settings, get_settings_context, save_layout_settings
+from posawesome.posawesome.settings.service import LAYOUT_FLAGS
+from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
+
+
+def verify_profile_lifecycle(doc):
+    clone = frappe.copy_doc(doc)
+    clone.name = "Settings test " + frappe.generate_hash(length=8)
+    clone.disabled = 1
+    clone.set("applicable_for_users", [])
+    clone.insert()
+    link = {"pos_profile": clone.name}
+    assert frappe.db.count(DOCTYPE, link) == 1
+    assert clone.name in backfill_layout()["unchanged"]
+    clone.posa_input_qty = int(not clone.posa_input_qty)
+    clone.save()
+    assert frappe.db.get_value(DOCTYPE, link, "posa_input_qty") == clone.posa_input_qty
+    assert frappe.db.get_value(DOCTYPE, {"pos_profile": doc.name}, "posa_input_qty") == doc.posa_input_qty
+    frappe.delete_doc("POS Profile", clone.name)
+    assert not frappe.db.exists(DOCTYPE, link)
+    frappe.db.rollback()
+
+
+def verify_backfill(doc):
+    link = {"pos_profile": doc.name}
+    assert frappe.db.count(DOCTYPE, link) == 1
+    name = frappe.db.get_value(DOCTYPE, link, "name")
+    record = frappe.get_doc(DOCTYPE, name)
+    assert all(record.get(key) == doc.get(key) for key in LAYOUT_FLAGS)
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, "modified") == record.modified
+    try:
+        record.save()
+    except frappe.ValidationError:
+        pass
+    else:
+        raise AssertionError("Direct settings save accepted")
+    # Simulate schema drift and an unmigrated site in this rollback-only transaction.
+    key = "posa_input_qty"
+    changed = int(not doc.get(key))
+    frappe.db.set_value(DOCTYPE, name, key, changed)
+    assert doc.name in backfill_layout()["conflict"]
+    assert frappe.db.get_value(DOCTYPE, name, key) == changed
+    frappe.db.delete(DOCTYPE, link)
+    get_settings(doc.name, doc.company)
+    assert not frappe.db.exists(DOCTYPE, link)
+    assert doc.name in backfill_layout()["created"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.count(DOCTYPE, link) == 1
+    frappe.db.rollback()
+    return name
 
 
 def run(site="pos.localhost"):
@@ -16,6 +66,8 @@ def run(site="pos.localhost"):
         assert context["profiles"], "An existing disposable POS Profile is required"
         profile = context["profiles"][0]
         doc = frappe.get_doc("POS Profile", profile["name"])
+        verify_profile_lifecycle(doc)
+        storage_name = verify_backfill(doc)
         before = frappe.as_json(doc.as_dict())
         result = get_settings(profile["name"], profile["company"])
         assert result["profile"] == profile
@@ -49,11 +101,13 @@ def run(site="pos.localhost"):
             else:
                 raise AssertionError("Invalid changes accepted")
         for name in flags:
+            assert frappe.db.get_value(DOCTYPE, storage_name, name) == doc.get(name)
             assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
         saved = save_layout_settings(*args, json.dumps(change))
         assert saved["revision"] != result["revision"]
         projected = {row["field"]: row["value"] for row in saved["settings"]}
         for name, value in change.items():
+            assert frappe.db.get_value(DOCTYPE, storage_name, name) == value
             assert projected[name] == frappe.db.get_value("POS Profile", profile["name"], name) == value
         try:
             save_layout_settings(*args, {flag: doc.get(flag)})
@@ -63,6 +117,7 @@ def run(site="pos.localhost"):
             raise AssertionError("Stale overwrite accepted")
         frappe.db.rollback()
         for name in flags:
+            assert frappe.db.get_value(DOCTYPE, storage_name, name) == doc.get(name)
             assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
         # A cashier's POS Profile read permission does not grant settings access.
         username = "settings-cashier-" + frappe.generate_hash(length=8) + "@example.com"
@@ -103,7 +158,9 @@ def run(site="pos.localhost"):
                     "checks": [
                         "installed metadata",
                         "exact existing values",
-                        "validated save and rollback",
+                        "idempotent layout migration and conflict preservation",
+                        "disabled profile lifecycle and isolation",
+                        "dual save and rollback",
                         "stale revision rejected",
                         "invalid changes rejected",
                         "company isolation",

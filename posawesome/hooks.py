@@ -79,7 +79,8 @@ after_uninstall = "posawesome.uninstall.after_uninstall"
 # destroying any user customization. The three that previously lived only here
 # (add_gift_card_pos_profile_settings, migrate_pos_supervisor_to_role,
 # remove_item_barcode_posa_uom) have been moved into patches.txt.
-after_migrate = []
+after_migrate = ["posawesome.posawesome.settings.storage.backfill_layout"]
+after_sync = ["posawesome.posawesome.settings.storage.backfill_layout"]
 
 # Desk Notifications
 # ------------------
@@ -105,6 +106,8 @@ after_migrate = []
 
 doc_events = {
     "POS Profile": {
+        "on_update": "posawesome.posawesome.settings.storage.sync_profile",
+        "on_trash": "posawesome.posawesome.settings.storage.remove_profile_settings",
         "validate": "posawesome.posawesome.api.offline_cashier.validate_offline_cashier_settings",
     },
     "Item": {

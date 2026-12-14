@@ -1,0 +1,87 @@
+{
+ "doctype": "DocType",
+ "name": "POS Awesome Profile Settings",
+ "module": "POSAwesome",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "pos_profile",
+  "posa_focus_cart_qty_after_item_add",
+  "posa_default_card_view",
+  "posa_display_item_code",
+  "posa_display_additional_notes",
+  "posa_new_line",
+  "posa_input_qty",
+  "posa_display_discount_percentage",
+  "posa_display_discount_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "pos_profile",
+   "label": "POS Profile",
+   "fieldtype": "Link",
+   "options": "POS Profile",
+   "reqd": 1,
+   "unique": 1,
+   "set_only_once": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "posa_focus_cart_qty_after_item_add",
+   "fieldtype": "Check",
+   "label": "Focus Cart Qty After Item Add",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_card_view",
+   "fieldtype": "Check",
+   "label": "Default Card View",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_item_code",
+   "fieldtype": "Check",
+   "label": "Display Item Code",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_additional_notes",
+   "fieldtype": "Check",
+   "label": "Display Additional Notes",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_new_line",
+   "fieldtype": "Check",
+   "label": "Allow add New Items on New Line",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_input_qty",
+   "fieldtype": "Check",
+   "label": "Use QTY Input",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_discount_percentage",
+   "fieldtype": "Check",
+   "label": "Display Discount %",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_discount_amount",
+   "fieldtype": "Check",
+   "label": "Display Discount Amount",
+   "default": "0"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}
