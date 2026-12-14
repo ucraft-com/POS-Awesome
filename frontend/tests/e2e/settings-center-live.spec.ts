@@ -58,6 +58,13 @@ for (const width of [1440, 390]) {
 		expect(geometry).toEqual({ overflow: false, overlap: false });
 		for (const field of [
 			"posa_display_item_code",
+			"posa_enable_cash_movement",
+			"posa_hide_closing_shift",
+			"posa_use_delivery_charges",
+			"posa_enable_awesome_dashboard",
+			"posa_enable_customer_display",
+			"posa_enable_custom_branding",
+			"posa_allow_supervisor_manage_gift_cards",
 			"posa_input_qty",
 			"posa_enable_camera_scanning",
 			"posa_show_customer_balance",
@@ -90,6 +97,14 @@ for (const width of [1440, 390]) {
 			).toBeDisabled();
 		}
 		await hours.fill(oldHours === "168" ? "1" : "168");
+		await page.getByRole("searchbox").fill("posa_qz_printer_name");
+		await page.locator(".settings-value input").fill("Receipt 01");
+		await page.getByRole("searchbox").fill("posa_cash_movement_max_amount");
+		await hours.fill("-1");
+		await expect(
+			page.getByRole("button", { name: "Review changes" }),
+		).toBeDisabled();
+		await hours.fill("125.75");
 		let linksChanged = 0;
 		for (const field of [
 			"posa_cash_mode_of_payment",
@@ -137,6 +152,8 @@ for (const width of [1440, 390]) {
 		await expect(page.getByRole("dialog")).toContainText(
 			initial + " → " + changed,
 		);
+		await expect(page.getByRole("dialog")).toContainText("→ Receipt 01");
+		await expect(page.getByRole("dialog")).toContainText("→ 125.75");
 		await expect(page.getByRole("dialog")).toContainText("→ " + action);
 		await expect(page.getByRole("dialog")).toContainText(
 			"→ " + newDiscount,
@@ -145,7 +162,7 @@ for (const width of [1440, 390]) {
 			"pending invoices",
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			22 + linksChanged,
+			31 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

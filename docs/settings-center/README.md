@@ -1,6 +1,6 @@
 # POS Awesome Settings Center — field map and screen proposal
 
-Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Up to 89 settings now have typed per-profile storage in compatibility mode. The available controls depend on installed fields, permissions and profile configuration.
+Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Up to 128 settings now have typed per-profile storage in compatibility mode. The available controls depend on installed fields, permissions and profile configuration.
 
 ## Current implementation
 
@@ -14,7 +14,9 @@ Under **Layout & Appearance**, managers with native profile and field write perm
 
 Under **Catalog & Performance**, managers can review Fast Counter, positive-stock filtering, server fetching and caching, limited search, force reload and Smart Reload Mode. The editor also accepts whole numbers for hot catalog size, search limit and cache duration in minutes. Dependent settings can be prepared while their parent switch is off. A full profile load picks up the changes. The existing hot catalog uses a default for zero and clamps positive sizes to 100–10,000. Zero keeps the existing search and cache fallback behavior. Saving does not trigger a reload or flush Redis. Smart Reload Mode is stored for compatibility and has no dedicated runtime handler in this checkout.
 
-The POST endpoint accepts only installed, editable fields from the 75 switches (0 or 1), five integer settings, two percentages, one decimal cache duration, two payment links and four selectors. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
+Cash Management, Purchasing & Delivery, Staff, Gift Cards, Reports, General, precision, receipt printing and customer display add another 39 controls. Each group has an independent migration marker. Existing account selections are filtered by company, account type, permissions and the profile’s configured lists. Cash deposits need different source and destination accounts. Gift cards require a liability account when enabled. Upload logos through File and select a readable public image in the center. Printer names are stored as text. Saving does not contact QZ or print a receipt.
+
+The POST endpoint accepts only installed, editable fields with the expected types, dependencies and allowed values. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
 
 Under **Printing & Displays**, the same review can include permission to print the last invoice, print drafts, select a payment print format, open printing in a new tab and show the custom name marker. Review lists each category and its old/new values. Printing changes take effect on the next full profile load. Idle refresh continues to update only the eight layout switches. Existing print rules, QZ printer selection, silent/raw printing, audit and customer display configuration remain on their original forms.
 

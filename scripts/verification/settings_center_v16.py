@@ -9,9 +9,11 @@ from posawesome.posawesome.api.settings import get_settings, get_settings_contex
 from posawesome.posawesome.api.shifts import update_opening_shift_data
 from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
+    DYNAMIC_FIELDS,
     INTEGER_FIELDS,
     LAYOUT_FLAGS,
     LINK_FIELDS,
+    MIGRATED_GROUPS,
     PRINT_FLAGS,
     PROFILE_FLAGS,
     SCAN_TYPE,
@@ -59,17 +61,7 @@ def verify_backfill(doc):
     assert frappe.db.count(DOCTYPE, link) == 1
     name = frappe.db.get_value(DOCTYPE, link, "name")
     record = frappe.get_doc(DOCTYPE, name)
-    assert (
-        record.printing_migrated
-        == record.catalog_migrated
-        == record.stock_migrated
-        == record.offline_migrated
-        == record.returns_migrated
-        == record.sales_migrated
-        == record.payments_migrated
-        == record.customers_migrated
-        == 1
-    )
+    assert all(record.get(marker) == 1 for marker in MIGRATED_GROUPS)
     assert all(record.get(key) == doc.get(key) for key in PROFILE_FLAGS)
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, "modified") == record.modified
@@ -235,6 +227,12 @@ def run(site="pos.localhost"):
                     "sales",
                     "returns",
                     "offline",
+                    "general",
+                    "cash",
+                    "purchasing",
+                    "giftcards",
+                    "reports",
+                    "staff",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -247,7 +245,7 @@ def run(site="pos.localhost"):
             raise AssertionError("Company mismatch was accepted")
         args = (profile["name"], profile["company"], result["revision"])
         flag = "posa_display_item_code"
-        flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys())
+        flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys() - DYNAMIC_FIELDS.keys())
         if doc.create_pos_invoice_instead_of_sales_invoice:
             flags.remove("posa_allow_item_exchange")
         global_days = frappe.db.get_single_value("POS Settings", "posa_return_validity_days")
@@ -256,6 +254,14 @@ def run(site="pos.localhost"):
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
         change.update(
+            posa_brand_name="Test & Co",
+            posa_brand_short_name="Demo",
+            posa_qz_printer_name="Receipt 01",
+            posa_ui_template="POS Awesome Counter Grid",
+            posa_decimal_precision="3",
+            posa_raw_print_width=42,
+            posa_cash_movement_max_amount=125.75,
+            posa_low_stock_alert_threshold=10,
             posa_offline_stale_cache_action="Block",
             posa_offline_cache_max_age_hours=2.5,
             posa_below_cost_action="POS Supervisor Override",
@@ -266,12 +272,27 @@ def run(site="pos.localhost"):
         change[SCAN_TYPE] = "Barcode" if doc.get(SCAN_TYPE) != "Barcode" else "Both"
         change["posa_allow_credit_sale"] = change["posa_allow_partial_payment"] = 1
         for row in actual:
-            if row["field"] in LINK_FIELDS and not row["read_only"]:
+            if (
+                row["field"] in (LINK_FIELDS.keys() | DYNAMIC_FIELDS.keys())
+                and not row["read_only"]
+                and row["field"] != "posa_back_office_cash_account"
+            ):
                 change[row["field"]] = row["choices"][0]
+        if not change.get("posa_gift_card_liability_account"):
+            change["posa_use_gift_cards"] = 0
         change["posa_allow_return"] = 1
         if "posa_allow_item_exchange" in change:
             change["posa_allow_item_exchange"] = 1
         for invalid in (
+            {"posa_brand_name": "<b>"},
+            {"posa_qz_printer_name": "a" * 141},
+            {"posa_cash_movement_max_amount": -1},
+            {"posa_decimal_precision": "6"},
+            {"posa_ui_template": "unknown"},
+            {"posa_brand_logo": "https://example.com/a.png"},
+            {"posa_language": "xx-test"},
+            {"posa_default_source_account": "unknown"},
+            {"posa_use_gift_cards": 1, "posa_gift_card_liability_account": ""},
             {"posa_offline_cashier_access_hours": 0},
             {"posa_offline_cashier_access_hours": 169},
             {"posa_offline_stale_cache_action": "Ignore"},

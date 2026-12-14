@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
-from posawesome.posawesome.settings.runtime import LINK_FIELDS, valid_edit
+from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, LINK_FIELDS, valid_edit
 from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
 
 
@@ -58,13 +58,27 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     for name, value in changes.items():
         if (
             name not in allowed
-            or (name in LINK_FIELDS and value != "" and value not in allowed[name].get("choices", []))
+            or (
+                (name in LINK_FIELDS or name in DYNAMIC_FIELDS)
+                and value != ""
+                and value not in allowed[name].get("choices", [])
+            )
             or not valid_edit(name, value)
         ):
             frappe.throw(_("Choose an allowed value for an editable setting."))
         old = allowed[name]["value"]
         if old != value:
             audit.append(escape(f"{name}: {old} → {value}"))
+    if "posa_default_source_account" in changes or "posa_back_office_cash_account" in changes:
+        source = changes.get("posa_default_source_account", profile.get("posa_default_source_account"))
+        target = changes.get("posa_back_office_cash_account", profile.get("posa_back_office_cash_account"))
+        if source and source == target:
+            frappe.throw(_("Source and back office cash accounts must be different."))
+    if "posa_use_gift_cards" in changes or "posa_gift_card_liability_account" in changes:
+        if changes.get("posa_use_gift_cards", profile.get("posa_use_gift_cards")) and not changes.get(
+            "posa_gift_card_liability_account", profile.get("posa_gift_card_liability_account")
+        ):
+            frappe.throw(_("Choose a liability account before enabling gift cards."))
     if changes.get("posa_allow_item_exchange") and (
         profile.get("create_pos_invoice_instead_of_sales_invoice")
         or not changes.get("posa_allow_return", profile.get("posa_allow_return"))

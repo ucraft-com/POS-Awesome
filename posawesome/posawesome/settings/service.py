@@ -22,9 +22,11 @@ from posawesome.posawesome.api.pos_access import (
 from posawesome.posawesome.settings.runtime import (
     DEPENDENCIES,
     DOCTYPE,
+    DYNAMIC_FIELDS,
     EXPRESSION_DEPENDENCIES,
     LINK_FIELDS,
     PROFILE_FLAGS,
+    SPECIAL_DEPENDENCIES,
     compatible_field,
     stored_switches,
 )
@@ -76,7 +78,15 @@ def permitted_fields(doc):
     # before project_value applies the child field permissions.
     if getattr(doc, "doctype", None) == "POS Profile":
         levels = doc.meta.get_permlevel_access(permission_type="read")
-        for key in ("payments", "posa_allowed_currencies", "posa_allowed_selling_price_lists"):
+        for key in (
+            "payments",
+            "posa_allowed_currencies",
+            "posa_allowed_selling_price_lists",
+            "posa_allowed_expense_accounts",
+            "posa_allowed_source_accounts",
+            "posa_sales_persons",
+            "posa_print_format_rules",
+        ):
             df = doc.meta.get_field(key)
             if df and df.fieldtype == "Table" and not (df.hidden or df.is_virtual) and df.permlevel in levels:
                 fields.add(key)
@@ -124,7 +134,64 @@ def payment_choices(key, entries):
     return frappe.get_list(target, filters=filters, pluck="name", order_by="name asc", limit_page_length=0)
 
 
+ACCOUNT_FILTERS = {
+    "posa_default_source_account": {"account_type": "Cash"},
+    "posa_back_office_cash_account": {"account_type": "Cash"},
+    "posa_default_expense_account": {"root_type": "Expense"},
+    "posa_gift_card_liability_account": {"root_type": "Liability"},
+}
+ACCOUNT_LISTS = {
+    "posa_default_source_account": "posa_allowed_source_accounts",
+    "posa_default_expense_account": "posa_allowed_expense_accounts",
+}
+
+
+def permitted_names(doctype, filters):
+    if not frappe.has_permission(doctype, "read"):
+        return []
+    return frappe.get_list(doctype, filters=filters, pluck="name", order_by="name asc", limit_page_length=0)
+
+
+def profile_choices(key, entries, profile):
+    if key in ACCOUNT_FILTERS:
+        filters = dict(ACCOUNT_FILTERS[key], company=profile.company, is_group=0, disabled=0)
+        if key in ACCOUNT_LISTS:
+            table = next((row for row in entries if row["id"] == "POS Profile." + ACCOUNT_LISTS[key]), None)
+            if not table or not table["available"]:
+                return []
+            if table["value"]:
+                accounts = [row.get("account") for row in table["value"]]
+                if not all(accounts):
+                    return []
+                filters["name"] = ["in", accounts]
+        return permitted_names("Account", filters)
+    if key == "posa_default_country":
+        return permitted_names("Country", {})
+    if key == "posa_language":
+        from posawesome.posawesome.api.utilities import get_language_options
+
+        return get_language_options().splitlines()
+    if key == "posa_brand_logo":
+        if not frappe.has_permission("File", "read"):
+            return []
+        urls = frappe.get_list(
+            "File",
+            filters={
+                "is_private": 0,
+                "is_folder": 0,
+                "file_url": ["like", "/files/%"],
+                "file_type": ["in", ["PNG", "JPG", "JPEG", "WEBP", "GIF"]],
+            },
+            pluck="file_url",
+            limit_page_length=0,
+        )
+        return sorted({url for url in urls if url and url.startswith("/files/") and len(url) <= 140})
+    return payment_choices(key, entries)
+
+
 def expected_dependency(name):
+    if name in SPECIAL_DEPENDENCIES:
+        return SPECIAL_DEPENDENCIES[name]
     if name == "posa_allow_item_exchange":
         return "eval:doc.posa_allow_return==1 && !doc.create_pos_invoice_instead_of_sales_invoice"
     if name in EXPRESSION_DEPENDENCIES:
@@ -267,8 +334,18 @@ def read_configuration(profile):
             )
         elif parent:
             row["active_when"] = labels[parent]
-        if key in LINK_FIELDS and not row["read_only"]:
-            choices = payment_choices(key, entries)
+        if key == "posa_cash_movement_max_amount":
+            row["description"] = _(
+                "Maximum per movement in company currency. Zero removes this profile limit."
+            )
+        if key == "posa_raw_print_width":
+            row["description"] = _("Raw receipts use 32 to 64 characters per line.")
+        if key == "posa_brand_logo":
+            row["description"] = _(
+                "Choose a public image from File. Upload new images through the original form."
+            )
+        if (key in LINK_FIELDS or key in DYNAMIC_FIELDS) and not row["read_only"]:
+            choices = profile_choices(key, entries, profile)
             if not choices or (row["value"] and row["value"] not in choices):
                 row["read_only"] = True
             else:

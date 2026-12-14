@@ -103,7 +103,54 @@
   "posa_offline_cache_max_age_hours",
   "posa_offline_cashier_access_hours",
   "posa_offline_stale_cache_action",
-  "offline_migrated"
+  "offline_migrated",
+  "posa_brand_logo",
+  "posa_brand_name",
+  "posa_brand_short_name",
+  "posa_default_country",
+  "posa_enable_custom_branding",
+  "posa_language",
+  "posa_ui_template",
+  "general_migrated",
+  "posa_decimal_precision",
+  "precision_migrated",
+  "posa_allow_cancel_submitted_cash_movement",
+  "posa_allow_cash_deposit",
+  "posa_allow_delete_cancelled_cash_movement",
+  "posa_allow_pos_expense",
+  "posa_allow_source_account_override",
+  "posa_back_office_cash_account",
+  "posa_cash_movement_max_amount",
+  "posa_default_expense_account",
+  "posa_default_source_account",
+  "posa_enable_cash_movement",
+  "posa_require_cash_movement_remarks",
+  "cash_migrated",
+  "posa_allow_create_purchase_items",
+  "posa_allow_create_purchase_suppliers",
+  "posa_allow_purchase_order",
+  "posa_allow_purchase_receipt",
+  "posa_auto_set_delivery_charges",
+  "posa_use_delivery_charges",
+  "purchasing_migrated",
+  "posa_auto_open_customer_display",
+  "posa_enable_customer_display",
+  "posa_enable_print_audit",
+  "posa_qz_printer_name",
+  "posa_raw_print_width",
+  "posa_raw_printing",
+  "posa_silent_print",
+  "printer_migrated",
+  "posa_hide_closing_shift",
+  "staff_migrated",
+  "posa_allow_supervisor_manage_gift_cards",
+  "posa_gift_card_liability_account",
+  "posa_use_gift_cards",
+  "giftcards_migrated",
+  "posa_allow_company_dashboard_scope",
+  "posa_enable_awesome_dashboard",
+  "posa_low_stock_alert_threshold",
+  "reports_migrated"
  ],
  "fields": [
   {
@@ -710,6 +757,299 @@
    "fieldname": "offline_migrated",
    "fieldtype": "Check",
    "label": "Offline and recovery migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_brand_logo",
+   "fieldtype": "Data",
+   "label": "Brand Logo"
+  },
+  {
+   "fieldname": "posa_brand_name",
+   "fieldtype": "Data",
+   "label": "Brand Name"
+  },
+  {
+   "fieldname": "posa_brand_short_name",
+   "fieldtype": "Data",
+   "label": "Brand Short Name"
+  },
+  {
+   "fieldname": "posa_default_country",
+   "fieldtype": "Link",
+   "label": "Default Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "posa_enable_custom_branding",
+   "fieldtype": "Check",
+   "label": "Enable Custom Branding",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_language",
+   "fieldtype": "Data",
+   "label": "POS Language"
+  },
+  {
+   "fieldname": "posa_ui_template",
+   "fieldtype": "Select",
+   "label": "POS Interface",
+   "options": "Classic\nPOS Awesome Counter Grid\nPOS Awesome Retail"
+  },
+  {
+   "fieldname": "general_migrated",
+   "fieldtype": "Check",
+   "label": "General migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_decimal_precision",
+   "fieldtype": "Select",
+   "label": "Decimal Precision",
+   "options": "0\n1\n2\n3\n4\n5"
+  },
+  {
+   "fieldname": "precision_migrated",
+   "fieldtype": "Check",
+   "label": "Precision migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_cancel_submitted_cash_movement",
+   "fieldtype": "Check",
+   "label": "Allow Cancel Submitted Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_cash_deposit",
+   "fieldtype": "Check",
+   "label": "Allow Cash Deposit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_delete_cancelled_cash_movement",
+   "fieldtype": "Check",
+   "label": "Allow Delete Cancelled Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_pos_expense",
+   "fieldtype": "Check",
+   "label": "Allow POS Expense",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_source_account_override",
+   "fieldtype": "Check",
+   "label": "Allow Source Account Selection",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_back_office_cash_account",
+   "fieldtype": "Link",
+   "label": "Back Office Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_cash_movement_max_amount",
+   "fieldtype": "Currency",
+   "label": "Cash Movement Max Amount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_expense_account",
+   "fieldtype": "Link",
+   "label": "Default POS Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_default_source_account",
+   "fieldtype": "Link",
+   "label": "Default POS Source Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_enable_cash_movement",
+   "fieldtype": "Check",
+   "label": "Enable Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_require_cash_movement_remarks",
+   "fieldtype": "Check",
+   "label": "Require Cash Movement Remarks",
+   "default": "0"
+  },
+  {
+   "fieldname": "cash_migrated",
+   "fieldtype": "Check",
+   "label": "Cash migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_create_purchase_items",
+   "fieldtype": "Check",
+   "label": "Allow Create Items from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_create_purchase_suppliers",
+   "fieldtype": "Check",
+   "label": "Allow Create Suppliers from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_purchase_order",
+   "fieldtype": "Check",
+   "label": "Allow Purchase Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_purchase_receipt",
+   "fieldtype": "Check",
+   "label": "Allow Receive Stock from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_auto_set_delivery_charges",
+   "fieldtype": "Check",
+   "label": "Auto Set Delivery Charges",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_delivery_charges",
+   "fieldtype": "Check",
+   "label": "Use Delivery Charges",
+   "default": "0"
+  },
+  {
+   "fieldname": "purchasing_migrated",
+   "fieldtype": "Check",
+   "label": "Purchasing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_auto_open_customer_display",
+   "fieldtype": "Check",
+   "label": "Auto Open Customer Display",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_customer_display",
+   "fieldtype": "Check",
+   "label": "Enable Customer Display",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_print_audit",
+   "fieldtype": "Check",
+   "label": "Enable Print Audit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_qz_printer_name",
+   "fieldtype": "Data",
+   "label": "QZ Tray Printer Name"
+  },
+  {
+   "fieldname": "posa_raw_print_width",
+   "fieldtype": "Int",
+   "label": "Raw Receipt Width",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_raw_printing",
+   "fieldtype": "Check",
+   "label": "Use Raw Receipt Printing",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_silent_print",
+   "fieldtype": "Check",
+   "label": "Use QZ Tray for Silent Print",
+   "default": "0"
+  },
+  {
+   "fieldname": "printer_migrated",
+   "fieldtype": "Check",
+   "label": "Printer migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_hide_closing_shift",
+   "fieldtype": "Check",
+   "label": "Hide Close Shift",
+   "default": "0"
+  },
+  {
+   "fieldname": "staff_migrated",
+   "fieldtype": "Check",
+   "label": "Staff migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_supervisor_manage_gift_cards",
+   "fieldtype": "Check",
+   "label": "Allow Supervisor Gift Card Management",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_gift_card_liability_account",
+   "fieldtype": "Link",
+   "label": "Gift Card Liability Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_use_gift_cards",
+   "fieldtype": "Check",
+   "label": "Use Gift Cards",
+   "default": "0"
+  },
+  {
+   "fieldname": "giftcards_migrated",
+   "fieldtype": "Check",
+   "label": "Giftcards migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_company_dashboard_scope",
+   "fieldtype": "Check",
+   "label": "Enable Company-Wide Dashboard Scope",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_awesome_dashboard",
+   "fieldtype": "Check",
+   "label": "Enable Awesome Dashboard",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_low_stock_alert_threshold",
+   "fieldtype": "Int",
+   "label": "Low Stock Alert Threshold",
+   "default": "0"
+  },
+  {
+   "fieldname": "reports_migrated",
+   "fieldtype": "Check",
+   "label": "Reports migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

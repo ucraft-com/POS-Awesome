@@ -84,8 +84,38 @@ PAYMENT_FIELDS = frozenset(
         "posa_use_pos_awesome_payments",
     }
 )
-LINK_FIELDS = {"posa_default_payment_currency": "Currency", "posa_cash_mode_of_payment": "Mode of Payment"}
+TEXT_FIELDS = {"posa_brand_name", "posa_brand_short_name", "posa_qz_printer_name"}
+DYNAMIC_FIELDS = {"posa_brand_logo": "Attach Image", "posa_language": "Select"}
+LINK_FIELDS = {
+    "posa_default_country": "Country",
+    "posa_back_office_cash_account": "Account",
+    "posa_default_expense_account": "Account",
+    "posa_default_source_account": "Account",
+    "posa_gift_card_liability_account": "Account",
+    "posa_default_payment_currency": "Currency",
+    "posa_cash_mode_of_payment": "Mode of Payment",
+}
+SPECIAL_DEPENDENCIES = {
+    "posa_brand_logo": "eval:doc.posa_enable_custom_branding",
+    "posa_brand_name": "eval:doc.posa_enable_custom_branding",
+    "posa_brand_short_name": "eval:doc.posa_enable_custom_branding",
+    "posa_back_office_cash_account": "eval:doc.posa_enable_cash_movement==1 && doc.posa_allow_cash_deposit==1",
+    "posa_default_expense_account": "eval:doc.posa_enable_cash_movement==1 && doc.posa_allow_pos_expense==1",
+}
 EXPRESSION_DEPENDENCIES = {
+    "posa_allow_cancel_submitted_cash_movement": "posa_enable_cash_movement",
+    "posa_allow_cash_deposit": "posa_enable_cash_movement",
+    "posa_allow_delete_cancelled_cash_movement": "posa_enable_cash_movement",
+    "posa_allow_pos_expense": "posa_enable_cash_movement",
+    "posa_allow_source_account_override": "posa_enable_cash_movement",
+    "posa_cash_movement_max_amount": "posa_enable_cash_movement",
+    "posa_default_source_account": "posa_enable_cash_movement",
+    "posa_require_cash_movement_remarks": "posa_enable_cash_movement",
+    "posa_auto_open_customer_display": "posa_enable_customer_display",
+    "posa_allow_supervisor_manage_gift_cards": "posa_use_gift_cards",
+    "posa_gift_card_liability_account": "posa_use_gift_cards",
+    "posa_allow_company_dashboard_scope": "posa_enable_awesome_dashboard",
+    "posa_low_stock_alert_threshold": "posa_enable_awesome_dashboard",
     "posa_below_cost_action": "posa_enable_below_cost_guard",
     "posa_missing_cost_action": "posa_enable_below_cost_guard",
     "posa_minimum_margin_percentage": "posa_enable_below_cost_guard",
@@ -146,6 +176,7 @@ SALES_FIELDS = frozenset(
     }
 )
 DECIMAL_FIELDS = {
+    "posa_cash_movement_max_amount": "Currency",
     "posa_offline_cache_max_age_hours": "Float",
     "posa_max_discount_allowed": "Float",
     "posa_minimum_margin_percentage": "Percent",
@@ -153,12 +184,16 @@ DECIMAL_FIELDS = {
 SCAN_TYPE = "posa_camera_scan_type"
 SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
 SELECT_OPTIONS = {
+    "posa_ui_template": ("Classic", "POS Awesome Counter Grid", "POS Awesome Retail"),
+    "posa_decimal_precision": ("0", "1", "2", "3", "4", "5"),
     "posa_offline_stale_cache_action": ("Warn", "Block"),
     SCAN_TYPE: SCAN_OPTIONS,
     "posa_below_cost_action": ("Block", "POS Supervisor Override", "Warning Only"),
     "posa_missing_cost_action": ("Allow", "Block"),
 }
 INTEGER_FIELDS = {
+    "posa_raw_print_width",
+    "posa_low_stock_alert_threshold",
     ACCESS_HOURS_FIELD,
     "posa_return_validity_days",
     "posa_hot_catalog_limit",
@@ -167,6 +202,14 @@ INTEGER_FIELDS = {
 }
 DEPENDENCIES = {
     **EXPRESSION_DEPENDENCIES,
+    "posa_brand_logo": "posa_enable_custom_branding",
+    "posa_brand_name": "posa_enable_custom_branding",
+    "posa_brand_short_name": "posa_enable_custom_branding",
+    "posa_back_office_cash_account": "posa_allow_cash_deposit",
+    "posa_default_expense_account": "posa_allow_pos_expense",
+    "posa_allow_create_purchase_items": "posa_allow_purchase_order",
+    "posa_allow_create_purchase_suppliers": "posa_allow_purchase_order",
+    "posa_allow_purchase_receipt": "posa_allow_purchase_order",
     "posa_use_percentage_discount": "posa_allow_user_to_edit_additional_discount",
     "posa_allow_make_new_payments": "posa_use_pos_awesome_payments",
     "posa_allow_reconcile_payments": "posa_use_pos_awesome_payments",
@@ -179,20 +222,104 @@ DEPENDENCIES = {
     "posa_search_limit": "pose_use_limit_search",
     "posa_server_cache_duration": "posa_use_server_cache",
 }
-PROFILE_FLAGS = (
-    LAYOUT_FLAGS
-    | PRINT_FLAGS
-    | CATALOG_FIELDS
-    | STOCK_FIELDS
-    | CUSTOMER_FIELDS
-    | PAYMENT_FIELDS
-    | OFFLINE_FIELDS
-    | RETURN_FIELDS
-    | SALES_FIELDS
+GENERAL_FIELDS = frozenset(
+    {
+        "posa_brand_logo",
+        "posa_brand_name",
+        "posa_brand_short_name",
+        "posa_default_country",
+        "posa_enable_custom_branding",
+        "posa_language",
+        "posa_ui_template",
+    }
 )
+PRECISION_FIELDS = frozenset(
+    {
+        "posa_decimal_precision",
+    }
+)
+CASH_FIELDS = frozenset(
+    {
+        "posa_allow_cancel_submitted_cash_movement",
+        "posa_allow_cash_deposit",
+        "posa_allow_delete_cancelled_cash_movement",
+        "posa_allow_pos_expense",
+        "posa_allow_source_account_override",
+        "posa_back_office_cash_account",
+        "posa_cash_movement_max_amount",
+        "posa_default_expense_account",
+        "posa_default_source_account",
+        "posa_enable_cash_movement",
+        "posa_require_cash_movement_remarks",
+    }
+)
+PURCHASING_FIELDS = frozenset(
+    {
+        "posa_allow_create_purchase_items",
+        "posa_allow_create_purchase_suppliers",
+        "posa_allow_purchase_order",
+        "posa_allow_purchase_receipt",
+        "posa_auto_set_delivery_charges",
+        "posa_use_delivery_charges",
+    }
+)
+PRINTER_FIELDS = frozenset(
+    {
+        "posa_auto_open_customer_display",
+        "posa_enable_customer_display",
+        "posa_enable_print_audit",
+        "posa_qz_printer_name",
+        "posa_raw_print_width",
+        "posa_raw_printing",
+        "posa_silent_print",
+    }
+)
+STAFF_FIELDS = frozenset(
+    {
+        "posa_hide_closing_shift",
+    }
+)
+GIFTCARDS_FIELDS = frozenset(
+    {
+        "posa_allow_supervisor_manage_gift_cards",
+        "posa_gift_card_liability_account",
+        "posa_use_gift_cards",
+    }
+)
+REPORTS_FIELDS = frozenset(
+    {
+        "posa_allow_company_dashboard_scope",
+        "posa_enable_awesome_dashboard",
+        "posa_low_stock_alert_threshold",
+    }
+)
+
+MIGRATED_GROUPS = {
+    "printing_migrated": PRINT_FLAGS,
+    "catalog_migrated": CATALOG_FIELDS,
+    "stock_migrated": STOCK_FIELDS,
+    "customers_migrated": CUSTOMER_FIELDS,
+    "payments_migrated": PAYMENT_FIELDS,
+    "sales_migrated": SALES_FIELDS,
+    "returns_migrated": RETURN_FIELDS,
+    "offline_migrated": OFFLINE_FIELDS,
+    "general_migrated": GENERAL_FIELDS,
+    "precision_migrated": PRECISION_FIELDS,
+    "cash_migrated": CASH_FIELDS,
+    "purchasing_migrated": PURCHASING_FIELDS,
+    "printer_migrated": PRINTER_FIELDS,
+    "staff_migrated": STAFF_FIELDS,
+    "giftcards_migrated": GIFTCARDS_FIELDS,
+    "reports_migrated": REPORTS_FIELDS,
+}
+PROFILE_FLAGS = LAYOUT_FLAGS.union(*MIGRATED_GROUPS.values())
 
 
 def field_type(key):
+    if key in TEXT_FIELDS:
+        return "Data"
+    if key in DYNAMIC_FIELDS:
+        return DYNAMIC_FIELDS[key]
     if key in LINK_FIELDS:
         return "Link"
     if key in SELECT_OPTIONS:
@@ -211,7 +338,7 @@ def compatible_field(key, df):
 
 
 def valid_value(key, value):
-    if key in LINK_FIELDS:
+    if key in LINK_FIELDS or key in TEXT_FIELDS or key in DYNAMIC_FIELDS:
         return value is None or isinstance(value, str)
     if key in SELECT_OPTIONS:
         return isinstance(value, str) and value in SELECT_OPTIONS[key]
@@ -228,6 +355,12 @@ def valid_value(key, value):
 def valid_edit(key, value):
     if not valid_value(key, value):
         return False
+    if key in TEXT_FIELDS or key in DYNAMIC_FIELDS:
+        return (
+            isinstance(value, str)
+            and len(value) <= 140
+            and all(c.isprintable() and c not in "<>" for c in value)
+        )
     if key in DECIMAL_FIELDS:
         return (
             value >= 0
@@ -239,16 +372,7 @@ def valid_edit(key, value):
 
 def available_groups(meta):
     yield None, LAYOUT_FLAGS
-    for marker, fields in (
-        ("printing_migrated", PRINT_FLAGS),
-        ("catalog_migrated", CATALOG_FIELDS),
-        ("stock_migrated", STOCK_FIELDS),
-        ("customers_migrated", CUSTOMER_FIELDS),
-        ("payments_migrated", PAYMENT_FIELDS),
-        ("sales_migrated", SALES_FIELDS),
-        ("returns_migrated", RETURN_FIELDS),
-        ("offline_migrated", OFFLINE_FIELDS),
-    ):
+    for marker, fields in MIGRATED_GROUPS.items():
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
 
@@ -286,7 +410,9 @@ def checkout_profile(profile):
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
     # Keep each group aligned with native server permissions and invoice validation.
-    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS, RETURN_FIELDS, OFFLINE_FIELDS):
+    for group in MIGRATED_GROUPS.values():
+        if group in (PRINT_FLAGS, CATALOG_FIELDS):
+            continue
         if any(profile.get(key) != values[key] for key in group.intersection(values)):
             for key in group:
                 values.pop(key, None)

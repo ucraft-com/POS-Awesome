@@ -186,7 +186,7 @@
 								<input
 									v-else-if="
 										row.read_only === false &&
-										['Int', 'Percent', 'Float'].includes(row.type)
+										['Int', 'Percent', 'Float', 'Currency'].includes(row.type)
 									"
 									class="edit-number"
 									type="number"
@@ -206,6 +206,15 @@
 									@input="
 										updateDraft(row, ($event.target as HTMLInputElement).valueAsNumber)
 									"
+								/>
+								<input
+									v-else-if="row.read_only === false && row.type === 'Data'"
+									type="text"
+									maxlength="140"
+									:aria-label="row.label"
+									:disabled="saving"
+									:value="draft[row.field] ?? row.value ?? ''"
+									@input="updateDraft(row, ($event.target as HTMLInputElement).value)"
 								/>
 								<select
 									v-else-if="
@@ -306,6 +315,8 @@ const exchangeConflict = computed(
 const numberError = computed(() => {
 	for (const row of edits.value) {
 		const value = draft.value[row.field];
+		if (row.type === "Data" && /[<>]/.test(String(value)))
+			return "Remove angle brackets from text fields.";
 		if (typeof value !== "number") continue;
 		if (
 			row.minimum != null &&
@@ -315,7 +326,7 @@ const numberError = computed(() => {
 			return "Enter a whole number of hours within the cashier access range shown in the setting.";
 		if (row.type === "Int" && (!Number.isInteger(value) || value < 0 || value > 2147483647))
 			return "Enter whole numbers from 0 to 2147483647.";
-		if (row.type === "Float" || row.type === "Percent") {
+		if (row.type === "Currency" || row.type === "Float" || row.type === "Percent") {
 			if (!Number.isFinite(value) || value < 0 || value >= 1e12 || Number(value.toFixed(9)) !== value)
 				return "Enter a nonnegative number below one trillion with up to nine decimal places.";
 			if (row.field === "posa_max_discount_allowed" && value > 100)
@@ -328,11 +339,12 @@ const invalid = computed(() => creditConflict.value || exchangeConflict.value ||
 function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";
 
-	const original = row.choices
-		? (row.value ?? "")
-		: row.type === "Select" || row.value == null
-			? row.value
-			: Number(row.value);
+	const original =
+		row.choices || row.type === "Data"
+			? (row.value ?? "")
+			: row.type === "Select" || row.value == null
+				? row.value
+				: Number(row.value);
 	if (value === original) delete draft.value[row.field];
 	else draft.value[row.field] = value;
 }

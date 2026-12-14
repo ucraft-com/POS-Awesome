@@ -14,18 +14,17 @@ class TestLayoutStorage(unittest.TestCase):
         profile = fields.pop("pos_profile")
         self.assertEqual(profile["options"], "POS Profile")
         self.assertTrue(profile["unique"] and profile["reqd"])
-        self.assertTrue(fields.pop("printing_migrated")["hidden"])
-        self.assertTrue(fields.pop("catalog_migrated")["hidden"])
-        self.assertTrue(fields.pop("offline_migrated")["hidden"])
-        self.assertTrue(fields.pop("returns_migrated")["hidden"])
-        self.assertTrue(fields.pop("sales_migrated")["hidden"])
-        self.assertTrue(fields.pop("payments_migrated")["hidden"])
-        self.assertTrue(fields.pop("customers_migrated")["hidden"])
-        self.assertTrue(fields.pop("stock_migrated")["hidden"])
+        for marker in runtime.MIGRATED_GROUPS:
+            self.assertTrue(fields.pop(marker)["hidden"])
         for key, choices in runtime.SELECT_OPTIONS.items():
             self.assertEqual(tuple(fields[key]["options"].splitlines()), choices)
         self.assertEqual(set(fields), storage.PROFILE_FLAGS)
-        self.assertTrue(all(df["fieldtype"] == runtime.field_type(key) for key, df in fields.items()))
+        self.assertTrue(
+            all(
+                df["fieldtype"] == ("Data" if key in runtime.DYNAMIC_FIELDS else runtime.field_type(key))
+                for key, df in fields.items()
+            )
+        )
         for permission in schema["permissions"]:
             for action in ("create", "write", "delete"):
                 self.assertFalse(permission.get(action))
@@ -54,17 +53,11 @@ class TestLayoutStorage(unittest.TestCase):
         doc = Mock()
         flags = dict.fromkeys(runtime.PRINT_FLAGS, 0)
         flags["posa_allow_print_last_invoice"] = 1
-        inspect.side_effect = [
-            {"issues": {"posa_new_line": "missing_field"}},
-            {"issues": {}, "values": flags},
-            {"issues": {"posa_search_limit": "missing_field"}},
-            {"issues": {"posa_camera_scan_type": "missing_field"}},
-            {"issues": {"posa_allow_credit_sale": "missing_field"}},
-            {"issues": {"posa_cash_mode_of_payment": "missing_field"}},
-            {"issues": {"posa_tax_inclusive": "missing_field"}},
-            {"issues": {"posa_allow_return": "missing_field"}},
-            {"issues": {"posa_local_storage": "missing_field"}},
-        ] * 2
+        inspect.side_effect = lambda doc, fields: (
+            {"issues": {}, "values": flags}
+            if fields == runtime.PRINT_FLAGS
+            else {"issues": {"unknown": "missing_field"}}
+        )
         api.db.get_value.return_value = None
         self.assertEqual(storage._store_layout(doc, backfill=True), "skipped")
         api.new_doc.assert_not_called()

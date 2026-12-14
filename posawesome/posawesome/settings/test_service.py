@@ -6,11 +6,37 @@ from posawesome.posawesome.settings.service import (
     get_registry,
     payment_choices,
     permitted_fields,
+    profile_choices,
     project_value,
 )
 
 
 class TestSettingsProjection(unittest.TestCase):
+    @patch("posawesome.posawesome.settings.service.frappe")
+    def test_cash_choices_require_visible_scope_and_readable_company_accounts(self, api):
+        profile = SimpleNamespace(company="A")
+        key = "posa_default_source_account"
+        table = {
+            "id": "POS Profile.posa_allowed_source_accounts",
+            "available": True,
+            "value": [{"account": "Till"}],
+        }
+        self.assertEqual(profile_choices(key, [], profile), [])
+        api.has_permission.return_value = False
+        self.assertEqual(profile_choices(key, [table], profile), [])
+        api.get_list.assert_not_called()
+        api.has_permission.return_value = True
+        profile_choices(key, [table], profile)
+        self.assertEqual(
+            api.get_list.call_args.kwargs["filters"],
+            {"company": "A", "is_group": 0, "disabled": 0, "account_type": "Cash", "name": ["in", ["Till"]]},
+        )
+        profile_choices("posa_gift_card_liability_account", [], profile)
+        self.assertEqual(
+            api.get_list.call_args.kwargs["filters"],
+            {"company": "A", "is_group": 0, "disabled": 0, "root_type": "Liability"},
+        )
+
     def test_child_rows_do_not_expose_passwords_hidden_or_restricted_fields(self):
         fields = [
             SimpleNamespace(fieldname="mode", fieldtype="Link", hidden=0),

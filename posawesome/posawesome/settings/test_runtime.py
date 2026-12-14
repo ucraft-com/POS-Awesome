@@ -19,19 +19,7 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.assert_called_once_with(
             runtime.DOCTYPE,
             {"pos_profile": "Counter A"},
-            sorted(
-                runtime.PROFILE_FLAGS
-                | {
-                    "printing_migrated",
-                    "catalog_migrated",
-                    "stock_migrated",
-                    "customers_migrated",
-                    "payments_migrated",
-                    "sales_migrated",
-                    "returns_migrated",
-                    "offline_migrated",
-                }
-            ),
+            sorted(runtime.PROFILE_FLAGS | runtime.MIGRATED_GROUPS.keys()),
             as_dict=True,
         )
         self.profile.set.assert_any_call("posa_new_line", 1)
@@ -129,7 +117,7 @@ class TestLayoutResolution(unittest.TestCase):
             fieldtype=runtime.field_type(key), is_virtual=0, options=runtime.LINK_FIELDS.get(key)
         )
         payment = dict.fromkeys(runtime.PAYMENT_FIELDS, 0)
-        payment.update(dict.fromkeys(runtime.LINK_FIELDS))
+        payment.update(dict.fromkeys(runtime.PAYMENT_FIELDS & runtime.LINK_FIELDS.keys()))
         row = {**payment, "payments_migrated": 0}
         api.db.get_value.return_value = row
         self.assertEqual(runtime.stored_switches(self.profile), {})

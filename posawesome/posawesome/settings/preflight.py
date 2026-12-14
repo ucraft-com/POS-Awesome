@@ -6,6 +6,7 @@ from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
     CUSTOMER_FIELDS,
     LAYOUT_FLAGS,
+    MIGRATED_GROUPS,
     OFFLINE_FIELDS,
     PAYMENT_FIELDS,
     PRINT_FLAGS,
@@ -38,6 +39,18 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def profile_report():
+    """Inspect every group independently, loading each profile once."""
+    if frappe.session.user != "Administrator":
+        raise frappe.PermissionError
+    groups = {"layout": LAYOUT_FLAGS, **{k.removesuffix("_migrated"): v for k, v in MIGRATED_GROUPS.items()}}
+    result = {}
+    for name in frappe.get_all("POS Profile", pluck="name", order_by="name asc"):
+        profile = frappe.get_doc("POS Profile", name)
+        result[name] = {group: inspect_layout(profile, fields)["issues"] for group, fields in groups.items()}
+    return result
 
 
 def offline_report():
