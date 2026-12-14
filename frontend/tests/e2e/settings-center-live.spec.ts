@@ -60,6 +60,7 @@ for (const width of [1440, 390]) {
 			"posa_display_item_code",
 			"posa_input_qty",
 			"posa_enable_camera_scanning",
+			"posa_show_customer_balance",
 			"posa_force_server_items",
 			"posa_new_line",
 			"posa_open_print_in_new_tab",
@@ -90,7 +91,7 @@ for (const width of [1440, 390]) {
 			initial + " → " + changed,
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			12,
+			13,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

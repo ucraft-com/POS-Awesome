@@ -54,10 +54,21 @@ STOCK_FIELDS = frozenset(
         "posa_show_template_items",
     }
 )
+CUSTOMER_FIELDS = frozenset(
+    {
+        "posa_allow_credit_sale",
+        "posa_allow_customer_purchase_order",
+        "posa_allow_duplicate_customer_names",
+        "posa_fetch_coupon",
+        "posa_show_customer_balance",
+        "posa_allow_partial_payment",
+    }
+)
 SCAN_TYPE = "posa_camera_scan_type"
 SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
 INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
 DEPENDENCIES = {
+    "posa_allow_credit_sale": "posa_allow_partial_payment",
     SCAN_TYPE: "posa_enable_camera_scanning",
     "posa_hide_variants_items": "posa_show_template_items",
     "posa_hot_catalog_limit": "posa_fast_counter_mode",
@@ -65,7 +76,7 @@ DEPENDENCIES = {
     "posa_search_limit": "pose_use_limit_search",
     "posa_server_cache_duration": "posa_use_server_cache",
 }
-PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS
+PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS | CUSTOMER_FIELDS
 
 
 def field_type(key):
@@ -94,6 +105,7 @@ def available_groups(meta):
         ("printing_migrated", PRINT_FLAGS),
         ("catalog_migrated", CATALOG_FIELDS),
         ("stock_migrated", STOCK_FIELDS),
+        ("customers_migrated", CUSTOMER_FIELDS),
     ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
@@ -130,11 +142,11 @@ def checkout_profile(profile):
     # Only mutate a fresh document obtained for this response. Keep Frappe's
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
-    # Server stock validation and item permissions read the native POS Profile.
-    # Keep checkout and offline bootstrap aligned with them on mirror drift.
-    if any(profile.get(key) != values[key] for key in STOCK_FIELDS.intersection(values)):
-        for key in STOCK_FIELDS:
-            values.pop(key, None)
+    # Keep each group aligned with native server permissions and invoice validation.
+    for group in (STOCK_FIELDS, CUSTOMER_FIELDS):
+        if any(profile.get(key) != values[key] for key in group.intersection(values)):
+            for key in group:
+                values.pop(key, None)
     for key, value in values.items():
         profile.set(key, value)
     return profile

@@ -175,17 +175,24 @@ def read_configuration(profile):
         if row["available"] and row.get("owner", {}).get("doctype") == "POS Profile"
     }
     for row in entries:
-        if row["read_only"] or row["field"] not in DEPENDENCIES:
+        if row["read_only"]:
             continue
-        parent = DEPENDENCIES[row["field"]]
-        if parent not in labels:
+        key = row["field"]
+        parent = DEPENDENCIES.get(key)
+        if parent and parent not in labels:
             row["read_only"] = True
-        else:
-            if row["field"] == "posa_hide_variants_items":
-                # Item visibility checks honor this flag even when templates are off.
-                row["description"] = _("Hides variants even when template items are hidden.")
-            else:
-                row["active_when"] = labels[parent]
+        elif key == "posa_hide_variants_items":
+            row["description"] = _("Hides variants even when template items are hidden.")
+        elif key == "posa_fetch_coupon":
+            row["description"] = _(
+                "Saved for compatibility. This version does not automatically fetch coupon gifts."
+            )
+        elif key == "posa_allow_credit_sale":
+            row["description"] = _(
+                "To enable credit sales, also enable Allow Partial Payment in Payments & Currency."
+            )
+        elif parent:
+            row["active_when"] = labels[parent]
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]

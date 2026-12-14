@@ -58,7 +58,13 @@ def verify_backfill(doc):
     assert frappe.db.count(DOCTYPE, link) == 1
     name = frappe.db.get_value(DOCTYPE, link, "name")
     record = frappe.get_doc(DOCTYPE, name)
-    assert record.printing_migrated == record.catalog_migrated == record.stock_migrated == 1
+    assert (
+        record.printing_migrated
+        == record.catalog_migrated
+        == record.stock_migrated
+        == record.customers_migrated
+        == 1
+    )
     assert all(record.get(key) == doc.get(key) for key in PROFILE_FLAGS)
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, "modified") == record.modified
@@ -94,6 +100,19 @@ def verify_backfill(doc):
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(policy) == doc.get(policy)
+    frappe.db.rollback()
+    # A legacy credit-only configuration must survive migration without enabling partial payments.
+    credit, partial = "posa_allow_credit_sale", "posa_allow_partial_payment"
+    frappe.db.set_value(DOCTYPE, name, {"customers_migrated": 0, credit: 0})
+    frappe.db.set_value("POS Profile", doc.name, {credit: 1, partial: 0})
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, [credit, partial]) == (1, 0)
+    frappe.db.set_value(DOCTYPE, name, credit, 0)
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(credit) == 1
     frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
@@ -153,6 +172,8 @@ def run(site="pos.localhost"):
                     "printing",
                     "catalog",
                     "stock",
+                    "customers",
+                    "payments",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -170,7 +191,10 @@ def run(site="pos.localhost"):
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
         change[SCAN_TYPE] = "Barcode" if doc.get(SCAN_TYPE) != "Barcode" else "Both"
+        change["posa_allow_credit_sale"] = change["posa_allow_partial_payment"] = 1
         for invalid in (
+            {"customer": "Other"},
+            {"customer_groups": []},
             {SCAN_TYPE: "Other"},
             {SCAN_TYPE: 1},
             {"update_stock": 0},
@@ -199,6 +223,14 @@ def run(site="pos.localhost"):
         for name, value in change.items():
             assert frappe.db.get_value(DOCTYPE, storage_name, name) == value
             assert projected[name] == frappe.db.get_value("POS Profile", profile["name"], name) == value
+        try:
+            save_layout_settings(
+                profile["name"], profile["company"], saved["revision"], {"posa_allow_partial_payment": 0}
+            )
+        except frappe.ValidationError:
+            pass
+        else:
+            raise AssertionError("Credit sales left enabled without partial payment")
         try:
             save_layout_settings(*args, {flag: doc.get(flag)})
         except frappe.ValidationError:

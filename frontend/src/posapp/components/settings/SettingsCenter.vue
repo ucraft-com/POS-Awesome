@@ -62,14 +62,21 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Edit Layout & Appearance, Printing & Displays, Catalog & Performance and Stock & Barcode here. Use the original forms for other settings.",
+								"Review changes across categories before saving. Use the original form for read-only settings.",
 							))
 				}}
 			</div>
 			<div v-if="dirty" class="draft-bar">
 				<strong>{{ edits.length }} {{ __("unsaved changes") }}</strong>
 				<button :disabled="saving" @click="discard">{{ __("Discard") }}</button>
-				<span v-if="invalid" role="alert">{{ __("Enter whole numbers from 0 to 2147483647.") }}</span>
+				<span v-if="creditConflict" role="alert">{{
+					__(
+						"Enable Allow Partial Payment in Payments & Currency or turn off Allow Credit Sale in Customers & Credit.",
+					)
+				}}</span>
+				<span v-else-if="invalid" role="alert">{{
+					__("Enter whole numbers from 0 to 2147483647.")
+				}}</span>
 				<button :disabled="invalid" class="review" @click="review?.showModal()">
 					{{ __("Review changes") }}
 				</button>
@@ -89,7 +96,7 @@
 				<p>
 					{{
 						__(
-							"Layout changes apply when the register is idle. Printing, catalog and stock changes apply on the next profile load.",
+							"Server rules apply as soon as you save. Layout updates when the register is idle. Reload the profile after the sale for other register changes.",
 						)
 					}}
 				</p>
@@ -258,10 +265,21 @@ const saving = ref(false);
 const saveError = ref("");
 const notice = ref("");
 const review = ref<HTMLDialogElement>();
-const invalid = computed(() =>
-	Object.values(draft.value).some(
-		(value) => typeof value === "number" && (!Number.isInteger(value) || value < 0 || value > 2147483647),
-	),
+const creditConflict = computed(() => {
+	const credit = "posa_allow_credit_sale";
+	const partial = "posa_allow_partial_payment";
+	if (!(credit in draft.value || partial in draft.value)) return false;
+	const effective = (field: string) =>
+		draft.value[field] ?? snapshot.value?.settings.find((row) => row.field === field)?.value;
+	return Number(effective(credit)) === 1 && Number(effective(partial)) === 0;
+});
+const invalid = computed(
+	() =>
+		creditConflict.value ||
+		Object.values(draft.value).some(
+			(value) =>
+				typeof value === "number" && (!Number.isInteger(value) || value < 0 || value > 2147483647),
+		),
 );
 function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";

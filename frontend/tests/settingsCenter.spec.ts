@@ -159,3 +159,34 @@ it("reviews a disabled switch, protects the setup and keeps rejected changes for
 	expect(wrapper.find(".draft-bar").exists()).toBe(false);
 	expect(wrapper.text()).toContain("Settings saved");
 });
+
+it("reviews credit and partial payment together without changing either implicitly", async () => {
+	const fields = ["posa_allow_credit_sale", "posa_allow_partial_payment"];
+	service.read.mockResolvedValueOnce({
+		...snapshot(),
+		read_only: false,
+		settings: fields.map((field) => ({
+			...row,
+			field,
+			id: field,
+			label: field,
+			read_only: false,
+		})),
+	});
+	wrapper = mount(SettingsCenter);
+	await flushPromises();
+	const credit = wrapper.get('[aria-label="posa_allow_credit_sale"]');
+	const partial = wrapper.get('[aria-label="posa_allow_partial_payment"]');
+	await credit.setValue(true);
+	expect((partial.element as HTMLInputElement).checked).toBe(false);
+	expect(
+		wrapper.get(".draft-bar .review").attributes("disabled"),
+	).toBeDefined();
+	expect(wrapper.get(".draft-bar").text()).toContain("Allow Partial Payment");
+	await partial.setValue(true);
+	expect(
+		wrapper.get(".draft-bar .review").attributes("disabled"),
+	).toBeUndefined();
+	expect(wrapper.get(".draft-bar").text()).toContain("2 unsaved changes");
+	expect(service.save).not.toHaveBeenCalled();
+});

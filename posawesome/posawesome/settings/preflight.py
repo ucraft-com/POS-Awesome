@@ -4,6 +4,7 @@ import frappe
 
 from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
+    CUSTOMER_FIELDS,
     LAYOUT_FLAGS,
     PRINT_FLAGS,
     STOCK_FIELDS,
@@ -33,6 +34,10 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def customers_report():
+    return _report(CUSTOMER_FIELDS)
 
 
 def stock_report():

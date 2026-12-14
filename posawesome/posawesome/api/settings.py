@@ -64,6 +64,10 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
         old = allowed[name]["value"]
         if old != value:
             audit.append(escape(f"{name}: {old} → {value}"))
+    credit, partial = "posa_allow_credit_sale", "posa_allow_partial_payment"
+    if any(key in changes and changes[key] != profile.get(key) for key in (credit, partial)):
+        if changes.get(credit, profile.get(credit)) and not changes.get(partial, profile.get(partial)):
+            frappe.throw(_("Enable Allow Partial Payment or turn off Allow Credit Sale."))
     if audit:
         # Frappe checks modified again during save and rolls the whole request back on error.
         profile.update(changes)

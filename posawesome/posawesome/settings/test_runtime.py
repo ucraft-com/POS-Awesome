@@ -19,7 +19,10 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.assert_called_once_with(
             runtime.DOCTYPE,
             {"pos_profile": "Counter A"},
-            sorted(runtime.PROFILE_FLAGS | {"printing_migrated", "catalog_migrated", "stock_migrated"}),
+            sorted(
+                runtime.PROFILE_FLAGS
+                | {"printing_migrated", "catalog_migrated", "stock_migrated", "customers_migrated"}
+            ),
             as_dict=True,
         )
         self.profile.set.assert_any_call("posa_new_line", 1)
@@ -95,3 +98,18 @@ class TestLayoutResolution(unittest.TestCase):
         for value in (1, "", None, "Other", ["Both"]):
             row[runtime.SCAN_TYPE] = value
             self.assertEqual(runtime.stored_switches(self.profile), {})
+
+    @patch.object(runtime, "frappe")
+    def test_customer_permissions_fall_back_together_on_drift(self, api):
+        customer = dict.fromkeys(runtime.CUSTOMER_FIELDS, 0)
+        row = {**customer, "customers_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+        row["customers_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), customer)
+        self.profile.get = customer.get
+        row["posa_allow_credit_sale"] = 1
+        runtime.checkout_profile(self.profile)
+        self.profile.set.assert_not_called()
+        row["posa_show_customer_balance"] = None
+        self.assertEqual(runtime.stored_switches(self.profile), {})

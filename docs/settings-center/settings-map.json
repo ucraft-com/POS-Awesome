@@ -2744,7 +2744,7 @@
       "status": "proposed",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 166,
+      "consumer_file_count": 168,
       "consumer_examples": [
         "frontend/src/posapp/App.vue",
         "frontend/src/posapp/components/Navbar.vue",
@@ -2815,12 +2815,12 @@
       "risk": "business_policy",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 4,
+      "consumer_file_count": 8,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Payments.vue",
         "frontend/src/posapp/components/pos/payments/PaymentOptions.vue",
-        "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
-        "posawesome/posawesome/api/invoice_processing/creation.py"
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
+        "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2850,9 +2850,10 @@
       "risk": "business_policy",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 1,
+      "consumer_file_count": 2,
       "consumer_examples": [
-        "frontend/src/posapp/components/pos/payments/PaymentPurchaseOrder.vue"
+        "frontend/src/posapp/components/pos/payments/PaymentPurchaseOrder.vue",
+        "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2882,10 +2883,11 @@
       "risk": "business_policy",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/stores/customersStore.ts",
-        "posawesome/posawesome/api/customers.py"
+        "posawesome/posawesome/api/customers.py",
+        "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2915,8 +2917,11 @@
       "risk": "business_policy",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 2,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/runtime.py",
+        "posawesome/posawesome/settings/service.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -2945,11 +2950,12 @@
       "risk": "business_policy",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/invoice/PostingDateRow.vue",
-        "posawesome/posawesome/api/customers.py"
+        "posawesome/posawesome/api/customers.py",
+        "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3015,10 +3021,12 @@
       "status": "proposed",
       "ui_section": "Payments & Currency controls",
       "logical_group": "partial_payment",
-      "consumer_file_count": 2,
+      "consumer_file_count": 5,
       "consumer_examples": [
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
-        "posawesome/posawesome/api/invoice_processing/creation.py"
+        "posawesome/posawesome/api/invoice_processing/creation.py",
+        "posawesome/posawesome/api/settings.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3221,10 +3229,12 @@
       "risk": "financial_policy",
       "ui_section": "Payments & Currency controls",
       "logical_group": "partial_payment",
-      "consumer_file_count": 2,
+      "consumer_file_count": 5,
       "consumer_examples": [
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
-        "posawesome/posawesome/api/invoice_processing/creation.py"
+        "posawesome/posawesome/api/invoice_processing/creation.py",
+        "posawesome/posawesome/api/settings.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },

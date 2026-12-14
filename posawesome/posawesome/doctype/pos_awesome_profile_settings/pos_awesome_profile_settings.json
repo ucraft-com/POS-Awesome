@@ -42,7 +42,14 @@
   "posa_search_batch_no",
   "posa_search_serial_no",
   "posa_show_template_items",
-  "stock_migrated"
+  "stock_migrated",
+  "posa_allow_credit_sale",
+  "posa_allow_customer_purchase_order",
+  "posa_allow_duplicate_customer_names",
+  "posa_fetch_coupon",
+  "posa_show_customer_balance",
+  "posa_allow_partial_payment",
+  "customers_migrated"
  ],
  "fields": [
   {
@@ -273,6 +280,50 @@
    "fieldname": "stock_migrated",
    "fieldtype": "Check",
    "label": "Stock and barcode migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_credit_sale",
+   "fieldtype": "Check",
+   "label": "Allow Credit Sale",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_customer_purchase_order",
+   "fieldtype": "Check",
+   "label": "Allow Customer Purchase Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_duplicate_customer_names",
+   "fieldtype": "Check",
+   "label": "Allow Duplicate Customer Names",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_fetch_coupon",
+   "fieldtype": "Check",
+   "label": "Auto Fetch Coupon Gifts",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_customer_balance",
+   "fieldtype": "Check",
+   "label": "Show Customer Balance",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_partial_payment",
+   "fieldtype": "Check",
+   "label": "Allow Partial Payment",
+   "default": "0"
+  },
+  {
+   "fieldname": "customers_migrated",
+   "fieldtype": "Check",
+   "label": "Customer and credit migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1
