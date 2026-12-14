@@ -112,7 +112,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 174,
+      "consumer_file_count": 175,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
@@ -794,12 +794,12 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 4,
+      "consumer_file_count": 5,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
         "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts",
-        "posawesome/posawesome/settings/runtime.py"
+        "frontend/src/posapp/utils/layoutRefresh.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -829,9 +829,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -862,9 +863,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -895,9 +897,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -928,9 +931,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/utils/itemsTableHeaders.ts",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -961,9 +965,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/utils/cartFocusSettings.ts",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -994,9 +999,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/items/ItemHeader.vue",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -1027,9 +1033,10 @@
       "risk": "business_policy",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
+        "frontend/src/posapp/utils/layoutRefresh.ts",
         "posawesome/posawesome/settings/runtime.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"

@@ -11,7 +11,7 @@ from posawesome.posawesome.api.pos_access import (
     get_authenticated_pos_user,
     get_authorized_pos_profile,
 )
-from posawesome.posawesome.settings.runtime import checkout_profile
+from posawesome.posawesome.settings.runtime import LAYOUT_FLAGS, checkout_profile
 
 from .utilities import get_version
 
@@ -125,7 +125,17 @@ def check_opening_shift(user=None):
     if user and user != authenticated_user:
         frappe.throw(_("You can only access your own POS opening shift."), frappe.PermissionError)
 
-    open_vouchers = frappe.db.get_all(
+    open_vouchers = _open_vouchers(authenticated_user)
+    data = ""
+    if len(open_vouchers) > 0:
+        data = {}
+        data["pos_opening_shift"] = frappe.get_doc("POS Opening Shift", open_vouchers[0]["name"])
+        update_opening_shift_data(data, open_vouchers[0]["pos_profile"])
+    return data
+
+
+def _open_vouchers(authenticated_user):
+    return frappe.db.get_all(
         "POS Opening Shift",
         filters={
             "user": authenticated_user,
@@ -133,15 +143,29 @@ def check_opening_shift(user=None):
             "docstatus": 1,
             "status": "Open",
         },
-        fields=["name", "pos_profile"],
+        fields=["name", "pos_profile", "user", "company"],
+        limit_page_length=1,
         order_by="period_start_date desc",
     )
-    data = ""
-    if len(open_vouchers) > 0:
-        data = {}
-        data["pos_opening_shift"] = frappe.get_doc("POS Opening Shift", open_vouchers[0]["name"])
-        update_opening_shift_data(data, open_vouchers[0]["pos_profile"])
-    return data
+
+
+@frappe.whitelist()
+def get_opening_layout():
+    """Only expose permitted layout values for the authenticated user's current shift."""
+    openings = _open_vouchers(get_authenticated_pos_user())
+    if not openings:
+        return None
+    opening = openings[0]
+    profile = checkout_profile(get_authorized_pos_profile(opening["pos_profile"], company=opening["company"]))
+    profile.apply_fieldlevel_read_permissions()
+    return {
+        "pos_opening_shift": opening,
+        "pos_profile": {
+            "name": profile.name,
+            "company": profile.company,
+            **{key: profile.get(key) for key in sorted(LAYOUT_FLAGS)},
+        },
+    }
 
 
 def update_opening_shift_data(data, pos_profile):

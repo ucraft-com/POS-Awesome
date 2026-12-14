@@ -319,7 +319,9 @@ import { inject, ref, onMounted, onBeforeUnmount, computed, watch, nextTick } fr
 import { usePosShift } from "../../../composables/pos/shared/usePosShift";
 import { useOffers } from "../../../composables/pos/shared/useOffers";
 // Import the cache cleanup function
-import { clearExpiredCustomerBalances } from "../../../../offline/index";
+import { createLayoutRefresh } from "../../../utils/layoutRefresh";
+import api from "../../../services/api";
+import { clearExpiredCustomerBalances, getOpeningStorage, setOpeningStorage, isOffline } from "../../../../offline/index";
 import { useResponsive } from "../../../composables/core/useResponsive";
 import { useRtl } from "../../../composables/core/useRtl";
 import { useUIStore } from "../../../stores/uiStore.js";
@@ -745,7 +747,34 @@ export default {
 			eventBus,
 		});
 
+		const layout = createLayoutRefresh(
+			() => ({
+				profile: posProfile.value,
+				shift: uiStore.posOpeningShift,
+				user: frappe.session?.user,
+				opening: getOpeningStorage(),
+				idle:
+					!isOffline() && !document.hidden && !uiStore.isLoading && !dialog.value &&
+					activeView.value === "items" && !paymentDialogOpen.value && !itemsCount.value &&
+					!invoiceDoc.value?.items?.length && !invoiceDoc.value?.name &&
+					!invoiceStore.exchangeSession && !invoiceStore.invoiceToLoad && !invoiceStore.orderToLoad &&
+					!counterDirectEntryPending.value && !counterItemSearchOpen.value &&
+					!document.querySelector(".v-overlay--active, dialog[open]"),
+			}),
+			() => api.call("posawesome.posawesome.api.shifts.get_opening_layout", {}, { silent: true }),
+			setOpeningStorage,
+		);
+		let layoutTimer;
+		let lastCheck = 0;
+		const refreshLayout = () => {
+			if (Date.now() - lastCheck < 10000) return;
+			lastCheck = Date.now();
+			void layout.refresh();
+		};
 		onMounted(() => {
+			layoutTimer = window.setInterval(refreshLayout, 120000);
+			window.addEventListener("focus", refreshLayout);
+			window.addEventListener("online", refreshLayout);
 			document.addEventListener("keydown", handlePosTabFocus, true);
 			if (typeof window !== "undefined" && "ResizeObserver" in window) {
 				mobileDockObserver = new ResizeObserver(() => {
@@ -773,6 +802,10 @@ export default {
 		});
 
 		onBeforeUnmount(() => {
+			layout.stop();
+			window.clearInterval(layoutTimer);
+			window.removeEventListener("focus", refreshLayout);
+			window.removeEventListener("online", refreshLayout);
 			document.removeEventListener("keydown", handlePosTabFocus, true);
 			if (mobileDockObserver) {
 				mobileDockObserver.disconnect();

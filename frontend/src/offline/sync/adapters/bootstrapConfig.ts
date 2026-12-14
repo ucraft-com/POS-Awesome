@@ -1,3 +1,4 @@
+import { layoutSwitches } from "../../../posapp/utils/layoutRefresh";
 import {
 	getOpeningStorage,
 	setOpeningStorage,
@@ -53,17 +54,6 @@ async function finalizeState(
 		args.watermark,
 	);
 }
-
-const layoutSwitches = [
-	"posa_display_item_code",
-	"posa_display_discount_percentage",
-	"posa_display_discount_amount",
-	"posa_display_additional_notes",
-	"posa_focus_cart_qty_after_item_add",
-	"posa_default_card_view",
-	"posa_input_qty",
-	"posa_new_line",
-] as const;
 
 function cacheOpeningLayout(
 	opening: any,
