@@ -29,7 +29,7 @@ def _install_stubs():
     frappe_module = types.ModuleType("frappe")
     frappe_module._ = lambda text: text
     frappe_module.throw = lambda message: (_ for _ in ()).throw(Exception(message))
-    frappe_module.whitelist = lambda *args, **kwargs: (lambda fn: fn)
+    frappe_module.whitelist = lambda *args, **kwargs: lambda fn: fn
     frappe_module.get_cached_doc = lambda doctype, name: AttrDict(
         {
             "name": name,
@@ -43,6 +43,21 @@ def _install_stubs():
         {"name": "Wholesale", "modified": "2026-04-09T10:02:00"},
     ]
     sys.modules["frappe"] = frappe_module
+    access = types.ModuleType("posawesome.posawesome.api.pos_access")
+
+    def authorized(profile):
+        doc = frappe_module.get_cached_doc(
+            "POS Profile", profile.get("name") if isinstance(profile, dict) else profile
+        )
+        doc.meta = types.SimpleNamespace(get_permitted_fieldnames=lambda **kwargs: ["posa_input_qty"])
+        return doc
+
+    access.get_authorized_pos_profile = authorized
+    sys.modules[access.__name__] = access
+    runtime = types.ModuleType("posawesome.posawesome.settings.runtime")
+    runtime.LAYOUT_FLAGS = {"posa_input_qty", "posa_new_line"}
+    runtime.checkout_profile = lambda doc: doc.update(posa_input_qty=0, posa_new_line=1)
+    sys.modules[runtime.__name__] = runtime
 
     utilities_module = types.ModuleType("posawesome.posawesome.api.utilities")
     utilities_module.get_pos_profile_tax_inclusive = lambda profile_name: 1
@@ -102,6 +117,14 @@ class TestOfflineSyncBootstrap(unittest.TestCase):
         self.assertEqual(response["schema_version"], self.module.SYNC_SCHEMA_VERSION)
         self.assertIn("next_watermark", response)
         self.assertIn("has_more", response)
+
+    def test_layout_uses_permitted_server_values_even_when_client_supplies_a_profile(self):
+        response = self.module.sync_bootstrap_config(
+            pos_profile={"name": "POS-TEST", "company": "Other", "posa_input_qty": 1}
+        )
+        config = response["changes"][0]["data"]
+        self.assertEqual(config["company"], "Test Co")
+        self.assertEqual(config["layout"], {"posa_input_qty": 0})
 
     def test_sync_bootstrap_config_uses_watermark_to_skip_unchanged_records(self):
         response = self.module.sync_bootstrap_config(

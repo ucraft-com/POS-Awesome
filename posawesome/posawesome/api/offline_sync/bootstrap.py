@@ -5,12 +5,13 @@ from posawesome.posawesome.api.offline_sync.common import (
     _build_response,
     _max_timestamp,
     _normalize_timestamp,
-    _resolve_profile,
 )
+from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
 from posawesome.posawesome.api.utilities import (
     get_pos_profile_tax_inclusive,
     get_selling_price_lists,
 )
+from posawesome.posawesome.settings.runtime import LAYOUT_FLAGS, checkout_profile
 
 SYNC_SCHEMA_VERSION = "2026-04-09"
 
@@ -43,7 +44,7 @@ def sync_bootstrap_config(
     if schema_version and schema_version != SYNC_SCHEMA_VERSION:
         return _build_response(full_resync_required=True)
 
-    profile = _resolve_profile(pos_profile)
+    profile = get_authorized_pos_profile(pos_profile)
     if not profile:
         frappe.throw("pos_profile is required")
 
@@ -76,6 +77,9 @@ def sync_bootstrap_config(
     changes = []
 
     if _should_include(profile_modified, watermark):
+        checkout_profile(profile)
+        allowed = set(profile.meta.get_permitted_fieldnames(with_virtual_fields=False))
+        layout = {key: profile.get(key) for key in sorted(LAYOUT_FLAGS & allowed)}
         changes.append(
             {
                 "key": "bootstrap_config",
@@ -85,6 +89,7 @@ def sync_bootstrap_config(
                     "company": profile.get("company"),
                     "tax_inclusive": get_pos_profile_tax_inclusive(profile_name),
                     "profile_modified": profile_modified,
+                    "layout": layout,
                 },
             }
         )

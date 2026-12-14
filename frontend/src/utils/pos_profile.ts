@@ -8,6 +8,8 @@ import {
 } from "../offline/index";
 import { createBootstrapSnapshotFromRegisterData } from "../offline/bootstrapSnapshot";
 
+import { getValidCachedOpeningForCurrentUser } from "../posapp/utils/openingCache";
+
 declare const __BUILD_VERSION__: string;
 declare const frappe: any;
 
@@ -43,6 +45,13 @@ async function cachePrintTemplateAndTerms(profile: any) {
 	}
 }
 
+function currentOpening() {
+	return getValidCachedOpeningForCurrentUser(
+		getOpeningStorage(),
+		frappe.session.user,
+	);
+}
+
 function hasProfileChanged(currentProfile: any, nextProfile: any) {
 	if (!nextProfile) return false;
 	if (!currentProfile) return true;
@@ -54,8 +63,11 @@ function hasProfileChanged(currentProfile: any, nextProfile: any) {
 }
 
 function updateOpeningStorageProfile(profile: any) {
-	const cached = getOpeningStorage() as any;
-	if (cached?.pos_profile) {
+	const cached = currentOpening();
+	if (
+		cached?.pos_profile?.name === profile.name &&
+		cached?.pos_profile?.company === profile.company
+	) {
 		const updated = { ...cached, pos_profile: profile };
 		setOpeningStorage(updated);
 		setBootstrapSnapshot(
@@ -69,7 +81,8 @@ function updateOpeningStorageProfile(profile: any) {
 }
 
 export async function ensurePosProfile() {
-	const bootProfile = frappe?.boot?.pos_profile;
+	const bootProfile =
+		currentOpening()?.pos_profile || frappe?.boot?.pos_profile;
 	if (
 		bootProfile &&
 		bootProfile.warehouse &&
@@ -84,6 +97,8 @@ export async function ensurePosProfile() {
 				});
 				if (
 					res.message &&
+					res.message.name === bootProfile.name &&
+					res.message.company === bootProfile.company &&
 					hasProfileChanged(bootProfile, res.message)
 				) {
 					frappe.boot.pos_profile = res.message;
@@ -105,23 +120,13 @@ export async function ensurePosProfile() {
 		if (res.message) {
 			frappe.boot.pos_profile = res.message;
 			updateOpeningStorageProfile(res.message);
-			setBootstrapSnapshot(
-				createBootstrapSnapshotFromRegisterData(
-					{
-						pos_profile: res.message,
-						pos_opening_shift: (getOpeningStorage() as any)?.pos_opening_shift,
-					},
-					getBootstrapSnapshot(),
-					{ buildVersion: BUILD_VERSION },
-				),
-			);
 			await cachePrintTemplateAndTerms(res.message);
 			return res.message;
 		}
 	} catch (e) {
 		console.error("Failed to fetch active POS profile", e);
 	}
-	const cached = getOpeningStorage() as any;
+	const cached = currentOpening();
 	if (cached && cached.pos_profile) {
 		await cachePrintTemplateAndTerms(cached.pos_profile);
 		return cached.pos_profile;

@@ -4,7 +4,9 @@ import json
 
 import frappe
 
+from posawesome.posawesome.api.offline_sync.bootstrap import sync_bootstrap_config
 from posawesome.posawesome.api.settings import get_settings, get_settings_context, save_layout_settings
+from posawesome.posawesome.api.shifts import update_opening_shift_data
 from posawesome.posawesome.settings.service import LAYOUT_FLAGS
 from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
 
@@ -27,6 +29,22 @@ def verify_profile_lifecycle(doc):
     frappe.db.rollback()
 
 
+def verify_readers(doc, expected, *, conflict=False):
+    data = {}
+    update_opening_shift_data(data, doc.name)
+    assert data["pos_profile"].posa_input_qty == expected
+    assert data["pos_profile"].warehouse == doc.warehouse
+    response = sync_bootstrap_config({"name": doc.name, "posa_input_qty": 1 - expected})
+    layout = response["changes"][0]["data"]["layout"]
+    assert set(layout) == LAYOUT_FLAGS
+    assert layout["posa_input_qty"] == expected
+    settings = get_settings(doc.name, doc.company)
+    entry = next(row for row in settings["settings"] if row["field"] == "posa_input_qty")
+    assert entry["value"] == expected
+    assert entry["read_only"] == conflict
+    assert frappe.db.get_value("POS Profile", doc.name, "posa_input_qty") == doc.posa_input_qty
+
+
 def verify_backfill(doc):
     link = {"pos_profile": doc.name}
     assert frappe.db.count(DOCTYPE, link) == 1
@@ -47,8 +65,9 @@ def verify_backfill(doc):
     frappe.db.set_value(DOCTYPE, name, key, changed)
     assert doc.name in backfill_layout()["conflict"]
     assert frappe.db.get_value(DOCTYPE, name, key) == changed
+    verify_readers(doc, changed, conflict=True)
     frappe.db.delete(DOCTYPE, link)
-    get_settings(doc.name, doc.company)
+    verify_readers(doc, doc.get(key))
     assert not frappe.db.exists(DOCTYPE, link)
     assert doc.name in backfill_layout()["created"]
     assert doc.name in backfill_layout()["unchanged"]
@@ -161,6 +180,7 @@ def run(site="pos.localhost"):
                         "idempotent layout migration and conflict preservation",
                         "disabled profile lifecycle and isolation",
                         "dual save and rollback",
+                        "checkout and offline layout precedence and legacy fallback",
                         "stale revision rejected",
                         "invalid changes rejected",
                         "company isolation",

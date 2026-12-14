@@ -11,6 +11,7 @@ from posawesome.posawesome.api.pos_access import (
     get_authenticated_pos_user,
     get_authorized_pos_profile,
 )
+from posawesome.posawesome.settings.runtime import checkout_profile
 
 from .utilities import get_version
 
@@ -137,7 +138,6 @@ def check_opening_shift(user=None):
     )
     data = ""
     if len(open_vouchers) > 0:
-        get_authorized_pos_profile(open_vouchers[0]["pos_profile"])
         data = {}
         data["pos_opening_shift"] = frappe.get_doc("POS Opening Shift", open_vouchers[0]["name"])
         update_opening_shift_data(data, open_vouchers[0]["pos_profile"])
@@ -145,7 +145,8 @@ def check_opening_shift(user=None):
 
 
 def update_opening_shift_data(data, pos_profile):
-    data["pos_profile"] = frappe.get_doc("POS Profile", pos_profile)
+    data["pos_profile"] = checkout_profile(get_authorized_pos_profile(pos_profile))
+    data["pos_profile"].apply_fieldlevel_read_permissions()
     if data["pos_profile"].get("posa_language"):
         frappe.local.lang = data["pos_profile"].posa_language
     data["company"] = frappe.get_doc("Company", data["pos_profile"].company)

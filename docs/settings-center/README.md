@@ -12,7 +12,7 @@ The first version requires a canonical POS Profile manager role from the existin
 
 Under **Layout & Appearance**, managers with native profile and field write permission can change item code visibility, discount percentage and amount visibility, additional notes, cart quantity focus, default card view, quantity input and the option to add items on a new line. Edit switches, choose **Review changes**, verify the setup and old/new values, then save or discard. A draft locks the setup selector and refresh button. Changes take effect when the POS next loads the profile. After a revision conflict, record your intended changes, discard, refresh and review the current values before reapplying.
 
-The POST endpoint accepts only these eight installed, editable checks with integer values 0 or 1. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Values continue to come from the original POS Profile/native owners for every checkout, invoice, offline replay, print and report consumer. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented. The next phase is validating checkout and offline readers before switching their source.
+The POST endpoint accepts only these eight installed, editable checks with integer values 0 or 1. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
 
 ## Layout migration preflight
 
@@ -22,7 +22,9 @@ From Bench, run `bench --site SITE execute posawesome.posawesome.settings.prefli
 
 Back up the site before running `bench --site SITE migrate`. After fixture sync on installation and after migration, POS Awesome copies the eight validated switches to one **POS Awesome Profile Settings** record per profile. It includes disabled profiles and preserves explicit zero values. Viewing Settings Center never creates a record.
 
-Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Checkout, offline bootstrap and Settings Center still read POS Profile. Existing carts and queued invoices retain their values and request IDs.
+Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Shift creation and resume, active profile lookup, offline bootstrap and Settings Center resolve the eight switches from the linked record. Missing records, incomplete profile metadata or invalid switch groups fall back to the original profile as a group. If the two valid copies disagree, the linked values win and Settings Center pauses layout editing until a manager reconciles the difference.
+
+The full opening response carries the resolved fields under their legacy names. Offline restart uses that cached profile. Background sync only patches binary layout fields on the same user’s unchanged opening, company, profile and revision. A different revision needs a full opening refresh. A settings save advances the profile modification timestamp. It does not rewrite active carts or queued invoices. No additional browser request or IndexedDB schema upgrade is required.
 
 To rerun the copy and see results, run `bench --site SITE execute posawesome.posawesome.settings.storage.backfill_layout`. This command creates missing records. It reports matching records as `unchanged`, incomplete source data as `skipped`, and divergent records as `conflict`. It never overwrites a divergent record. Investigate conflicts against the profile and change history before making further layout edits. Direct SQL or `db.set_value` bypasses document hooks.
 
@@ -32,7 +34,7 @@ Verification commands for this phase:
 
 ```bash
 # Bench environment Python, from the repository:
-python -m unittest posawesome.posawesome.settings.test_service posawesome.posawesome.settings.test_preflight posawesome.posawesome.settings.test_storage
+python -m unittest posawesome.posawesome.settings.test_service posawesome.posawesome.settings.test_preflight posawesome.posawesome.settings.test_storage posawesome.posawesome.settings.test_runtime
 # Bench environment Python, from its sites directory, disposable pos.localhost site:
 python /workspace/POS-Awesome-V15/scripts/verification/settings_center_v16.py
 # Frontend:

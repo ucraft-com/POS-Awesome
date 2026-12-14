@@ -1,12 +1,10 @@
-"""Stage layout storage without changing the source used by checkout and offline clients."""
+"""Keep the legacy profile and its dedicated layout record in one transaction."""
 
 import frappe
 from frappe import _
 
 from posawesome.posawesome.settings.preflight import inspect_layout
-from posawesome.posawesome.settings.service import LAYOUT_FLAGS
-
-DOCTYPE = "POS Awesome Profile Settings"
+from posawesome.posawesome.settings.runtime import DOCTYPE, LAYOUT_FLAGS
 
 
 def sync_profile(doc, method=None):
