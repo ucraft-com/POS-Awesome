@@ -24,7 +24,7 @@ for (const width of [1440, 390]) {
 		const writes: string[] = [];
 		page.on("request", (request) => {
 			if (
-				/create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
+				/save_layout_settings|create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
 					request.url(),
 				)
 			)
@@ -56,6 +56,16 @@ for (const width of [1440, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({ overflow: false, overlap: false });
+		await page.getByRole("searchbox").fill("posa_display_item_code");
+		const box = page.locator(".edit-flag input").first();
+		await box.click();
+		await page.getByRole("button", { name: "Review changes" }).click();
+		await expect(page.getByRole("dialog")).toContainText("→");
+		await page.getByRole("button", { name: "Back to editing" }).click();
+		await page
+			.getByRole("button", { name: "Discard", exact: true })
+			.click();
+		await page.getByRole("searchbox").fill("");
 		await page.screenshot({
 			path: test.info().outputPath(`settings-live-${width}.png`),
 			fullPage: true,

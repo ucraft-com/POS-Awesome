@@ -1,4 +1,4 @@
-"""Read-only, permission-filtered configuration inventory over existing owners.
+"""Permission-filtered configuration inventory over existing owners.
 
 This deliberately does not replace checkout's configuration source or migrate values.
 Only registered fields are projected; installed metadata and permissions win.
@@ -81,7 +81,33 @@ def project_value(doc, df):
     return result
 
 
+LAYOUT_FLAGS = frozenset(
+    {
+        "posa_display_item_code",
+        "posa_display_discount_percentage",
+        "posa_display_discount_amount",
+        "posa_display_additional_notes",
+        "posa_focus_cart_qty_after_item_add",
+        "posa_default_card_view",
+    }
+)
+
+
+def editable_layout_fields(profile):
+    if not profile.has_permission("write"):
+        return set()
+    writable = profile.meta.get_permitted_fieldnames(permission_type="write", with_virtual_fields=False)
+    return {
+        name
+        for name in LAYOUT_FLAGS.intersection(writable)
+        if (df := profile.meta.get_field(name))
+        and df.fieldtype == "Check"
+        and not (df.hidden or df.read_only or df.read_only_depends_on or df.depends_on or df.set_only_once)
+    }
+
+
 def read_configuration(profile):
+    editable = editable_layout_fields(profile)
     registry = get_registry()
     documents = {"POS Profile": profile}
     entries = []
@@ -126,6 +152,7 @@ def read_configuration(profile):
             dict(
                 base,
                 available=True,
+                read_only=dt != "POS Profile" or df.fieldname not in editable,
                 status="current",
                 label=_(df.label or df.fieldname),
                 type=df.fieldtype,
@@ -138,7 +165,9 @@ def read_configuration(profile):
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]
-    revision = hashlib.sha256(frappe.as_json(entries).encode()).hexdigest()
+    revision = hashlib.sha256(
+        frappe.as_json([profile.name, profile.company, profile.modified, entries]).encode()
+    ).hexdigest()
     return {
         "schema_version": registry["schema_version"],
         "categories": {
@@ -148,6 +177,6 @@ def read_configuration(profile):
         },
         "profile": {"name": profile.name, "company": profile.company},
         "revision": revision,
-        "read_only": True,
+        "read_only": all(row["read_only"] for row in entries),
         "settings": entries,
     }

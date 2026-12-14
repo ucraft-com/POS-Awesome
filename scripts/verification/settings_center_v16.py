@@ -4,7 +4,7 @@ import json
 
 import frappe
 
-from posawesome.posawesome.api.settings import get_settings, get_settings_context
+from posawesome.posawesome.api.settings import get_settings, get_settings_context, save_layout_settings
 
 
 def run(site="pos.localhost"):
@@ -19,13 +19,14 @@ def run(site="pos.localhost"):
         before = frappe.as_json(doc.as_dict())
         result = get_settings(profile["name"], profile["company"])
         assert result["profile"] == profile
-        assert result["read_only"] is True
+        assert result["read_only"] is False
         assert result["revision"] == get_settings(profile["name"], profile["company"])["revision"]
         actual = [row for row in result["settings"] if row["available"]]
         assert actual
         for row in actual:
             assert row["type"] != "Password"
-            assert row["read_only"] is True
+            if not row["read_only"]:
+                assert row["type"] == "Check" and row["category"] == "layout"
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
         assert before == frappe.as_json(frappe.get_doc("POS Profile", profile["name"]).as_dict())
@@ -35,6 +36,28 @@ def run(site="pos.localhost"):
             pass
         else:
             raise AssertionError("Company mismatch was accepted")
+        args = (profile["name"], profile["company"], result["revision"])
+        flag = "posa_display_item_code"
+        change = {flag: int(not doc.get(flag))}
+        for invalid in ({**change, "company": "Other"}, {flag: 2}, {flag: "0"}, {flag: True}, {}):
+            try:
+                save_layout_settings(*args, invalid)
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invalid changes accepted")
+        assert frappe.db.get_value("POS Profile", profile["name"], flag) == doc.get(flag)
+        saved = save_layout_settings(*args, json.dumps(change))
+        assert saved["revision"] != result["revision"]
+        assert frappe.db.get_value("POS Profile", profile["name"], flag) == change[flag]
+        try:
+            save_layout_settings(*args, {flag: doc.get(flag)})
+        except frappe.ValidationError:
+            pass
+        else:
+            raise AssertionError("Stale overwrite accepted")
+        frappe.db.rollback()
+        assert frappe.db.get_value("POS Profile", profile["name"], flag) == doc.get(flag)
         # A cashier's POS Profile read permission does not grant settings access.
         username = "settings-cashier-" + frappe.generate_hash(length=8) + "@example.com"
         user = frappe.get_doc(
@@ -53,6 +76,12 @@ def run(site="pos.localhost"):
             pass
         else:
             raise AssertionError("Cashier received manager configuration")
+        try:
+            save_layout_settings(*args, change)
+        except frappe.PermissionError:
+            pass
+        else:
+            raise AssertionError("Cashier saved configuration")
         frappe.set_user("Guest")
         try:
             get_settings_context()
@@ -68,8 +97,9 @@ def run(site="pos.localhost"):
                     "checks": [
                         "installed metadata",
                         "exact existing values",
-                        "stable revision",
-                        "read only",
+                        "validated save and rollback",
+                        "stale revision rejected",
+                        "invalid changes rejected",
                         "company isolation",
                         "guest denied",
                         "cashier denied",

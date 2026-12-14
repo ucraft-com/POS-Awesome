@@ -1,6 +1,7 @@
-"""Settings Center API. No configuration writes or opening shift side effects."""
+"""Settings Center API. Configuration is independent of opening shifts."""
 
 import frappe
+from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
 from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
@@ -23,7 +24,7 @@ def get_settings_context():
         except frappe.PermissionError:
             continue
         profiles.append({"name": row.name, "company": row.company})
-    return {"profiles": profiles, "read_only": True}
+    return {"profiles": profiles}
 
 
 @frappe.whitelist()
@@ -31,3 +32,34 @@ def get_settings(pos_profile, company=None):
     require_settings_reader()
     profile = get_authorized_pos_profile(pos_profile, company=company)
     return read_configuration(profile)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_layout_settings(pos_profile: str, company: str, revision: str, changes):
+    """Apply one reviewed setup draft through normal document validation and permissions."""
+    require_settings_reader()
+    if not company or not pos_profile:
+        frappe.throw(_("Select a company and selling setup."))
+    profile = get_authorized_pos_profile(pos_profile, company=company)
+    profile.check_permission("write")
+    current = read_configuration(profile)
+    if revision != current["revision"]:
+        frappe.throw(_("Settings changed. Refresh settings and review your changes again."))
+    if isinstance(changes, str):
+        changes = frappe.parse_json(changes)
+    if not isinstance(changes, dict) or not changes:
+        frappe.throw(_("Select at least one layout change."))
+    allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
+    audit = []
+    for name, value in changes.items():
+        if name not in allowed or type(value) is not int or value not in (0, 1):
+            frappe.throw(_("Only editable layout switches may be changed."))
+        old = allowed[name]["value"]
+        if old != value:
+            audit.append(f"{name}: {old} → {value}")
+    if audit:
+        # Frappe checks modified again during save and rolls the whole request back on error.
+        profile.update(changes)
+        profile.save()
+        profile.add_comment("Comment", text=_("Settings Center") + "<br>" + "<br>".join(audit))
+    return get_settings(profile.name, profile.company)

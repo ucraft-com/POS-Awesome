@@ -13,7 +13,7 @@
 				}}<select
 					v-model="company"
 					aria-label="Company"
-					:disabled="busy || !online"
+					:disabled="busy || !online || dirty || saving"
 					@change="selectCompany"
 				>
 					<option v-for="item in companies" :key="item">{{ item }}</option>
@@ -24,7 +24,7 @@
 				}}<select
 					v-model="profileName"
 					aria-label="Selling setup"
-					:disabled="busy || !online"
+					:disabled="busy || !online || dirty || saving"
 					@change="loadSettings"
 				>
 					<option v-for="profile in companyProfiles" :key="profile.name">{{ profile.name }}</option>
@@ -39,12 +39,16 @@
 					<option value="app">{{ __("App / site") }}</option>
 				</select></label
 			>
-			<button type="button" :disabled="busy || !online" @click="loadContext">
+			<button type="button" :disabled="busy || !online || dirty || saving" @click="loadContext">
 				{{ __("Refresh settings") }}
 			</button>
 		</div>
 		<p v-if="!online" class="settings-notice" role="status">
-			{{ __("Connect to the server to view current settings. No cached configuration is shown here.") }}
+			{{
+				__(
+					"Connect to the server to view current settings. Unsaved changes stay in this tab until you leave.",
+				)
+			}}
 		</p>
 		<p v-else-if="error" class="settings-error" role="alert">{{ error }}</p>
 		<p v-else-if="busy" class="settings-notice" role="status">{{ __("Loading authorized settings…") }}</p>
@@ -52,13 +56,35 @@
 			{{ __("No authorized selling setups are available.") }}
 		</p>
 		<template v-else-if="snapshot">
-			<div class="settings-notice">
+			<div class="settings-notice" role="status">
 				{{
-					__(
-						"View current settings in one place. Changes currently use the original ERPNext forms; reviewed editing in this screen is coming next.",
-					)
+					notice ||
+					(snapshot.read_only
+						? __("View settings here. Use the original forms for changes.")
+						: __(
+								"Edit layout switches in Layout & Appearance. Other settings open in their original forms.",
+							))
 				}}
 			</div>
+			<div v-if="dirty" class="draft-bar">
+				<strong>{{ edits.length }} {{ __("unsaved changes") }}</strong>
+				<button :disabled="saving" @click="discard">{{ __("Discard") }}</button>
+				<button class="review" @click="review?.showModal()">{{ __("Review changes") }}</button>
+			</div>
+			<dialog ref="review" class="review-panel" @cancel="saving && $event.preventDefault()">
+				<h2>{{ __("Review changes") }}</h2>
+				<p>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
+				<div v-for="row in edits" :key="row.id" class="difference">
+					<strong>{{ row.label }}</strong>
+					<span>{{ __(settingValue(row)) }} → {{ __(draft[row.field] ? "On" : "Off") }}</span>
+				</div>
+				<p>{{ __("Applies to this selling setup when the POS next loads its profile.") }}</p>
+				<p v-if="saveError" role="alert" class="settings-error">{{ saveError }}</p>
+				<button :disabled="saving" @click="review?.close()">{{ __("Back to editing") }}</button>
+				<button :disabled="saving || !dirty || !online" class="review" @click="save">
+					{{ saving ? __("Saving…") : __("Save changes") }}
+				</button>
+			</dialog>
 			<div class="settings-body">
 				<nav class="settings-sidebar" :aria-label="__('Settings categories')">
 					<button
@@ -107,7 +133,20 @@
 								</div>
 							</div>
 							<div class="settings-value">
-								<pre v-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
+								<label
+									v-if="row.read_only === false && row.type === 'Check'"
+									class="edit-flag"
+								>
+									{{ __(Number(draft[row.field] ?? row.value) ? "On" : "Off") }}
+									<input
+										type="checkbox"
+										:aria-label="row.label"
+										:checked="Boolean(Number(draft[row.field] ?? row.value))"
+										:disabled="saving"
+										@change="toggle(row, $event)"
+									/>
+								</label>
+								<pre v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
 									settingValue(row)
 								}}</pre>
 								<span v-else>{{ __(settingValue(row)) }}</span
@@ -157,6 +196,52 @@ const category = ref("sales");
 const query = ref("");
 const snapshot = ref<SettingsSnapshot | null>(null);
 let request = 0;
+const draft = ref<Record<string, number>>({});
+const edits = computed(
+	() =>
+		snapshot.value?.settings.filter(
+			(row) => row.read_only === false && row.field in draft.value,
+		) || [],
+);
+const dirty = computed(() => edits.value.length > 0);
+const saving = ref(false);
+const saveError = ref("");
+const notice = ref("");
+const review = ref<HTMLDialogElement>();
+function toggle(row: SettingEntry, event: Event) {
+	notice.value = saveError.value = "";
+	const value = Number((event.target as HTMLInputElement).checked);
+	if (value === Number(row.value)) delete draft.value[row.field];
+	else draft.value[row.field] = value;
+}
+function discard() {
+	draft.value = {};
+	saveError.value = notice.value = "";
+	review.value?.close();
+}
+function warnBeforeLeaving(event: BeforeUnloadEvent) {
+	if (dirty.value) {
+		event.preventDefault();
+		event.returnValue = "";
+	}
+}
+async function save() {
+	if (!online.value || saving.value || !snapshot.value || !dirty.value) return;
+	const id = ++request;
+	saving.value = true;
+	saveError.value = "";
+	try {
+		const result = await settingsService.save(snapshot.value, { ...draft.value });
+		if (id !== request) return;
+		snapshot.value = result;
+		discard();
+		notice.value = __("Layout saved. The POS will use these changes when it next loads this setup.");
+	} catch (err) {
+		if (id === request) saveError.value = failure(err);
+	} finally {
+		saving.value = false;
+	}
+}
 const companies = computed(() => [...new Set(profiles.value.map((p) => p.company))]);
 const companyProfiles = computed(() => profiles.value.filter((p) => p.company === company.value));
 const visible = computed(() => {
@@ -222,6 +307,7 @@ async function loadContext() {
 	}
 }
 async function loadSettings() {
+	notice.value = "";
 	const id = ++request;
 	snapshot.value = null;
 	error.value = "";
@@ -249,16 +335,22 @@ function networkChanged() {
 	online.value = navigator.onLine;
 	if (!online.value) {
 		++request;
-		snapshot.value = null;
+		if (dirty.value) {
+			notice.value = __(
+				"Connection interrupted. Review your draft before saving. If you already tried to save, refresh to verify the result.",
+			);
+		} else snapshot.value = null;
 		busy.value = false;
-	} else void loadContext();
+	} else if (!dirty.value) void loadContext();
 }
 onMounted(() => {
+	window.addEventListener("beforeunload", warnBeforeLeaving);
 	window.addEventListener("online", networkChanged);
 	window.addEventListener("offline", networkChanged);
 	if (online.value) void loadContext();
 });
 onBeforeUnmount(() => {
+	window.removeEventListener("beforeunload", warnBeforeLeaving);
 	++request;
 	window.removeEventListener("online", networkChanged);
 	window.removeEventListener("offline", networkChanged);
@@ -266,6 +358,64 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.edit-flag,
+.draft-bar,
+.difference {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.edit-flag input {
+	appearance: auto;
+	width: 20px;
+	height: 20px;
+	accent-color: #d97200;
+	cursor: pointer;
+}
+.draft-bar {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--pos-bg-secondary, white);
+	padding: 12px 20px;
+	border-bottom: 1px solid #ccc;
+}
+.draft-bar strong {
+	margin-inline-end: auto;
+}
+.settings-center button.review {
+	background: #ed8b19;
+	color: #231608;
+	font-weight: 600;
+}
+.review-panel {
+	margin: auto;
+	padding: 22px;
+	width: min(540px, 92vw);
+	max-height: 85dvh;
+	border: 0;
+	border-radius: 14px;
+	color: inherit;
+	background: var(--pos-bg-secondary, white);
+	overflow-wrap: anywhere;
+}
+.review-panel::backdrop {
+	background: #15223688;
+}
+.review-panel p {
+	margin: 14px 0;
+}
+.difference {
+	justify-content: space-between;
+	border-top: 1px solid #ddd;
+	padding: 12px 0;
+}
+.review-panel button {
+	margin: 4px;
+}
+
 .settings-center {
 	color: var(--pos-text-primary, #17212c);
 	background: var(--pos-bg-primary, #f6f7f9);

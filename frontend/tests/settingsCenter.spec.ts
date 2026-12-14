@@ -7,7 +7,11 @@ import {
 	settingsOwnerLink,
 	type SettingEntry,
 } from "../src/posapp/services/settingsService";
-const service = vi.hoisted(() => ({ context: vi.fn(), read: vi.fn() }));
+const service = vi.hoisted(() => ({
+	context: vi.fn(),
+	read: vi.fn(),
+	save: vi.fn(),
+}));
 vi.mock("../src/posapp/services/settingsService", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	settingsService: service,
@@ -115,4 +119,43 @@ describe("live Settings Center", () => {
 		);
 		expect(wrapper.text()).not.toContain("Rate permission");
 	});
+});
+
+it("reviews a disabled switch, protects the setup and keeps rejected changes for correction", async () => {
+	const initial = {
+		...snapshot(),
+		read_only: false,
+		settings: [{ ...row, read_only: false, value: 1 }],
+	};
+	service.read.mockResolvedValueOnce(initial);
+	service.save
+		.mockRejectedValueOnce(new Error("Settings changed"))
+		.mockResolvedValueOnce(snapshot());
+	wrapper = mount(SettingsCenter);
+	await flushPromises();
+	const dialog = wrapper.get("dialog").element as HTMLDialogElement;
+	dialog.showModal = () => {
+		dialog.open = true;
+	};
+	dialog.close = () => {
+		dialog.open = false;
+	};
+	await wrapper.get("input[type=checkbox]").setValue(false);
+	expect(
+		wrapper.get('[aria-label="Company"]').attributes("disabled"),
+	).toBeDefined();
+	expect(service.save).not.toHaveBeenCalled();
+	await wrapper.get(".draft-bar .review").trigger("click");
+	expect(dialog.open).toBe(true);
+	expect(dialog.textContent).toContain("Company A / Counter A");
+	expect(dialog.textContent).toContain("On → Off");
+	await wrapper.get("dialog .review").trigger("click");
+	await flushPromises();
+	expect(dialog.textContent).toContain("Settings changed");
+	expect(service.save).toHaveBeenCalledWith(initial, { rate: 0 });
+	await wrapper.get("dialog .review").trigger("click");
+	await flushPromises();
+	expect(dialog.open).toBe(false);
+	expect(wrapper.find(".draft-bar").exists()).toBe(false);
+	expect(wrapper.text()).toContain("Layout saved");
 });
