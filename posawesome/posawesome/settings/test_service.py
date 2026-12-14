@@ -100,3 +100,49 @@ class TestSettingsProjection(unittest.TestCase):
         api.has_permission.return_value = False
         self.assertEqual(payment_choices(field, [currency, table]), [])
         api.get_list.assert_called_once()
+
+
+class TestProfileLists(unittest.TestCase):
+    @patch("posawesome.posawesome.settings.tables.frappe")
+    def test_extra_or_restricted_columns_keep_list_read_only(self, api):
+        from posawesome.posawesome.settings.tables import table_columns
+
+        profile = Mock()
+        profile.meta.get_field.return_value = SimpleNamespace(
+            fieldtype="Table",
+            options="POSA Sales Person Filter",
+            depends_on=None,
+            hidden=0,
+            read_only=0,
+            is_virtual=0,
+            read_only_depends_on=None,
+            set_only_once=0,
+            permlevel=0,
+        )
+        profile.meta.get_permlevel_access.return_value = [0]
+        meta = api.get_meta.return_value
+        meta.fields = [SimpleNamespace(fieldname="sales_person"), SimpleNamespace(fieldname="private")]
+        names = Mock()
+        self.assertEqual(table_columns(profile, "posa_sales_persons", names), [])
+        meta.fields.pop()
+        meta.get_permitted_fieldnames.side_effect = [["sales_person"], []]
+        self.assertEqual(table_columns(profile, "posa_sales_persons", names), [])
+        names.assert_not_called()
+
+    def test_rejects_duplicate_groups_unknown_formats_and_extra_properties(self):
+        from posawesome.posawesome.settings.tables import valid_rows
+
+        columns = [
+            {"field": "customer_group", "type": "Link", "choices": ["A"]},
+            {"field": "print_format", "type": "Link", "choices": ["POS"]},
+        ]
+        row = {"customer_group": "A", "print_format": "POS"}
+        self.assertTrue(valid_rows(columns, [row]))
+        for invalid in (
+            [row, row],
+            [dict(row, name="forged")],
+            [dict(row, print_format="Other")],
+            ["A"],
+            None,
+        ):
+            self.assertFalse(valid_rows(columns, invalid))

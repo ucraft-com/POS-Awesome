@@ -20,6 +20,7 @@ from posawesome.posawesome.settings.runtime import (
     field_type,
 )
 from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
+from posawesome.posawesome.settings.tables import TABLES
 
 
 def verify_profile_lifecycle(doc):
@@ -207,6 +208,15 @@ def run(site="pos.localhost"):
         doc = frappe.get_doc("POS Profile", profile["name"])
         verify_profile_lifecycle(doc)
         storage_name = verify_backfill(doc)
+        if not frappe.db.exists("Sales Person", {"is_group": 0, "enabled": 1}):
+            frappe.get_doc(
+                {
+                    "doctype": "Sales Person",
+                    "sales_person_name": "Settings " + frappe.generate_hash(length=8),
+                    "parent_sales_person": frappe.db.get_value("Sales Person", {"is_group": 1}, "name"),
+                    "enabled": 1,
+                }
+            ).insert()
         before = frappe.as_json(doc.as_dict())
         result = get_settings(profile["name"], profile["company"])
         assert result["profile"] == profile
@@ -216,6 +226,9 @@ def run(site="pos.localhost"):
         assert actual
         for row in actual:
             assert row["type"] != "Password"
+            if row["field"] in TABLES:
+                assert row["type"] == "Table"
+                continue
             if not row["read_only"]:
                 assert row["type"] == field_type(row["field"]) and row["category"] in {
                     "layout",
@@ -307,11 +320,12 @@ def run(site="pos.localhost"):
             {"posa_below_cost_action": "Allow"},
             {"posa_missing_cost_action": "Warning Only"},
             {"allow_rate_change": 1},
-            {"posa_allowed_selling_price_lists": []},
+            {"posa_allowed_selling_price_lists": [{"price_list": "Unknown"}]},
             {"posa_default_payment_currency": "INVALID"},
             {"posa_cash_mode_of_payment": "Unknown payment"},
             {"payments": []},
-            {"posa_allowed_currencies": []},
+            {"posa_allowed_currencies": [{"currency": "USD", "name": "forged"}]},
+            {"posa_allowed_source_accounts": [{"account": "Other company"}]},
             {"allow_partial_payment": 1},
             {"customer": "Other"},
             {"customer_groups": []},
@@ -361,6 +375,47 @@ def run(site="pos.localhost"):
             pass
         else:
             raise AssertionError("Stale overwrite accepted")
+        lists = {
+            row["field"]: [
+                {col["field"]: col["choices"][0] if col["type"] == "Link" else 1 for col in row["columns"]}
+            ]
+            for row in saved["settings"]
+            if row.get("columns")
+        }
+        assert lists.keys() == TABLES.keys(), lists.keys()
+        currencies = "posa_allowed_currencies"
+        if change.get("posa_default_payment_currency"):
+            lists[currencies][0]["currency"] = change["posa_default_payment_currency"]
+
+        def save_lists(snapshot, values):
+            return save_layout_settings(
+                profile["name"], profile["company"], snapshot["revision"], json.dumps(values)
+            )
+
+        for invalid in (
+            lists[currencies] * 2,
+            [dict(lists[currencies][0], name="forged")],
+            [dict(lists[currencies][0], allow_for_change=2)],
+        ):
+            try:
+                save_lists(saved, {currencies: invalid})
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invalid child row accepted")
+        updated = save_lists(saved, lists)
+        for row in updated["settings"]:
+            if row["field"] in lists:
+                assert row["value"] == lists[row["field"]], row["field"]
+
+        def currency_id():
+            return frappe.get_doc("POS Profile", profile["name"]).get(currencies)[0].name
+
+        original_id = currency_id()
+        updated = save_lists(updated, {currencies: [dict(lists[currencies][0], allow_for_change=0)]})
+        assert original_id == currency_id()
+        empty = save_lists(updated, {name: [] for name in lists})
+        assert all(row["value"] == [] for row in empty["settings"] if row["field"] in lists)
         frappe.db.rollback()
         for name in flags:
             assert frappe.db.get_value(DOCTYPE, storage_name, name) == doc.get(name)
@@ -410,6 +465,7 @@ def run(site="pos.localhost"):
                         "checkout and offline layout precedence and legacy fallback",
                         "stale revision rejected",
                         "invalid changes rejected",
+                        "six profile lists, row identity and clearing",
                         "company isolation",
                         "guest denied",
                         "cashier denied",

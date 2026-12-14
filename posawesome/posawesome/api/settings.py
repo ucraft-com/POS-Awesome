@@ -8,7 +8,13 @@ from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
 from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, LINK_FIELDS, valid_edit
-from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
+from posawesome.posawesome.settings.service import (
+    ACCOUNT_LISTS,
+    payment_choices,
+    read_configuration,
+    require_settings_reader,
+)
+from posawesome.posawesome.settings.tables import TABLES, apply_rows, valid_rows
 
 
 @frappe.whitelist()
@@ -63,12 +69,31 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
                 and value != ""
                 and value not in allowed[name].get("choices", [])
             )
-            or not valid_edit(name, value)
+            or not (
+                valid_rows(allowed[name].get("columns"), value) if name in TABLES else valid_edit(name, value)
+            )
         ):
             frappe.throw(_("Choose an allowed value for an editable setting."))
         old = allowed[name]["value"]
         if old != value:
             audit.append(escape(f"{name}: {old} → {value}"))
+    for key, table in ACCOUNT_LISTS.items():
+        default = changes.get(key, profile.get(key))
+        if changes.get(table) and default and default not in {r["account"] for r in changes[table]}:
+            frappe.throw(_("Include the default account in the allowed list or clear the default."))
+    if "posa_allowed_currencies" in changes:
+        key = "posa_default_payment_currency"
+        currency = changes.get(key, profile.get(key))
+        proposed = [
+            dict(row, value=changes["posa_allowed_currencies"])
+            if row["id"] == "POS Profile.posa_allowed_currencies"
+            else row
+            for row in current["settings"]
+        ]
+        if currency and currency not in payment_choices(key, proposed):
+            frappe.throw(_("Allow the default payment currency or clear the default."))
+    if "posa_allowed_selling_price_lists" in changes and "posa_allow_multi_currency" in changes:
+        frappe.throw(_("Save the currency mode first, then review the available price lists."))
     if "posa_default_source_account" in changes or "posa_back_office_cash_account" in changes:
         source = changes.get("posa_default_source_account", profile.get("posa_default_source_account"))
         target = changes.get("posa_back_office_cash_account", profile.get("posa_back_office_cash_account"))
@@ -92,7 +117,8 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
             frappe.throw(_("Enable Allow Partial Payment or turn off Allow Credit Sale."))
     if audit:
         # Frappe checks modified again during save and rolls the whole request back on error.
-        profile.update(changes)
+        profile.update({key: value for key, value in changes.items() if key not in TABLES})
+        apply_rows(profile, changes)
         profile.save()
         profile.add_comment("Comment", text=_("Settings Center") + "<br>" + "<br>".join(audit))
     return get_settings(profile.name, profile.company)

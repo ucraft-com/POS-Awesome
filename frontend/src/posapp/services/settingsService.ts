@@ -4,7 +4,16 @@ export interface SettingsProfile {
 	name: string;
 	company: string;
 }
+export type SettingRow = Record<string, string | number>;
+export type SettingDraft = number | string | SettingRow[];
+export interface SettingColumn {
+	field: string;
+	label: string;
+	type: "Check" | "Link";
+	choices?: string[];
+}
 export interface SettingEntry {
+	columns?: SettingColumn[];
 	id: string;
 	field: string;
 	label: string;
@@ -33,7 +42,7 @@ export interface SettingsSnapshot {
 	read_only: boolean;
 }
 export const settingsService = {
-	save: (snapshot: SettingsSnapshot, changes: Record<string, number | string>) =>
+	save: (snapshot: SettingsSnapshot, changes: Record<string, SettingDraft>) =>
 		api.call<SettingsSnapshot>(
 			"posawesome.posawesome.api.settings.save_layout_settings",
 			{
@@ -68,6 +77,27 @@ export function settingValue(row: SettingEntry): string {
 			: "Select a rule in ERPNext";
 	if (row.value === null || row.value === undefined || row.value === "")
 		return "Not set";
+	if (row.columns && Array.isArray(row.value)) {
+		const columns = row.columns;
+		return (
+			row.value
+				.map((item) =>
+					columns
+						.map(
+							(col) =>
+								col.label +
+								" " +
+								(col.type === "Check"
+									? item[col.field]
+										? "✓"
+										: "✗"
+									: item[col.field]),
+						)
+						.join(" · "),
+				)
+				.join(" / ") || "No rows"
+		);
+	}
 	if (row.type === "Check")
 		return Number(row.value) === 1 || row.value === true ? "On" : "Off";
 	return typeof row.value === "object"

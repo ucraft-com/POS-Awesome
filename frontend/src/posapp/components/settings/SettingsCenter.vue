@@ -77,7 +77,7 @@
 				<span v-else-if="exchangeConflict" role="alert">{{
 					__("Enable Allow Return before enabling Item Exchange.")
 				}}</span>
-				<span v-else-if="invalid" role="alert">{{ __(numberError) }}</span>
+				<span v-else-if="invalid" role="alert">{{ __(validationError) }}</span>
 				<button :disabled="invalid" class="review" @click="review?.showModal()">
 					{{ __("Review changes") }}
 				</button>
@@ -98,6 +98,16 @@
 					{{
 						__(
 							"Server rules apply as soon as you save. Layout updates when the register is idle. Reload the profile after the sale for other register changes.",
+						)
+					}}
+				</p>
+				<p
+					v-if="edits.some((row) => row.columns && (draft[row.field] as SettingRow[]).length === 0)"
+					role="alert"
+				>
+					{{
+						__(
+							"Clearing a list can remove restrictions or restore profile defaults. Check the empty lists before saving.",
 						)
 					}}
 				</p>
@@ -165,8 +175,16 @@
 								</div>
 							</div>
 							<div class="settings-value">
+								<SettingsList
+									v-if="row.read_only === false && row.columns"
+									:columns="row.columns"
+									:rows="(draft[row.field] ?? row.value) as SettingRow[]"
+									:label="row.label"
+									:disabled="saving"
+									@update="updateDraft(row, $event)"
+								/>
 								<label
-									v-if="row.read_only === false && row.type === 'Check'"
+									v-else-if="row.read_only === false && row.type === 'Check'"
 									class="edit-flag"
 								>
 									{{ __(Number(draft[row.field] ?? row.value) ? "On" : "Off") }}
@@ -266,6 +284,7 @@
 </template>
 
 <script setup lang="ts">
+import SettingsList from "./SettingsList.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
 	settingsService,
@@ -274,6 +293,8 @@ import {
 	type SettingsProfile,
 	type SettingsSnapshot,
 	type SettingEntry,
+	type SettingDraft,
+	type SettingRow,
 } from "../../services/settingsService";
 const __ = (text: string) => (typeof window.__ === "function" ? window.__(text) : text);
 const online = ref(navigator.onLine);
@@ -287,7 +308,7 @@ const category = ref("sales");
 const query = ref("");
 const snapshot = ref<SettingsSnapshot | null>(null);
 let request = 0;
-const draft = ref<Record<string, number | string>>({});
+const draft = ref<Record<string, SettingDraft>>({});
 const edits = computed(
 	() => snapshot.value?.settings.filter((row) => row.read_only === false && row.field in draft.value) || [],
 );
@@ -312,9 +333,16 @@ const exchangeConflict = computed(
 				snapshot.value?.settings.find((row) => row.field === "posa_allow_return")?.value,
 		) !== 1,
 );
-const numberError = computed(() => {
+const validationError = computed(() => {
 	for (const row of edits.value) {
 		const value = draft.value[row.field];
+		if (Array.isArray(value) && row.columns) {
+			const columns = row.columns;
+			if (value.some((item) => columns.some((col) => col.choices && !item[col.field])))
+				return "Complete each list row or remove it.";
+			if (new Set(value.map((item) => item[columns[0]!.field])).size !== value.length)
+				return "Remove duplicate list entries before review.";
+		}
 		if (row.type === "Data" && /[<>]/.test(String(value)))
 			return "Remove angle brackets from text fields.";
 		if (typeof value !== "number") continue;
@@ -335,10 +363,21 @@ const numberError = computed(() => {
 	}
 	return "";
 });
-const invalid = computed(() => creditConflict.value || exchangeConflict.value || !!numberError.value);
-function updateDraft(row: SettingEntry, value: number | string) {
+const invalid = computed(() => creditConflict.value || exchangeConflict.value || !!validationError.value);
+function updateDraft(row: SettingEntry, value: SettingDraft) {
 	notice.value = saveError.value = "";
 
+	if (Array.isArray(value) && row.columns) {
+		const columns = row.columns;
+		const original = row.value as SettingRow[];
+		if (
+			value.length === original.length &&
+			value.every((item, i) => columns.every((col) => item[col.field] === original[i]?.[col.field]))
+		)
+			delete draft.value[row.field];
+		else draft.value[row.field] = value;
+		return;
+	}
 	const original =
 		row.choices || row.type === "Data"
 			? (row.value ?? "")

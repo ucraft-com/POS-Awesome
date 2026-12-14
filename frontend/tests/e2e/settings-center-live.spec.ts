@@ -105,6 +105,25 @@ for (const width of [1440, 390]) {
 			page.getByRole("button", { name: "Review changes" }),
 		).toBeDisabled();
 		await hours.fill("125.75");
+		await page.getByRole("searchbox").fill("posa_allowed_currencies");
+		const list = page.locator(".settings-list");
+		const count = await list.locator("fieldset").count();
+		if (!count) {
+			await list.getByRole("button", { name: "Add row" }).click();
+			await expect(
+				page.getByRole("button", { name: "Review changes" }),
+			).toBeDisabled();
+			await list.locator("select").first().selectOption({ index: 1 });
+		}
+		await list.locator("input").first().click();
+		await expect(
+			page.getByRole("button", { name: "Review changes" }),
+		).toBeEnabled();
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth <= innerWidth,
+			),
+		).toBe(true);
 		let linksChanged = 0;
 		for (const field of [
 			"posa_cash_mode_of_payment",
@@ -162,7 +181,7 @@ for (const width of [1440, 390]) {
 			"pending invoices",
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			31 + linksChanged,
+			32 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,
@@ -172,6 +191,8 @@ for (const width of [1440, 390]) {
 			.getByRole("button", { name: "Discard", exact: true })
 			.click();
 		await expect(limit).toHaveValue(initial);
+		await page.getByRole("searchbox").fill("posa_allowed_currencies");
+		await expect(list.locator("fieldset")).toHaveCount(count);
 		await page.getByRole("searchbox").fill("posa_camera_scan_type");
 		await expect(scan).toHaveValue(original);
 		await page.getByRole("searchbox").fill("");

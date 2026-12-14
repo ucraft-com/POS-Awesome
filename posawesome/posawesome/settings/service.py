@@ -30,6 +30,7 @@ from posawesome.posawesome.settings.runtime import (
     compatible_field,
     stored_switches,
 )
+from posawesome.posawesome.settings.tables import TABLES, table_columns, valid_rows
 
 SAFE_TYPES = frozenset(
     {
@@ -78,15 +79,7 @@ def permitted_fields(doc):
     # before project_value applies the child field permissions.
     if getattr(doc, "doctype", None) == "POS Profile":
         levels = doc.meta.get_permlevel_access(permission_type="read")
-        for key in (
-            "payments",
-            "posa_allowed_currencies",
-            "posa_allowed_selling_price_lists",
-            "posa_allowed_expense_accounts",
-            "posa_allowed_source_accounts",
-            "posa_sales_persons",
-            "posa_print_format_rules",
-        ):
+        for key in ("payments", *TABLES):
             df = doc.meta.get_field(key)
             if df and df.fieldtype == "Table" and not (df.hidden or df.is_virtual) and df.permlevel in levels:
                 fields.add(key)
@@ -285,7 +278,18 @@ def read_configuration(profile):
         for row in entries
         if row["available"] and row.get("owner", {}).get("doctype") == "POS Profile"
     }
+    allow_lists = not conflict and profile.has_permission("write")
     for row in entries:
+        if (
+            allow_lists
+            and row["available"]
+            and row["field"] in TABLES
+            and row["source_doctype"] == "POS Profile"
+        ):
+            columns = table_columns(profile, row["field"], permitted_names)
+            if valid_rows(columns, row["value"]):
+                row.update(columns=columns, read_only=False)
+            continue
         if row["read_only"]:
             continue
         key = row["field"]
