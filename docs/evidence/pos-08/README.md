@@ -17,3 +17,39 @@ The local ERPNext 16.63 integration also ran the actual credit-limit function ex
 ## Live foreign-currency and permission follow-up
 
 In a rolled-back v16 integration transaction, a USD 30 invoice and a EUR 20 invoice at conversion rate 1.2 produced USD 54 outstanding in the customer's USD receivable account. Only the USD 30 invoice was overdue. ERPNext requires a consistent party account currency for the customer within one company. A Sales User without POS Profile read permission was rejected by the summary endpoint.
+
+
+## Separate companies and ordinary cashier acceptance — 2026-12-14
+
+The disposable Frappe 16.65 / ERPNext 16.63 Bench ran the native acceptance
+[script](../../../scripts/verification/customer_credit_v16.py). It creates a
+second EUR company, one shared synthetic customer and separate authorized POS
+Profiles. Submitted USD 30 and EUR 20 Sales Invoices stay in their respective
+summaries. Only USD 30 is overdue; credit limits USD 100 / EUR 80 yield available
+credit USD 70 / EUR 60.
+
+A native USD 5 Payment Entry reduces the USD outstanding and header balance to
+25 and becomes that company's last payment. The EUR summary and native header
+balance remain 20, with no last payment. An assigned Accounts User/Sales User
+cashier with Company User Permissions on Sales Invoice and POS Profile can read
+the authorized USD summary, sees unavailable company-wide credit exposure, and
+cannot read the EUR profile or forge a mismatched company. Native balance reads
+withhold the EUR amount for that cashier. Disabling the summary's profile feature
+rejects the summary endpoint. Existing unit cases retain zero/unavailable,
+restricted document and offline/stale-response behavior.
+
+The matrix uses real ERPNext controllers and permissions; it does not stub them.
+Commits are forbidden and fixture writes are rolled back. Company, Customer,
+User, Account, POS Profile, Sales Invoice, Payment Entry and GL Entry counts are
+checked against their baseline after rollback. Run only on the disposable fixture
+from its Bench `sites` directory:
+
+```sh
+../env/bin/python /path/to/POS-Awesome-V15/scripts/verification/customer_credit_v16.py \
+  --site pos.localhost --allow-disposable-fixtures
+```
+
+The script expects the existing `POS Startup Fixture` USD company,
+`POS Benchmark Limited` profile and `POS-STARTUP-01` item. It does not operate a
+merchant production site. Focused regression runs passed 53 Python customer and
+payment-processing tests and 53 frontend balance/customer-sync tests.

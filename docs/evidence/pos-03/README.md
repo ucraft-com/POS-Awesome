@@ -26,3 +26,13 @@ The first automated run combined focusing and filling the unlocked card field in
 On revision `c7db2b6d`, entering USD 4.00 cash and focusing the unlocked card field without editing it produced USD 5.90. The sale submitted at USD 9.90 with zero overpayment, and the browser receipt matched both ERPNext allocations. A repeat focused the card field, selected its value, and replaced it using keyboard input. The exact allocations and receipt passed again. Both test invoices were canceled. For automation, focus the tender field and assert its automatic value before sending any input.
 
 ERPNext stored USD 1.00 on the tax row before discount and USD 0.90 after discount. Raw ESC/POS receipts now use the after-discount amount for that row when it is available on a discounted invoice. The regression test checks the tax line, discount, total, and both tenders. Live QZ Tray delivery and timeout recovery require a connected receipt printer on a QZ-enabled terminal. The Cloud environment has no QZ Tray service or exposed USB printer. At revision `1a4e4bf2`, the six focused print suites passed 23 checks for browser and offline receipts, QZ availability, and explicit retry after timeout.
+
+
+## Merchant hardware acceptance — 2026-12-14
+
+The user confirmed that physical printing and QZ testing are working on their
+terminal. Treat this as user-reported hardware acceptance. Cloud's separate
+evidence above covers browser previews, split-tender totals and simulated QZ
+timeout/reprint identity. No printer model, terminal build, or hardware traces
+were supplied; this note does not invent those details or claim an independent
+Cloud printer run.
