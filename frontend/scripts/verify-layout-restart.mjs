@@ -59,7 +59,7 @@ const lists = [
 	"posa_print_format_rules",
 	"posa_allowed_selling_price_lists",
 ];
-const keys = [...scalarKeys, ...lists];
+const keys = [...scalarKeys, ...lists, "payments"];
 const stop = () => {
 	server.close();
 	server.closeAllConnections();
@@ -148,7 +148,7 @@ try {
 	const actual = await read(p);
 	assert.deepEqual(actual, expected);
 	console.log(
-		`Offline restart matched ${scalarKeys.length} profile controls, ${lists.length} lists and opening shift.`,
+		`Offline restart matched ${scalarKeys.length} profile controls, ${lists.length} lists, payment rows and opening shift.`,
 	);
 } finally {
 	await ctx.close();

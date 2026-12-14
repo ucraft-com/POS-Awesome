@@ -139,3 +139,86 @@ def apply_rows(profile, changes):
                 child.update(values)
                 child.idx = 0
             profile.append(key, child if child is not None else values)
+
+
+# Use a separate draft key because the profile has a field of the same name.
+PAYMENT_OVERRIDES = "payment_currency_overrides"
+PAYMENT_CURRENCY = "posa_default_payment_currency"
+
+
+def payment_editor(profile, entries, choices):
+    payment = next((row for row in entries if row["id"] == "POS Profile.payments"), None)
+    if not payment or not payment["available"] or not payment["value"] or not choices:
+        return None
+    table = profile.meta.get_field("payments")
+    if (
+        table.fieldtype != "Table"
+        or table.options != "POS Payment Method"
+        or not writable(table)
+        or table.permlevel not in profile.meta.get_permlevel_access(permission_type="write")
+    ):
+        return None
+    meta = frappe.get_meta(table.options)
+    df = meta.get_field(PAYMENT_CURRENCY)
+    if (
+        not df
+        or df.fieldtype != "Link"
+        or df.options != "Currency"
+        or df.depends_on
+        or not writable(df)
+        or PAYMENT_CURRENCY
+        not in meta.get_permitted_fieldnames(
+            parenttype="POS Profile", permission_type="write", with_virtual_fields=False
+        )
+    ):
+        return None
+    values = []
+    for row in payment["value"]:
+        if (
+            not row.get("mode_of_payment")
+            or PAYMENT_CURRENCY not in row
+            or (row[PAYMENT_CURRENCY] and row[PAYMENT_CURRENCY] not in choices)
+        ):
+            return None
+        values.append(
+            {"mode_of_payment": row["mode_of_payment"], PAYMENT_CURRENCY: row[PAYMENT_CURRENCY] or ""}
+        )
+    if len({row["mode_of_payment"] for row in values}) != len(values):
+        return None
+    return dict(
+        payment,
+        id="POS Payment Method." + PAYMENT_CURRENCY,
+        field=PAYMENT_OVERRIDES,
+        label=_("Default currency by payment method"),
+        description=_(
+            "Clear an override to use the profile default. Payment methods and return permissions stay on POS Profile."
+        ),
+        read_only=False,
+        fixed_rows=True,
+        value=values,
+        columns=[
+            {"field": "mode_of_payment", "label": _("Payment method"), "type": "Read Only"},
+            {
+                "field": PAYMENT_CURRENCY,
+                "label": _("Currency"),
+                "type": "Link",
+                "choices": choices,
+                "optional": True,
+            },
+        ],
+    )
+
+
+def valid_overrides(entry, rows):
+    original = entry["value"]
+    return (
+        isinstance(rows, list)
+        and len(rows) == len(original)
+        and all(
+            isinstance(row, dict)
+            and row.keys() == old.keys()
+            and row["mode_of_payment"] == old["mode_of_payment"]
+            and (row[PAYMENT_CURRENCY] == "" or row[PAYMENT_CURRENCY] in entry["columns"][1]["choices"])
+            for row, old in zip(rows, original, strict=True)
+        )
+    )

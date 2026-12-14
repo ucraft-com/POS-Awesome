@@ -9,11 +9,13 @@ export type SettingDraft = number | string | SettingRow[];
 export interface SettingColumn {
 	field: string;
 	label: string;
-	type: "Check" | "Link";
+	type: "Check" | "Link" | "Read Only";
+	optional?: boolean;
 	choices?: string[];
 }
 export interface SettingEntry {
 	columns?: SettingColumn[];
+	fixed_rows?: boolean;
 	id: string;
 	field: string;
 	label: string;
@@ -91,7 +93,7 @@ export function settingValue(row: SettingEntry): string {
 									? item[col.field]
 										? "✓"
 										: "✗"
-									: item[col.field]),
+									: item[col.field] || "—"),
 						)
 						.join(" · "),
 				)

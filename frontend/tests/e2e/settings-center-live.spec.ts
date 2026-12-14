@@ -128,6 +128,14 @@ for (const width of [1440, 390]) {
 			),
 		).toBe(true);
 		let linksChanged = 0;
+		await page.getByRole("searchbox").fill("payment_currency_overrides");
+		if (await list.count()) {
+			await expect(list.locator("button")).toHaveCount(0);
+			const override = list.locator("select").first();
+			const currency = await override.inputValue();
+			await override.selectOption({ index: currency ? 0 : 1 });
+			linksChanged++;
+		}
 		for (const field of [
 			"posa_cash_mode_of_payment",
 			"posa_default_payment_currency",

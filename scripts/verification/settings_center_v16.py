@@ -22,7 +22,7 @@ from posawesome.posawesome.settings.runtime import (
     field_type,
 )
 from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
-from posawesome.posawesome.settings.tables import TABLES
+from posawesome.posawesome.settings.tables import PAYMENT_CURRENCY, PAYMENT_OVERRIDES, TABLES
 
 
 def verify_profile_lifecycle(doc):
@@ -228,7 +228,7 @@ def run(site="pos.localhost"):
         assert actual
         for row in actual:
             assert row["type"] != "Password"
-            if row["field"] in TABLES:
+            if row["field"] in TABLES or row["field"] == PAYMENT_OVERRIDES:
                 assert row["type"] == "Table"
                 continue
             if not row["read_only"]:
@@ -382,7 +382,7 @@ def run(site="pos.localhost"):
                 {col["field"]: col["choices"][0] if col["type"] == "Link" else 1 for col in row["columns"]}
             ]
             for row in saved["settings"]
-            if row.get("columns")
+            if row.get("columns") and not row.get("fixed_rows")
         }
         assert lists.keys() == TABLES.keys(), lists.keys()
         currencies = "posa_allowed_currencies"
@@ -394,6 +394,44 @@ def run(site="pos.localhost"):
                 profile["name"], profile["company"], snapshot["revision"], json.dumps(values)
             )
 
+        def payment_ids():
+            return [
+                (child.name, child.mode_of_payment, child.default, child.allow_in_returns)
+                for child in frappe.get_doc("POS Profile", profile["name"]).payments
+            ]
+
+        ids = payment_ids()
+        override = next(row for row in saved["settings"] if row["field"] == PAYMENT_OVERRIDES)
+        original = override["value"]
+        currency = override["columns"][1]["choices"][0]
+        for forged in (
+            [],
+            [dict(original[0], mode_of_payment="Other"), *original[1:]],
+            [dict(original[0], default=1), *original[1:]],
+            [dict(original[0], posa_default_payment_currency="invalid"), *original[1:]],
+        ):
+            try:
+                save_lists(saved, {PAYMENT_OVERRIDES: forged})
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invalid payment override accepted")
+        saved = save_lists(
+            saved,
+            {PAYMENT_OVERRIDES: [dict(row, posa_default_payment_currency=currency) for row in original]},
+        )
+        assert all(
+            row.get(PAYMENT_CURRENCY) == currency
+            for row in frappe.get_doc("POS Profile", profile["name"]).payments
+        )
+        assert payment_ids() == ids
+        saved = save_lists(
+            saved, {PAYMENT_OVERRIDES: [dict(row, posa_default_payment_currency="") for row in original]}
+        )
+        assert all(
+            not row.get(PAYMENT_CURRENCY) for row in frappe.get_doc("POS Profile", profile["name"]).payments
+        )
+        assert payment_ids() == ids
         for invalid in (
             lists[currencies] * 2,
             [dict(lists[currencies][0], name="forged")],
@@ -485,6 +523,7 @@ def run(site="pos.localhost"):
                         "stale revision rejected",
                         "invalid changes rejected",
                         "six profile lists, row identity and clearing",
+                        "payment currency overrides preserve native method rows",
                         "invoice type and simulated shift lock",
                         "company isolation",
                         "guest denied",

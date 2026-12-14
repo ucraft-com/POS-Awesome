@@ -9,9 +9,12 @@
 					:value="item[col.field]"
 					@change="change(index, col.field, ($event.target as HTMLSelectElement).value)"
 				>
-					<option disabled value="">{{ __("Select") }}</option>
+					<option :disabled="!col.optional" value="">
+						{{ col.optional ? __("Use profile default") : __("Select") }}
+					</option>
 					<option v-for="choice in col.choices" :key="choice" :value="choice">{{ choice }}</option>
 				</select>
+				<span v-else-if="col.type === 'Read Only'">{{ item[col.field] }}</span>
 				<input
 					v-else
 					type="checkbox"
@@ -20,6 +23,7 @@
 				/>
 			</label>
 			<button
+				v-if="!fixed"
 				type="button"
 				@click="
 					emit(
@@ -32,6 +36,7 @@
 			</button>
 		</fieldset>
 		<button
+			v-if="!fixed"
 			type="button"
 			:disabled="disabled || rows.length >= (columns[0]?.choices?.length ?? 0)"
 			@click="add"
@@ -47,6 +52,7 @@ const props = defineProps<{
 	rows: SettingRow[];
 	label: string;
 	disabled: boolean;
+	fixed?: boolean;
 }>();
 const emit = defineEmits<{ update: [rows: SettingRow[]] }>();
 const __ = (text: string) => (typeof window.__ === "function" ? window.__(text) : text);

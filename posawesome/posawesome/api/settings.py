@@ -14,7 +14,14 @@ from posawesome.posawesome.settings.service import (
     read_configuration,
     require_settings_reader,
 )
-from posawesome.posawesome.settings.tables import TABLES, apply_rows, valid_rows
+from posawesome.posawesome.settings.tables import (
+    PAYMENT_CURRENCY,
+    PAYMENT_OVERRIDES,
+    TABLES,
+    apply_rows,
+    valid_overrides,
+    valid_rows,
+)
 
 
 @frappe.whitelist()
@@ -62,17 +69,18 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
     audit = []
     for name, value in changes.items():
-        if (
-            name not in allowed
-            or (
-                (name in LINK_FIELDS or name in DYNAMIC_FIELDS)
-                and value != ""
-                and value not in allowed[name].get("choices", [])
-            )
-            or not (
-                valid_rows(allowed[name].get("columns"), value) if name in TABLES else valid_edit(name, value)
-            )
-        ):
+        entry = allowed.get(name)
+        valid = False
+        if entry:
+            if name == PAYMENT_OVERRIDES:
+                valid = valid_overrides(entry, value)
+            elif name in TABLES:
+                valid = valid_rows(entry.get("columns"), value)
+            elif name in LINK_FIELDS or name in DYNAMIC_FIELDS:
+                valid = valid_edit(name, value) and (value == "" or value in entry.get("choices", []))
+            else:
+                valid = valid_edit(name, value)
+        if not valid:
             frappe.throw(_("Choose an allowed value for an editable setting."))
         old = allowed[name]["value"]
         if old != value:
@@ -90,8 +98,12 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
             else row
             for row in current["settings"]
         ]
-        if currency and currency not in payment_choices(key, proposed):
+        choices = payment_choices(key, proposed)
+        if currency and currency not in choices:
             frappe.throw(_("Allow the default payment currency or clear the default."))
+        for row in changes.get(PAYMENT_OVERRIDES, profile.get("payments")):
+            if row.get(key) and row.get(key) not in choices:
+                frappe.throw(_("Allow all payment method currencies or clear their overrides."))
     if "posa_allowed_selling_price_lists" in changes and "posa_allow_multi_currency" in changes:
         frappe.throw(_("Save the currency mode first, then review the available price lists."))
     if "posa_default_source_account" in changes or "posa_back_office_cash_account" in changes:
@@ -128,7 +140,13 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
             frappe.throw(_("Enable Allow Partial Payment or turn off Allow Credit Sale."))
     if audit:
         # Frappe checks modified again during save and rolls the whole request back on error.
-        profile.update({key: value for key, value in changes.items() if key not in TABLES})
+        profile.update(
+            {key: value for key, value in changes.items() if key not in TABLES and key != PAYMENT_OVERRIDES}
+        )
+        if PAYMENT_OVERRIDES in changes:
+            for child, row in zip(profile.get("payments"), changes[PAYMENT_OVERRIDES], strict=True):
+                if (child.get(PAYMENT_CURRENCY) or "") != row[PAYMENT_CURRENCY]:
+                    child.set(PAYMENT_CURRENCY, row[PAYMENT_CURRENCY])
         apply_rows(profile, changes)
         profile.save()
         profile.add_comment("Comment", text=_("Settings Center") + "<br>" + "<br>".join(audit))

@@ -3030,7 +3030,7 @@
       "risk": "financial_policy",
       "ui_section": "Payments & Currency controls",
       "logical_group": "",
-      "consumer_file_count": 6,
+      "consumer_file_count": 7,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Payments.vue",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
@@ -3102,7 +3102,7 @@
       "status": "proposed",
       "ui_section": "Payments & Currency controls",
       "logical_group": "",
-      "consumer_file_count": 89,
+      "consumer_file_count": 90,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/pos/Invoice.vue",
@@ -3484,7 +3484,7 @@
       "risk": "financial_policy",
       "ui_section": "Payments & Currency controls",
       "logical_group": "",
-      "consumer_file_count": 6,
+      "consumer_file_count": 7,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Payments.vue",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",

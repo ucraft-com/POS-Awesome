@@ -31,7 +31,13 @@ from posawesome.posawesome.settings.runtime import (
     compatible_field,
     stored_switches,
 )
-from posawesome.posawesome.settings.tables import TABLES, table_columns, valid_rows
+from posawesome.posawesome.settings.tables import (
+    PAYMENT_CURRENCY,
+    TABLES,
+    payment_editor,
+    table_columns,
+    valid_rows,
+)
 
 SAFE_TYPES = frozenset(
     {
@@ -285,6 +291,7 @@ def read_configuration(profile):
         for row in entries
         if row["available"] and row.get("owner", {}).get("doctype") == "POS Profile"
     }
+    currency_choices = None
     allow_lists = not conflict and profile.has_permission("write")
     for row in entries:
         if (
@@ -363,10 +370,20 @@ def read_configuration(profile):
             )
         if (key in LINK_FIELDS or key in DYNAMIC_FIELDS) and not row["read_only"]:
             choices = profile_choices(key, entries, profile)
+            if key == PAYMENT_CURRENCY:
+                currency_choices = choices
             if not choices or (row["value"] and row["value"] not in choices):
                 row["read_only"] = True
             else:
                 row["choices"] = choices
+    if allow_lists:
+        overrides = payment_editor(
+            profile,
+            entries,
+            currency_choices if currency_choices is not None else payment_choices(PAYMENT_CURRENCY, entries),
+        )
+        if overrides:
+            entries.append(overrides)
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]

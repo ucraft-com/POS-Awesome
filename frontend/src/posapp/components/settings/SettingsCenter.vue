@@ -178,6 +178,7 @@
 								<SettingsList
 									v-if="row.read_only === false && row.columns"
 									:columns="row.columns"
+									:fixed="row.fixed_rows"
 									:rows="(draft[row.field] ?? row.value) as SettingRow[]"
 									:label="row.label"
 									:disabled="saving"
@@ -338,7 +339,7 @@ const validationError = computed(() => {
 		const value = draft.value[row.field];
 		if (Array.isArray(value) && row.columns) {
 			const columns = row.columns;
-			if (value.some((item) => columns.some((col) => col.choices && !item[col.field])))
+			if (value.some((item) => columns.some((col) => col.choices && !col.optional && !item[col.field])))
 				return "Complete each list row or remove it.";
 			if (new Set(value.map((item) => item[columns[0]!.field])).size !== value.length)
 				return "Remove duplicate list entries before review.";
