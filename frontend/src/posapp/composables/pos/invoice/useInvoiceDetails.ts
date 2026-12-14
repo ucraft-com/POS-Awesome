@@ -22,7 +22,7 @@
  * - `posa_return_valid_upto`: return validity date; the allowed window in days is
  *   read from `profile.posa_return_validity_days` (or system settings fallback).
  */
-import { ref, unref, type Ref } from "vue";
+import { computed, ref, unref, type Ref } from "vue";
 import { formatUtils, normalizeDateForBackend } from "../../../format";
 import {
 	getSalesPersonsStorage,
@@ -346,49 +346,32 @@ export function useInvoiceDetails(options: InvoiceDetailsOptions) {
 		custom_days_dialog.value = false;
 	};
 
-	// Return Validity
+	// A profile with validity enabled owns the whole window, including zero days.
+	const returnPolicy = computed(() => {
+		const profile = unref(posProfile);
+		const settings = unref(posSettings);
+		if (Number(profile?.posa_enable_return_validity) === 1) return profile;
+		return Number(settings?.posa_enable_return_validity) === 1 ? settings : null;
+	});
+	const returnValidityEnabled = computed(() => !!returnPolicy.value);
 	const calculateReturnValidUntil = (baseDate: any) => {
-		const formattedBase = formatDate(baseDate);
+		const formattedBase = normalizeDateForBackend(baseDate);
 		if (!formattedBase) return null;
 
 		const parsed = new Date(formattedBase);
 		if (Number.isNaN(parsed.getTime())) return null;
 
-		const profile = unref(posProfile);
-		const settings = unref(posSettings);
-
-		const profileDays = parseInt(
-			profile?.posa_return_validity_days ?? 0,
-			10,
-		);
-		const settingsDays = parseInt(
-			settings?.posa_return_validity_days ?? 0,
-			10,
-		);
-		const daysSetting =
-			Number.isFinite(profileDays) && profileDays > 0
-				? profileDays
-				: settingsDays;
-
-		if (Number.isFinite(daysSetting) && daysSetting > 0) {
-			parsed.setDate(parsed.getDate() + daysSetting);
-		}
-
-		const year = parsed.getFullYear();
-		const month = `0${parsed.getMonth() + 1}`.slice(-2);
-		const day = `0${parsed.getDate()}`.slice(-2);
+		const days = Number.parseInt(returnPolicy.value?.posa_return_validity_days ?? 0, 10);
+		if (Number.isFinite(days)) parsed.setUTCDate(parsed.getUTCDate() + days);
+		if (Number.isNaN(parsed.getTime()) || parsed.getUTCFullYear() > 9999) return null;
+		const year = parsed.getUTCFullYear();
+		const month = `0${parsed.getUTCMonth() + 1}`.slice(-2);
+		const day = `0${parsed.getUTCDate()}`.slice(-2);
 		return `${year}-${month}-${day}`;
 	};
 
 	const initializeReturnValidity = (doc: any) => {
-		const profile = unref(posProfile);
-		const settings = unref(posSettings);
-		const enabled = Boolean(
-			profile?.posa_enable_return_validity ||
-			settings?.posa_enable_return_validity,
-		);
-
-		if (!enabled || !doc || doc.is_return) {
+		if (!returnValidityEnabled.value || !doc || doc.is_return) {
 			return_valid_upto_date.value = null;
 			if (doc) {
 				doc.posa_return_valid_upto = null;
@@ -411,14 +394,7 @@ export function useInvoiceDetails(options: InvoiceDetailsOptions) {
 	};
 
 	const updateReturnValidUpto = (value: any) => {
-		const profile = unref(posProfile);
-		const settings = unref(posSettings);
-		const enabled = Boolean(
-			profile?.posa_enable_return_validity ||
-			settings?.posa_enable_return_validity,
-		);
-
-		if (!enabled) return;
+		if (!returnValidityEnabled.value) return;
 
 		const formatted = formatDate(value); // YYYY-MM-DD
 		return_valid_upto_date.value = formatDateDisplay(formatted) || null;
@@ -444,6 +420,7 @@ export function useInvoiceDetails(options: InvoiceDetailsOptions) {
 		custom_days_dialog,
 		custom_days_value,
 		return_valid_upto_date,
+		returnValidityEnabled,
 
 		get_addresses,
 		new_address,

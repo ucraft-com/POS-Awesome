@@ -61,6 +61,8 @@ for (const width of [1440, 390]) {
 			"posa_input_qty",
 			"posa_enable_camera_scanning",
 			"posa_show_customer_balance",
+			"custom_allow_create_quotation",
+			"posa_enable_return_validity",
 			"posa_allow_user_to_edit_rate",
 			"posa_allow_multi_currency",
 			"posa_allow_make_new_payments",
@@ -127,7 +129,7 @@ for (const width of [1440, 390]) {
 			"→ " + newDiscount,
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			18 + linksChanged,
+			20 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

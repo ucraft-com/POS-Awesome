@@ -81,7 +81,19 @@
   "posa_missing_cost_action",
   "posa_tax_inclusive",
   "posa_use_percentage_discount",
-  "sales_migrated"
+  "sales_migrated",
+  "custom_allow_create_quotation",
+  "custom_allow_select_sales_order",
+  "posa_allow_free_batch_return",
+  "posa_allow_item_exchange",
+  "posa_allow_return",
+  "posa_allow_return_without_invoice",
+  "posa_allow_sales_order",
+  "posa_create_only_sales_order",
+  "posa_default_sales_order",
+  "posa_enable_return_validity",
+  "posa_return_validity_days",
+  "returns_migrated"
  ],
  "fields": [
   {
@@ -552,6 +564,80 @@
    "fieldname": "sales_migrated",
    "fieldtype": "Check",
    "label": "Sales and pricing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_allow_create_quotation",
+   "fieldtype": "Check",
+   "label": "Allow Create Quotation",
+   "default": "0"
+  },
+  {
+   "fieldname": "custom_allow_select_sales_order",
+   "fieldtype": "Check",
+   "label": "Allow Select Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_free_batch_return",
+   "fieldtype": "Check",
+   "label": "Allow Free Batch Return",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_item_exchange",
+   "fieldtype": "Check",
+   "label": "Allow Item Exchange",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_return",
+   "fieldtype": "Check",
+   "label": "Allow Return",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_return_without_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Return Without Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_sales_order",
+   "fieldtype": "Check",
+   "label": "Allow Create Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_create_only_sales_order",
+   "fieldtype": "Check",
+   "label": "Create Only Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_sales_order",
+   "fieldtype": "Check",
+   "label": "Default Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_return_validity",
+   "fieldtype": "Check",
+   "label": "Enable Return Validity",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_return_validity_days",
+   "fieldtype": "Int",
+   "label": "Return Validity Days",
+   "default": "0"
+  },
+  {
+   "fieldname": "returns_migrated",
+   "fieldtype": "Check",
+   "label": "Returns and orders migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

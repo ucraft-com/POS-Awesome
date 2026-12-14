@@ -123,6 +123,14 @@ def payment_choices(key, entries):
     return frappe.get_list(target, filters=filters, pluck="name", order_by="name asc", limit_page_length=0)
 
 
+def expected_dependency(name):
+    if name == "posa_allow_item_exchange":
+        return "eval:doc.posa_allow_return==1 && !doc.create_pos_invoice_instead_of_sales_invoice"
+    if name in EXPRESSION_DEPENDENCIES:
+        return f"eval:doc.{EXPRESSION_DEPENDENCIES[name]}==1"
+    return DEPENDENCIES.get(name)
+
+
 def editable_profile_fields(profile):
     if not profile.has_permission("write"):
         return set()
@@ -132,12 +140,7 @@ def editable_profile_fields(profile):
         for name in PROFILE_FLAGS.intersection(writable)
         if (df := profile.meta.get_field(name))
         and compatible_field(name, df)
-        and (df.depends_on or None)
-        == (
-            f"eval:doc.{EXPRESSION_DEPENDENCIES[name]}==1"
-            if name in EXPRESSION_DEPENDENCIES
-            else DEPENDENCIES.get(name)
-        )
+        and (df.depends_on or None) == expected_dependency(name)
         and not (df.hidden or df.read_only or df.read_only_depends_on or df.set_only_once)
     }
 
@@ -221,6 +224,17 @@ def read_configuration(profile):
         parent = DEPENDENCIES.get(key)
         if parent and parent not in labels:
             row["read_only"] = True
+        elif key == "posa_allow_item_exchange":
+            mode = "create_pos_invoice_instead_of_sales_invoice"
+            if mode not in labels or "posa_allow_return" not in labels or profile.get(mode):
+                row["read_only"] = True
+            row["description"] = _(
+                "Item exchange requires returns and Sales Invoice mode. It runs online only."
+            )
+        elif key == "posa_return_validity_days":
+            row["description"] = _(
+                "Zero means the posting date. When profile validity is off, global POS Settings apply."
+            )
         elif key == "posa_hide_variants_items":
             row["description"] = _("Hides variants even when template items are hidden.")
         elif key == "posa_max_discount_allowed":

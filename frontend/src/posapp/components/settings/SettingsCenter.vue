@@ -74,6 +74,9 @@
 						"Enable Allow Partial Payment in Payments & Currency or turn off Allow Credit Sale in Customers & Credit.",
 					)
 				}}</span>
+				<span v-else-if="exchangeConflict" role="alert">{{
+					__("Enable Allow Return before enabling Item Exchange.")
+				}}</span>
 				<span v-else-if="invalid" role="alert">{{ __(numberError) }}</span>
 				<button :disabled="invalid" class="review" @click="review?.showModal()">
 					{{ __("Review changes") }}
@@ -285,6 +288,14 @@ const creditConflict = computed(() => {
 		draft.value[field] ?? snapshot.value?.settings.find((row) => row.field === field)?.value;
 	return Number(effective(credit)) === 1 && Number(effective(partial)) === 0;
 });
+const exchangeConflict = computed(
+	() =>
+		draft.value.posa_allow_item_exchange === 1 &&
+		Number(
+			draft.value.posa_allow_return ??
+				snapshot.value?.settings.find((row) => row.field === "posa_allow_return")?.value,
+		) !== 1,
+);
 const numberError = computed(() => {
 	for (const row of edits.value) {
 		const value = draft.value[row.field];
@@ -300,7 +311,7 @@ const numberError = computed(() => {
 	}
 	return "";
 });
-const invalid = computed(() => creditConflict.value || !!numberError.value);
+const invalid = computed(() => creditConflict.value || exchangeConflict.value || !!numberError.value);
 function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";
 

@@ -93,6 +93,21 @@ EXPRESSION_DEPENDENCIES = {
     "posa_default_payment_currency": "posa_enable_multi_currency_payments",
     "posa_enable_multi_currency_change": "posa_enable_multi_currency_payments",
 }
+RETURN_FIELDS = frozenset(
+    {
+        "custom_allow_create_quotation",
+        "custom_allow_select_sales_order",
+        "posa_allow_free_batch_return",
+        "posa_allow_item_exchange",
+        "posa_allow_return",
+        "posa_allow_return_without_invoice",
+        "posa_allow_sales_order",
+        "posa_create_only_sales_order",
+        "posa_default_sales_order",
+        "posa_enable_return_validity",
+        "posa_return_validity_days",
+    }
+)
 SALES_FIELDS = frozenset(
     {
         "posa_allow_change_posting_date",
@@ -123,7 +138,12 @@ SELECT_OPTIONS = {
     "posa_below_cost_action": ("Block", "POS Supervisor Override", "Warning Only"),
     "posa_missing_cost_action": ("Allow", "Block"),
 }
-INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
+INTEGER_FIELDS = {
+    "posa_return_validity_days",
+    "posa_hot_catalog_limit",
+    "posa_search_limit",
+    "posa_server_cache_duration",
+}
 DEPENDENCIES = {
     **EXPRESSION_DEPENDENCIES,
     "posa_use_percentage_discount": "posa_allow_user_to_edit_additional_discount",
@@ -145,6 +165,7 @@ PROFILE_FLAGS = (
     | STOCK_FIELDS
     | CUSTOMER_FIELDS
     | PAYMENT_FIELDS
+    | RETURN_FIELDS
     | SALES_FIELDS
 )
 
@@ -201,6 +222,7 @@ def available_groups(meta):
         ("customers_migrated", CUSTOMER_FIELDS),
         ("payments_migrated", PAYMENT_FIELDS),
         ("sales_migrated", SALES_FIELDS),
+        ("returns_migrated", RETURN_FIELDS),
     ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
@@ -239,7 +261,7 @@ def checkout_profile(profile):
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
     # Keep each group aligned with native server permissions and invoice validation.
-    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS):
+    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS, RETURN_FIELDS):
         if any(profile.get(key) != values[key] for key in group.intersection(values)):
             for key in group:
                 values.pop(key, None)

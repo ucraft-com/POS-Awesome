@@ -63,6 +63,7 @@ def verify_backfill(doc):
         record.printing_migrated
         == record.catalog_migrated
         == record.stock_migrated
+        == record.returns_migrated
         == record.sales_migrated
         == record.payments_migrated
         == record.customers_migrated
@@ -141,6 +142,22 @@ def verify_backfill(doc):
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(margin) == 12.375
     frappe.db.rollback()
+    days = "posa_return_validity_days"
+    frappe.db.set_value(DOCTYPE, name, {"returns_migrated": 0, days: 30})
+    frappe.db.set_value("POS Profile", doc.name, {days: 0, "posa_enable_return_validity": 1})
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, days) == 0
+    frappe.db.set_value(DOCTYPE, name, days, 10)
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(days) == 0
+    frappe.db.rollback()
+    frappe.db.set_value("POS Profile", doc.name, "create_pos_invoice_instead_of_sales_invoice", 1)
+    config = get_settings(doc.name, doc.company)
+    assert next(row for row in config["settings"] if row["field"] == "posa_allow_item_exchange")["read_only"]
+    frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
     desired = {**dict.fromkeys(PRINT_FLAGS, 0), "posa_open_print_in_new_tab": 1}
@@ -202,6 +219,7 @@ def run(site="pos.localhost"):
                     "customers",
                     "payments",
                     "sales",
+                    "returns",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -215,6 +233,10 @@ def run(site="pos.localhost"):
         args = (profile["name"], profile["company"], result["revision"])
         flag = "posa_display_item_code"
         flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys())
+        if doc.create_pos_invoice_instead_of_sales_invoice:
+            flags.remove("posa_allow_item_exchange")
+        global_days = frappe.db.get_single_value("POS Settings", "posa_return_validity_days")
+        assert all(row["read_only"] for row in actual if row["source_doctype"] == "POS Settings")
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
@@ -229,7 +251,14 @@ def run(site="pos.localhost"):
         for row in actual:
             if row["field"] in LINK_FIELDS and not row["read_only"]:
                 change[row["field"]] = row["choices"][0]
+        change["posa_allow_return"] = 1
+        if "posa_allow_item_exchange" in change:
+            change["posa_allow_item_exchange"] = 1
         for invalid in (
+            {"posa_allow_return": 0, "posa_allow_item_exchange": 1},
+            {"posa_return_validity_days": -1},
+            {"posa_return_validity_days": 2147483647},
+            {"create_pos_invoice_instead_of_sales_invoice": 1},
             {"posa_max_discount_allowed": 101},
             {"posa_minimum_margin_percentage": -1},
             {"posa_below_cost_action": "Allow"},
@@ -267,7 +296,11 @@ def run(site="pos.localhost"):
             assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
         saved = save_layout_settings(*args, json.dumps(change))
         assert saved["revision"] != result["revision"]
-        projected = {row["field"]: row["value"] for row in saved["settings"]}
+        assert (
+            frappe.db.get_single_value("POS Settings", "posa_return_validity_days", cache=False)
+            == global_days
+        )
+        projected = {row["field"]: row["value"] for row in saved["settings"] if not row["read_only"]}
         for name, value in change.items():
             assert frappe.db.get_value(DOCTYPE, storage_name, name) == value
             assert projected[name] == frappe.db.get_value("POS Profile", profile["name"], name) == value

@@ -16,6 +16,7 @@ class TestLayoutStorage(unittest.TestCase):
         self.assertTrue(profile["unique"] and profile["reqd"])
         self.assertTrue(fields.pop("printing_migrated")["hidden"])
         self.assertTrue(fields.pop("catalog_migrated")["hidden"])
+        self.assertTrue(fields.pop("returns_migrated")["hidden"])
         self.assertTrue(fields.pop("sales_migrated")["hidden"])
         self.assertTrue(fields.pop("payments_migrated")["hidden"])
         self.assertTrue(fields.pop("customers_migrated")["hidden"])
@@ -60,6 +61,7 @@ class TestLayoutStorage(unittest.TestCase):
             {"issues": {"posa_allow_credit_sale": "missing_field"}},
             {"issues": {"posa_cash_mode_of_payment": "missing_field"}},
             {"issues": {"posa_tax_inclusive": "missing_field"}},
+            {"issues": {"posa_allow_return": "missing_field"}},
         ] * 2
         api.db.get_value.return_value = None
         self.assertEqual(storage._store_layout(doc, backfill=True), "skipped")

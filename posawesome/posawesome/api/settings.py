@@ -1,5 +1,6 @@
 """Settings Center API. Configuration is independent of opening shifts."""
 
+from datetime import date
 from html import escape
 
 import frappe
@@ -64,6 +65,13 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
         old = allowed[name]["value"]
         if old != value:
             audit.append(escape(f"{name}: {old} → {value}"))
+    if changes.get("posa_allow_item_exchange") and (
+        profile.get("create_pos_invoice_instead_of_sales_invoice")
+        or not changes.get("posa_allow_return", profile.get("posa_allow_return"))
+    ):
+        frappe.throw(_("Item exchange requires returns and Sales Invoice mode."))
+    if changes.get("posa_return_validity_days", 0) > (date.max - date.today()).days:
+        frappe.throw(_("The return window exceeds the supported calendar range."))
     credit, partial = "posa_allow_credit_sale", "posa_allow_partial_payment"
     if any(key in changes and changes[key] != profile.get(key) for key in (credit, partial)):
         if changes.get(credit, profile.get(credit)) and not changes.get(partial, profile.get(partial)):

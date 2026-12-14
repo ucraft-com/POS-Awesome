@@ -28,6 +28,7 @@ class TestLayoutResolution(unittest.TestCase):
                     "customers_migrated",
                     "payments_migrated",
                     "sales_migrated",
+                    "returns_migrated",
                 }
             ),
             as_dict=True,
@@ -152,3 +153,20 @@ class TestLayoutResolution(unittest.TestCase):
         self.assertTrue(runtime.valid_value(discount, 125))
         self.assertFalse(runtime.valid_edit("posa_missing_cost_action", "Warning Only"))
         self.assertTrue(runtime.valid_edit("posa_below_cost_action", "Warning Only"))
+
+    @patch.object(runtime, "frappe")
+    def test_returns_migration_preserves_same_day_and_native_permissions(self, api):
+        self.profile.meta.get_field.side_effect = lambda key: SimpleNamespace(
+            fieldtype=runtime.field_type(key), is_virtual=0
+        )
+        native = dict.fromkeys(runtime.RETURN_FIELDS, 0)
+        native["posa_enable_return_validity"] = 1
+        self.profile.get = native.get
+        row = {**native, "returns_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+        row["returns_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), native)
+        row["posa_allow_return_without_invoice"] = 1
+        runtime.checkout_profile(self.profile)
+        self.profile.set.assert_not_called()
