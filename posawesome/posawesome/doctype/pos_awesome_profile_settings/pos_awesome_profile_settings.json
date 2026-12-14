@@ -31,7 +31,18 @@
   "posa_search_limit",
   "posa_force_reload_items",
   "posa_smart_reload_mode",
-  "catalog_migrated"
+  "catalog_migrated",
+  "posa_allow_item_quick_edit",
+  "posa_auto_set_batch",
+  "posa_block_sale_beyond_available_qty",
+  "posa_camera_scan_type",
+  "posa_display_items_in_stock",
+  "posa_enable_camera_scanning",
+  "posa_hide_variants_items",
+  "posa_search_batch_no",
+  "posa_search_serial_no",
+  "posa_show_template_items",
+  "stock_migrated"
  ],
  "fields": [
   {
@@ -194,6 +205,74 @@
    "fieldname": "catalog_migrated",
    "fieldtype": "Check",
    "label": "Catalog migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_item_quick_edit",
+   "fieldtype": "Check",
+   "label": "Allow Item Quick Edit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_auto_set_batch",
+   "fieldtype": "Check",
+   "label": "Auto Set Batch",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_block_sale_beyond_available_qty",
+   "fieldtype": "Check",
+   "label": "Block Sale Beyond Available Qty",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_camera_scan_type",
+   "fieldtype": "Select",
+   "label": "Camera Scan Type",
+   "options": "QR Code\nBarcode\nBoth"
+  },
+  {
+   "fieldname": "posa_display_items_in_stock",
+   "fieldtype": "Check",
+   "label": "Display Items In Stock",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_camera_scanning",
+   "fieldtype": "Check",
+   "label": "Enable Camera Scanning",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_hide_variants_items",
+   "fieldtype": "Check",
+   "label": "Hide Variants Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_batch_no",
+   "fieldtype": "Check",
+   "label": "Search Batch No",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_serial_no",
+   "fieldtype": "Check",
+   "label": "Search Serial No",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_template_items",
+   "fieldtype": "Check",
+   "label": "Show Template Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "stock_migrated",
+   "fieldtype": "Check",
+   "label": "Stock and barcode migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

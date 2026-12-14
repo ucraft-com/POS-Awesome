@@ -19,7 +19,7 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.assert_called_once_with(
             runtime.DOCTYPE,
             {"pos_profile": "Counter A"},
-            sorted(runtime.PROFILE_FLAGS | {"printing_migrated", "catalog_migrated"}),
+            sorted(runtime.PROFILE_FLAGS | {"printing_migrated", "catalog_migrated", "stock_migrated"}),
             as_dict=True,
         )
         self.profile.set.assert_any_call("posa_new_line", 1)
@@ -79,3 +79,19 @@ class TestLayoutResolution(unittest.TestCase):
         for value in (True, -1, None, 0.5, 2147483648):
             row["posa_search_limit"] = value
             self.assertEqual(runtime.stored_switches(self.profile), self.values)
+
+    @patch.object(runtime, "frappe")
+    def test_stock_migration_and_scan_type_validation(self, api):
+        self.profile.meta.get_field.side_effect = lambda key: SimpleNamespace(
+            fieldtype=runtime.field_type(key), is_virtual=0, options="QR Code\nBarcode\nBoth"
+        )
+        stock = dict.fromkeys(runtime.STOCK_FIELDS, 0)
+        stock[runtime.SCAN_TYPE] = "QR Code"
+        row = {**stock, "stock_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+        row["stock_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), stock)
+        for value in (1, "", None, "Other", ["Both"]):
+            row[runtime.SCAN_TYPE] = value
+            self.assertEqual(runtime.stored_switches(self.profile), {})

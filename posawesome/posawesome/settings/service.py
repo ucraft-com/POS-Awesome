@@ -22,7 +22,7 @@ from posawesome.posawesome.settings.runtime import (
     DEPENDENCIES,
     DOCTYPE,
     PROFILE_FLAGS,
-    field_type,
+    compatible_field,
     stored_switches,
 )
 
@@ -96,7 +96,7 @@ def editable_profile_fields(profile):
         name
         for name in PROFILE_FLAGS.intersection(writable)
         if (df := profile.meta.get_field(name))
-        and df.fieldtype == field_type(name)
+        and compatible_field(name, df)
         and (df.depends_on or None) == DEPENDENCIES.get(name)
         and not (df.hidden or df.read_only or df.read_only_depends_on or df.set_only_once)
     }
@@ -181,7 +181,11 @@ def read_configuration(profile):
         if parent not in labels:
             row["read_only"] = True
         else:
-            row["active_when"] = labels[parent]
+            if row["field"] == "posa_hide_variants_items":
+                # Item visibility checks honor this flag even when templates are off.
+                row["description"] = _("Hides variants even when template items are hidden.")
+            else:
+                row["active_when"] = labels[parent]
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]

@@ -11,6 +11,7 @@ export interface SettingEntry {
 	type: string;
 	description?: string;
 	active_when?: string;
+	options?: string | null;
 	category: string;
 	scope: string;
 	ui_section: string;
@@ -29,7 +30,7 @@ export interface SettingsSnapshot {
 	read_only: boolean;
 }
 export const settingsService = {
-	save: (snapshot: SettingsSnapshot, changes: Record<string, number>) =>
+	save: (snapshot: SettingsSnapshot, changes: Record<string, number | string>) =>
 		api.call<SettingsSnapshot>(
 			"posawesome.posawesome.api.settings.save_layout_settings",
 			{

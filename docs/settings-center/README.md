@@ -1,6 +1,6 @@
 # POS Awesome Settings Center — field map and screen proposal
 
-Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Eight layout, five printing and ten catalog settings now have typed per-profile storage in compatibility mode.
+Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Eight layout, five printing, ten catalog and ten stock and barcode settings now have typed per-profile storage in compatibility mode.
 
 ## Current implementation
 
@@ -14,7 +14,7 @@ Under **Layout & Appearance**, managers with native profile and field write perm
 
 Under **Catalog & Performance**, managers can review Fast Counter, positive-stock filtering, server fetching and caching, limited search, force reload and Smart Reload Mode. The editor also accepts whole numbers for hot catalog size, search limit and cache duration in minutes. Dependent settings can be prepared while their parent switch is off. A full profile load picks up the changes. The existing hot catalog uses a default for zero and clamps positive sizes to 100–10,000. Zero keeps the existing search and cache fallback behavior. Saving does not trigger a reload or flush Redis. Smart Reload Mode is stored for compatibility and has no dedicated runtime handler in this checkout.
 
-The POST endpoint accepts only installed, editable fields from the twenty switches (0 or 1) and three nonnegative signed 32-bit integer settings. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
+The POST endpoint accepts only installed, editable fields from the 29 switches (0 or 1), three nonnegative signed 32-bit integer settings and one camera mode selector. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
 
 Under **Printing & Displays**, the same review can include permission to print the last invoice, print drafts, select a payment print format, open printing in a new tab and show the custom name marker. Review lists each category and its old/new values. Printing changes take effect on the next full profile load. Idle refresh continues to update only the eight layout switches. Existing print rules, QZ printer selection, silent/raw printing, audit and customer display configuration remain on their original forms.
 
@@ -26,11 +26,15 @@ For printing, use `bench --site SITE execute posawesome.posawesome.settings.pref
 
 Run `bench --site SITE execute posawesome.posawesome.settings.preflight.catalog_report` to inspect the ten catalog values before migration. The catalog group has its own migration flag. An incomplete or invalid group keeps using native values until corrected and copied.
 
+Under **Stock & Barcode**, managers can change quick edit, automatic batch selection, blocking sales above available quantity, unavailable item visibility, camera scanning and mode, template and variant visibility, batch search and serial search. Camera mode accepts only QR Code, Barcode or Both. Quick edit still requires the existing supervisor permissions. Hiding variants affects item searches even when templates are hidden. Reload the profile after the sale to pick up changes. Server checks use current profile values immediately. Warehouse, ERPNext stock policies, item groups and scale barcode rules stay on their original forms.
+
+Run `bench --site SITE execute posawesome.posawesome.settings.preflight.stock_report` to inspect the group. A separate migration marker prevents existing records from applying new column defaults. If a field is missing or a scan mode is unsupported, checkout continues to use the native group.
+
 ## Profile storage in compatibility mode
 
-Back up the site before running `bench --site SITE migrate`. After fixture sync on installation and after migration, POS Awesome copies the validated layout, print and catalog settings to one **POS Awesome Profile Settings** record per profile. It includes disabled profiles and preserves explicit zero values. Viewing Settings Center never creates a record.
+Back up the site before running `bench --site SITE migrate`. After fixture sync on installation and after migration, POS Awesome copies the validated layout, print, catalog and stock settings to one **POS Awesome Profile Settings** record per profile. It includes disabled profiles and preserves explicit zero values. Viewing Settings Center never creates a record.
 
-Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Shift creation and resume, active profile lookup and Settings Center resolve all three groups from the linked record. Missing records, incomplete profile metadata or invalid groups fall back to the original profile as a group. If the two valid copies disagree, the linked values win and Settings Center pauses editing until a manager reconciles the difference.
+Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Shift creation and resume, active profile lookup and Settings Center resolve all four groups from the linked record. Missing records, incomplete profile metadata or invalid groups fall back to the original profile as a group. If valid copies disagree, Settings Center displays the linked values and pauses editing until a manager reconciles the difference. Checkout and offline bootstrap keep the native stock group in this case to match server validation and item access. Other groups use linked values.
 
 The full opening response carries the resolved fields under their legacy names. Offline restart uses that cached profile. Background sync only patches binary layout fields on the same user’s unchanged opening, company, profile and revision. A different revision needs a full opening refresh. A settings save advances the profile modification timestamp. It does not rewrite active carts or queued invoices. No additional browser request or IndexedDB schema upgrade is required.
 

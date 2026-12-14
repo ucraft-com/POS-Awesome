@@ -6,7 +6,8 @@ from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
     LAYOUT_FLAGS,
     PRINT_FLAGS,
-    field_type,
+    STOCK_FIELDS,
+    compatible_field,
     valid_value,
 )
 
@@ -17,7 +18,7 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         field = profile.meta.get_field(name)
         if not field:
             issues[name] = "missing_field"
-        elif field.fieldtype != field_type(name) or field.is_virtual:
+        elif not compatible_field(name, field):
             issues[name] = "incompatible_field"
         else:
             value = profile.get(name)
@@ -32,6 +33,10 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def stock_report():
+    return _report(STOCK_FIELDS)
 
 
 def catalog_report():

@@ -59,6 +59,7 @@ for (const width of [1440, 390]) {
 		for (const field of [
 			"posa_display_item_code",
 			"posa_input_qty",
+			"posa_enable_camera_scanning",
 			"posa_force_server_items",
 			"posa_new_line",
 			"posa_open_print_in_new_tab",
@@ -70,6 +71,11 @@ for (const width of [1440, 390]) {
 			await page.getByRole("searchbox").fill(field);
 			await page.locator(".edit-flag input").click();
 		}
+		await page.getByRole("searchbox").fill("posa_camera_scan_type");
+		const scan = page.getByRole("combobox", { name: "Camera Scan Type" });
+		const original = await scan.inputValue();
+		const selected = original === "Barcode" ? "QR Code" : "Barcode";
+		await scan.selectOption(selected);
 		await page.getByRole("searchbox").fill("posa_hot_catalog_limit");
 		const limit = page.getByRole("spinbutton");
 		const initial = await limit.inputValue();
@@ -84,14 +90,18 @@ for (const width of [1440, 390]) {
 			initial + " → " + changed,
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			10,
+			12,
 		);
-		await expect(page.getByRole("dialog")).toContainText("→");
+		await expect(page.getByRole("dialog")).toContainText(
+			original + " → " + selected,
+		);
 		await page.getByRole("button", { name: "Back to editing" }).click();
 		await page
 			.getByRole("button", { name: "Discard", exact: true })
 			.click();
 		await expect(limit).toHaveValue(initial);
+		await page.getByRole("searchbox").fill("posa_camera_scan_type");
+		await expect(scan).toHaveValue(original);
 		await page.getByRole("searchbox").fill("");
 		await page.screenshot({
 			path: test.info().outputPath(`settings-live-${width}.png`),

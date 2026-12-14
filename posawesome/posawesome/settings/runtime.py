@@ -40,21 +40,49 @@ CATALOG_FIELDS = frozenset(
         "posa_smart_reload_mode",
     }
 )
+STOCK_FIELDS = frozenset(
+    {
+        "posa_allow_item_quick_edit",
+        "posa_auto_set_batch",
+        "posa_block_sale_beyond_available_qty",
+        "posa_camera_scan_type",
+        "posa_display_items_in_stock",
+        "posa_enable_camera_scanning",
+        "posa_hide_variants_items",
+        "posa_search_batch_no",
+        "posa_search_serial_no",
+        "posa_show_template_items",
+    }
+)
+SCAN_TYPE = "posa_camera_scan_type"
+SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
 INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
 DEPENDENCIES = {
+    SCAN_TYPE: "posa_enable_camera_scanning",
+    "posa_hide_variants_items": "posa_show_template_items",
     "posa_hot_catalog_limit": "posa_fast_counter_mode",
     "posa_fast_counter_positive_stock_only": "posa_fast_counter_mode",
     "posa_search_limit": "pose_use_limit_search",
     "posa_server_cache_duration": "posa_use_server_cache",
 }
-PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS
+PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS
 
 
 def field_type(key):
+    if key == SCAN_TYPE:
+        return "Select"
     return "Int" if key in INTEGER_FIELDS else "Check"
 
 
+def compatible_field(key, df):
+    if df.fieldtype != field_type(key) or df.is_virtual:
+        return False
+    return key != SCAN_TYPE or tuple((df.options or "").splitlines()) == SCAN_OPTIONS
+
+
 def valid_value(key, value):
+    if key == SCAN_TYPE:
+        return isinstance(value, str) and value in SCAN_OPTIONS
     if key in INTEGER_FIELDS:
         return type(value) is int and 0 <= value <= 2147483647
     return type(value) in (int, bool) and value in (0, 1)
@@ -62,7 +90,11 @@ def valid_value(key, value):
 
 def available_groups(meta):
     yield None, LAYOUT_FLAGS
-    for marker, fields in (("printing_migrated", PRINT_FLAGS), ("catalog_migrated", CATALOG_FIELDS)):
+    for marker, fields in (
+        ("printing_migrated", PRINT_FLAGS),
+        ("catalog_migrated", CATALOG_FIELDS),
+        ("stock_migrated", STOCK_FIELDS),
+    ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
 
@@ -86,18 +118,23 @@ def stored_switches(profile):
             continue
         if all(
             (df := profile.meta.get_field(key))
-            and df.fieldtype == field_type(key)
-            and not df.is_virtual
+            and compatible_field(key, df)
             and valid_value(key, row.get(key))
             for key in group
         ):
-            values.update({key: int(row[key]) for key in group})
+            values.update({key: row[key] if key == SCAN_TYPE else int(row[key]) for key in group})
     return values
 
 
 def checkout_profile(profile):
     # Only mutate a fresh document obtained for this response. Keep Frappe's
     # Document field filtering and the original profile revision on the wire.
-    for key, value in stored_switches(profile).items():
+    values = stored_switches(profile)
+    # Server stock validation and item permissions read the native POS Profile.
+    # Keep checkout and offline bootstrap aligned with them on mirror drift.
+    if any(profile.get(key) != values[key] for key in STOCK_FIELDS.intersection(values)):
+        for key in STOCK_FIELDS:
+            values.pop(key, None)
+    for key, value in values.items():
         profile.set(key, value)
     return profile

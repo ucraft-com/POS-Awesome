@@ -1,10 +1,12 @@
 """Settings Center API. Configuration is independent of opening shifts."""
 
+from html import escape
+
 import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
-from posawesome.posawesome.settings.runtime import valid_value
+from posawesome.posawesome.settings.runtime import SCAN_TYPE, valid_value
 from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
 
 
@@ -53,11 +55,15 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
     audit = []
     for name, value in changes.items():
-        if name not in allowed or type(value) is not int or not valid_value(name, value):
-            frappe.throw(_("Check the setting and enter a valid whole number or switch value."))
+        if (
+            name not in allowed
+            or (name != SCAN_TYPE and type(value) is not int)
+            or not valid_value(name, value)
+        ):
+            frappe.throw(_("Choose an allowed value for an editable setting."))
         old = allowed[name]["value"]
         if old != value:
-            audit.append(f"{name}: {old} → {value}")
+            audit.append(escape(f"{name}: {old} → {value}"))
     if audit:
         # Frappe checks modified again during save and rolls the whole request back on error.
         profile.update(changes)

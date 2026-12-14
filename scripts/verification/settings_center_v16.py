@@ -13,6 +13,7 @@ from posawesome.posawesome.settings.runtime import (
     LAYOUT_FLAGS,
     PRINT_FLAGS,
     PROFILE_FLAGS,
+    SCAN_TYPE,
     field_type,
 )
 from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
@@ -57,7 +58,7 @@ def verify_backfill(doc):
     assert frappe.db.count(DOCTYPE, link) == 1
     name = frappe.db.get_value(DOCTYPE, link, "name")
     record = frappe.get_doc(DOCTYPE, name)
-    assert record.printing_migrated == record.catalog_migrated == 1
+    assert record.printing_migrated == record.catalog_migrated == record.stock_migrated == 1
     assert all(record.get(key) == doc.get(key) for key in PROFILE_FLAGS)
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, "modified") == record.modified
@@ -80,6 +81,19 @@ def verify_backfill(doc):
         and linked.posa_hot_catalog_limit == 4321
         and linked.posa_search_limit == 0
     )
+    frappe.db.rollback()
+    frappe.db.set_value(DOCTYPE, name, {"stock_migrated": 0, SCAN_TYPE: "Barcode"})
+    frappe.db.set_value("POS Profile", doc.name, SCAN_TYPE, "QR Code")
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, SCAN_TYPE) == "QR Code"
+    policy = "posa_block_sale_beyond_available_qty"
+    frappe.db.set_value(DOCTYPE, name, policy, int(not doc.get(policy)))
+    assert doc.name in backfill_layout()["conflict"]
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(policy) == doc.get(policy)
     frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
@@ -138,6 +152,7 @@ def run(site="pos.localhost"):
                     "layout",
                     "printing",
                     "catalog",
+                    "stock",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -154,7 +169,12 @@ def run(site="pos.localhost"):
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
+        change[SCAN_TYPE] = "Barcode" if doc.get(SCAN_TYPE) != "Barcode" else "Both"
         for invalid in (
+            {SCAN_TYPE: "Other"},
+            {SCAN_TYPE: 1},
+            {"update_stock": 0},
+            {"allow_negative_stock": 1},
             {"posa_search_limit": -1},
             {"posa_hot_catalog_limit": 1.5},
             {"posa_server_cache_duration": 2147483648},

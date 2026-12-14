@@ -62,7 +62,7 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Edit Layout & Appearance, Printing & Displays and Catalog & Performance here. Use the original forms for other settings.",
+								"Edit Layout & Appearance, Printing & Displays, Catalog & Performance and Stock & Barcode here. Use the original forms for other settings.",
 							))
 				}}
 			</div>
@@ -89,7 +89,7 @@
 				<p>
 					{{
 						__(
-							"Layout changes apply when the register is idle. Printing and catalog changes apply on the next profile load.",
+							"Layout changes apply when the register is idle. Printing, catalog and stock changes apply on the next profile load.",
 						)
 					}}
 				</p>
@@ -183,6 +183,22 @@
 										updateDraft(row, ($event.target as HTMLInputElement).valueAsNumber)
 									"
 								/>
+								<select
+									v-else-if="row.read_only === false && row.type === 'Select'"
+									:aria-label="row.label"
+									:disabled="saving"
+									:value="draft[row.field] ?? row.value ?? ''"
+									@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
+								>
+									<option v-if="!row.value" disabled value="">{{ __("Not set") }}</option>
+									<option
+										v-for="choice in row.options?.split(/\r?\n/)"
+										:key="choice"
+										:value="choice"
+									>
+										{{ __(choice) }}
+									</option>
+								</select>
 								<pre v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
 									settingValue(row)
 								}}</pre>
@@ -233,7 +249,7 @@ const category = ref("sales");
 const query = ref("");
 const snapshot = ref<SettingsSnapshot | null>(null);
 let request = 0;
-const draft = ref<Record<string, number>>({});
+const draft = ref<Record<string, number | string>>({});
 const edits = computed(
 	() => snapshot.value?.settings.filter((row) => row.read_only === false && row.field in draft.value) || [],
 );
@@ -243,12 +259,15 @@ const saveError = ref("");
 const notice = ref("");
 const review = ref<HTMLDialogElement>();
 const invalid = computed(() =>
-	Object.values(draft.value).some((value) => !Number.isInteger(value) || value < 0 || value > 2147483647),
+	Object.values(draft.value).some(
+		(value) => typeof value === "number" && (!Number.isInteger(value) || value < 0 || value > 2147483647),
+	),
 );
-function updateDraft(row: SettingEntry, value: number) {
+function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";
 
-	if (row.value != null && value === Number(row.value)) delete draft.value[row.field];
+	if (row.value != null && value === (row.type === "Select" ? row.value : Number(row.value)))
+		delete draft.value[row.field];
 	else draft.value[row.field] = value;
 }
 function discard() {
