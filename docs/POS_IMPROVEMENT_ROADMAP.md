@@ -33,7 +33,7 @@ User priority: centralize POS Awesome configuration before extending collections
 | ID | Done | Status | Owner | Scope and acceptance checks |
 | --- | --- | --- | --- | --- |
 | POS-SET-01 | [ ] | In review · design | [Settings map and interactive layout](settings-center/README.md) | Source-backed field inventory, unified Settings Center, explicit scopes, permissions, native ownership and migration plan. Design only; no production settings were moved. |
-| POS-SET-02 | [ ] | In progress | #3168 | Implement the registry/read adapter, authorized workspace route, reviewed saves, typed app settings and compatible migration in the order defined in the design. Verify native ownership, false/zero values, concurrent saves, offline invoices and cross-company permissions before removing old fields. Authorized center and reviewed saving for six layout switches are implemented. Remaining editors and storage relocation are pending. |
+| POS-SET-02 | [ ] | In progress | #3168 | Implement the registry/read adapter, authorized workspace route, reviewed saves, typed app settings and compatible migration in the order defined in the design. Verify native ownership, false/zero values, concurrent saves, offline invoices and cross-company permissions before removing old fields. Authorized center and reviewed saving for eight layout switches are implemented. Remaining editors and storage relocation are pending. |
 
 ## Release 2 · Wholesale and collections
 

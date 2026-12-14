@@ -38,7 +38,9 @@ def run(site="pos.localhost"):
             raise AssertionError("Company mismatch was accepted")
         args = (profile["name"], profile["company"], result["revision"])
         flag = "posa_display_item_code"
-        change = {flag: int(not doc.get(flag))}
+        flags = (flag, "posa_input_qty", "posa_new_line")
+        assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
+        change = {name: int(not doc.get(name)) for name in flags}
         for invalid in ({**change, "company": "Other"}, {flag: 2}, {flag: "0"}, {flag: True}, {}):
             try:
                 save_layout_settings(*args, invalid)
@@ -46,10 +48,13 @@ def run(site="pos.localhost"):
                 pass
             else:
                 raise AssertionError("Invalid changes accepted")
-        assert frappe.db.get_value("POS Profile", profile["name"], flag) == doc.get(flag)
+        for name in flags:
+            assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
         saved = save_layout_settings(*args, json.dumps(change))
         assert saved["revision"] != result["revision"]
-        assert frappe.db.get_value("POS Profile", profile["name"], flag) == change[flag]
+        projected = {row["field"]: row["value"] for row in saved["settings"]}
+        for name, value in change.items():
+            assert projected[name] == frappe.db.get_value("POS Profile", profile["name"], name) == value
         try:
             save_layout_settings(*args, {flag: doc.get(flag)})
         except frappe.ValidationError:
@@ -57,7 +62,8 @@ def run(site="pos.localhost"):
         else:
             raise AssertionError("Stale overwrite accepted")
         frappe.db.rollback()
-        assert frappe.db.get_value("POS Profile", profile["name"], flag) == doc.get(flag)
+        for name in flags:
+            assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
         # A cashier's POS Profile read permission does not grant settings access.
         username = "settings-cashier-" + frappe.generate_hash(length=8) + "@example.com"
         user = frappe.get_doc(

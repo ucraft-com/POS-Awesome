@@ -89,6 +89,8 @@ LAYOUT_FLAGS = frozenset(
         "posa_display_additional_notes",
         "posa_focus_cart_qty_after_item_add",
         "posa_default_card_view",
+        "posa_input_qty",
+        "posa_new_line",
     }
 )
 

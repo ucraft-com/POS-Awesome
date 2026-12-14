@@ -56,10 +56,16 @@ for (const width of [1440, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({ overflow: false, overlap: false });
-		await page.getByRole("searchbox").fill("posa_display_item_code");
-		const box = page.locator(".edit-flag input").first();
-		await box.click();
+		for (const field of [
+			"posa_display_item_code",
+			"posa_input_qty",
+			"posa_new_line",
+		]) {
+			await page.getByRole("searchbox").fill(field);
+			await page.locator(".edit-flag input").click();
+		}
 		await page.getByRole("button", { name: "Review changes" }).click();
+		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(3);
 		await expect(page.getByRole("dialog")).toContainText("→");
 		await page.getByRole("button", { name: "Back to editing" }).click();
 		await page
