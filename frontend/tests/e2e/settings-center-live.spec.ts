@@ -61,6 +61,8 @@ for (const width of [1440, 390]) {
 			"posa_input_qty",
 			"posa_enable_camera_scanning",
 			"posa_show_customer_balance",
+			"posa_allow_multi_currency",
+			"posa_allow_make_new_payments",
 			"posa_force_server_items",
 			"posa_new_line",
 			"posa_open_print_in_new_tab",
@@ -71,6 +73,19 @@ for (const width of [1440, 390]) {
 		]) {
 			await page.getByRole("searchbox").fill(field);
 			await page.locator(".edit-flag input").click();
+		}
+		let linksChanged = 0;
+		for (const field of [
+			"posa_cash_mode_of_payment",
+			"posa_default_payment_currency",
+		]) {
+			await page.getByRole("searchbox").fill(field);
+			const link = page.locator(".settings-value select");
+			if (await link.count()) {
+				const value = await link.inputValue();
+				await link.selectOption({ index: value ? 0 : 1 });
+				linksChanged++;
+			}
 		}
 		await page.getByRole("searchbox").fill("posa_camera_scan_type");
 		const scan = page.getByRole("combobox", { name: "Camera Scan Type" });
@@ -91,7 +106,7 @@ for (const width of [1440, 390]) {
 			initial + " → " + changed,
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			13,
+			15 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

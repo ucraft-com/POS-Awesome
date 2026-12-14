@@ -80,7 +80,10 @@ after_uninstall = "posawesome.uninstall.after_uninstall"
 # (add_gift_card_pos_profile_settings, migrate_pos_supervisor_to_role,
 # remove_item_barcode_posa_uom) have been moved into patches.txt.
 after_migrate = ["posawesome.posawesome.settings.storage.backfill_layout"]
-after_sync = ["posawesome.posawesome.settings.storage.backfill_layout"]
+after_sync = [
+    "posawesome.patches.ensure_payment_currency_fields.execute",
+    "posawesome.posawesome.settings.storage.backfill_layout",
+]
 
 # Desk Notifications
 # ------------------

@@ -49,7 +49,20 @@
   "posa_fetch_coupon",
   "posa_show_customer_balance",
   "posa_allow_partial_payment",
-  "customers_migrated"
+  "customers_migrated",
+  "posa_allow_make_new_payments",
+  "posa_allow_manual_payment_exchange_rate",
+  "posa_allow_mpesa_reconcile_payments",
+  "posa_allow_multi_currency",
+  "posa_allow_payment_currency_selection",
+  "posa_allow_reconcile_payments",
+  "posa_allow_write_off_change",
+  "posa_cash_mode_of_payment",
+  "posa_default_payment_currency",
+  "posa_enable_multi_currency_change",
+  "posa_enable_multi_currency_payments",
+  "posa_use_pos_awesome_payments",
+  "payments_migrated"
  ],
  "fields": [
   {
@@ -324,6 +337,86 @@
    "fieldname": "customers_migrated",
    "fieldtype": "Check",
    "label": "Customer and credit migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_make_new_payments",
+   "fieldtype": "Check",
+   "label": "Allow Make New Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_manual_payment_exchange_rate",
+   "fieldtype": "Check",
+   "label": "Allow Manual Payment Exchange Rate",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_mpesa_reconcile_payments",
+   "fieldtype": "Check",
+   "label": "Allow Mpesa Reconcile Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_multi_currency",
+   "fieldtype": "Check",
+   "label": "Allow Multi Currency",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_payment_currency_selection",
+   "fieldtype": "Check",
+   "label": "Allow Payment Currency Selection",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_reconcile_payments",
+   "fieldtype": "Check",
+   "label": "Allow Reconcile Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_write_off_change",
+   "fieldtype": "Check",
+   "label": "Allow Write Off Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_cash_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Cash Mode Of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "posa_default_payment_currency",
+   "fieldtype": "Link",
+   "label": "Default Payment Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "posa_enable_multi_currency_change",
+   "fieldtype": "Check",
+   "label": "Enable Multi Currency Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_multi_currency_payments",
+   "fieldtype": "Check",
+   "label": "Enable Multi Currency Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_pos_awesome_payments",
+   "fieldtype": "Check",
+   "label": "Use Pos Awesome Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "payments_migrated",
+   "fieldtype": "Check",
+   "label": "Payment migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

@@ -1,8 +1,13 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from posawesome.posawesome.settings.service import get_registry, permitted_fields, project_value
+from posawesome.posawesome.settings.service import (
+    get_registry,
+    payment_choices,
+    permitted_fields,
+    project_value,
+)
 
 
 class TestSettingsProjection(unittest.TestCase):
@@ -47,3 +52,25 @@ class TestSettingsProjection(unittest.TestCase):
         self.assertEqual(len({row["id"] for row in rows}), len(rows))
         self.assertFalse(any(row["source_doctype"] in {"Sales Invoice", "POS Invoice"} for row in rows))
         self.assertFalse(any(row["id"].startswith(("Action.", "Preference.")) for row in rows))
+
+    @patch("posawesome.posawesome.settings.service.frappe")
+    def test_payment_choices_respect_child_visibility_and_link_permissions(self, api):
+        field = "posa_default_payment_currency"
+        currency = {"id": "POS Profile.currency", "available": True, "value": "USD"}
+        table = {
+            "id": "POS Profile.posa_allowed_currencies",
+            "available": True,
+            "value": [{"currency": "EUR"}],
+        }
+        self.assertEqual(payment_choices(field, [currency]), [])
+        self.assertEqual(payment_choices(field, [currency, table]), [])
+        api.get_list.assert_not_called()
+        table["value"] = [
+            {"currency": "EUR", "allow_for_payments": 1},
+            {"currency": "GBP", "allow_for_payments": 0},
+        ]
+        payment_choices(field, [currency, table])
+        self.assertEqual(api.get_list.call_args.kwargs["filters"], {"enabled": 1, "name": ["in", ["EUR"]]})
+        api.has_permission.return_value = False
+        self.assertEqual(payment_choices(field, [currency, table]), [])
+        api.get_list.assert_called_once()

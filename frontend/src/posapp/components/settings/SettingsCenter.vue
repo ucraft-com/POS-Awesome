@@ -191,19 +191,24 @@
 									"
 								/>
 								<select
-									v-else-if="row.read_only === false && row.type === 'Select'"
+									v-else-if="
+										row.read_only === false && (row.type === 'Select' || row.choices)
+									"
 									:aria-label="row.label"
 									:disabled="saving"
 									:value="draft[row.field] ?? row.value ?? ''"
 									@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
 								>
-									<option v-if="!row.value" disabled value="">{{ __("Not set") }}</option>
+									<option v-if="row.choices" value="">{{ __("Not set") }}</option>
+									<option v-else-if="!row.value" disabled value="">
+										{{ __("Not set") }}
+									</option>
 									<option
-										v-for="choice in row.options?.split(/\r?\n/)"
+										v-for="choice in row.choices ?? row.options?.split(/\r?\n/)"
 										:key="choice"
 										:value="choice"
 									>
-										{{ __(choice) }}
+										{{ row.choices ? choice : __(choice) }}
 									</option>
 								</select>
 								<pre v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
@@ -284,8 +289,12 @@ const invalid = computed(
 function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";
 
-	if (row.value != null && value === (row.type === "Select" ? row.value : Number(row.value)))
-		delete draft.value[row.field];
+	const original = row.choices
+		? (row.value ?? "")
+		: row.type === "Select" || row.value == null
+			? row.value
+			: Number(row.value);
+	if (value === original) delete draft.value[row.field];
 	else draft.value[row.field] = value;
 }
 function discard() {

@@ -64,10 +64,38 @@ CUSTOMER_FIELDS = frozenset(
         "posa_allow_partial_payment",
     }
 )
+PAYMENT_FIELDS = frozenset(
+    {
+        "posa_allow_make_new_payments",
+        "posa_allow_manual_payment_exchange_rate",
+        "posa_allow_mpesa_reconcile_payments",
+        "posa_allow_multi_currency",
+        "posa_allow_payment_currency_selection",
+        "posa_allow_reconcile_payments",
+        "posa_allow_write_off_change",
+        "posa_cash_mode_of_payment",
+        "posa_default_payment_currency",
+        "posa_enable_multi_currency_change",
+        "posa_enable_multi_currency_payments",
+        "posa_use_pos_awesome_payments",
+    }
+)
+LINK_FIELDS = {"posa_default_payment_currency": "Currency", "posa_cash_mode_of_payment": "Mode of Payment"}
+CURRENCY_DEPENDENCIES = {
+    "posa_enable_multi_currency_payments": "posa_allow_multi_currency",
+    "posa_allow_payment_currency_selection": "posa_enable_multi_currency_payments",
+    "posa_allow_manual_payment_exchange_rate": "posa_enable_multi_currency_payments",
+    "posa_default_payment_currency": "posa_enable_multi_currency_payments",
+    "posa_enable_multi_currency_change": "posa_enable_multi_currency_payments",
+}
 SCAN_TYPE = "posa_camera_scan_type"
 SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
 INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
 DEPENDENCIES = {
+    **CURRENCY_DEPENDENCIES,
+    "posa_allow_make_new_payments": "posa_use_pos_awesome_payments",
+    "posa_allow_reconcile_payments": "posa_use_pos_awesome_payments",
+    "posa_allow_mpesa_reconcile_payments": "posa_use_pos_awesome_payments",
     "posa_allow_credit_sale": "posa_allow_partial_payment",
     SCAN_TYPE: "posa_enable_camera_scanning",
     "posa_hide_variants_items": "posa_show_template_items",
@@ -76,10 +104,12 @@ DEPENDENCIES = {
     "posa_search_limit": "pose_use_limit_search",
     "posa_server_cache_duration": "posa_use_server_cache",
 }
-PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS | CUSTOMER_FIELDS
+PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS | CUSTOMER_FIELDS | PAYMENT_FIELDS
 
 
 def field_type(key):
+    if key in LINK_FIELDS:
+        return "Link"
     if key == SCAN_TYPE:
         return "Select"
     return "Int" if key in INTEGER_FIELDS else "Check"
@@ -88,10 +118,14 @@ def field_type(key):
 def compatible_field(key, df):
     if df.fieldtype != field_type(key) or df.is_virtual:
         return False
+    if key in LINK_FIELDS:
+        return df.options == LINK_FIELDS[key]
     return key != SCAN_TYPE or tuple((df.options or "").splitlines()) == SCAN_OPTIONS
 
 
 def valid_value(key, value):
+    if key in LINK_FIELDS:
+        return value is None or isinstance(value, str)
     if key == SCAN_TYPE:
         return isinstance(value, str) and value in SCAN_OPTIONS
     if key in INTEGER_FIELDS:
@@ -106,6 +140,7 @@ def available_groups(meta):
         ("catalog_migrated", CATALOG_FIELDS),
         ("stock_migrated", STOCK_FIELDS),
         ("customers_migrated", CUSTOMER_FIELDS),
+        ("payments_migrated", PAYMENT_FIELDS),
     ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
@@ -131,10 +166,11 @@ def stored_switches(profile):
         if all(
             (df := profile.meta.get_field(key))
             and compatible_field(key, df)
-            and valid_value(key, row.get(key))
+            and key in row
+            and valid_value(key, row[key])
             for key in group
         ):
-            values.update({key: row[key] if key == SCAN_TYPE else int(row[key]) for key in group})
+            values.update({key: int(row[key]) if field_type(key) == "Check" else row[key] for key in group})
     return values
 
 
@@ -143,7 +179,7 @@ def checkout_profile(profile):
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
     # Keep each group aligned with native server permissions and invoice validation.
-    for group in (STOCK_FIELDS, CUSTOMER_FIELDS):
+    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS):
         if any(profile.get(key) != values[key] for key in group.intersection(values)):
             for key in group:
                 values.pop(key, None)

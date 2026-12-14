@@ -19,8 +19,10 @@ from posawesome.posawesome.api.pos_access import (
     user_is_pos_profile_manager,
 )
 from posawesome.posawesome.settings.runtime import (
+    CURRENCY_DEPENDENCIES,
     DEPENDENCIES,
     DOCTYPE,
+    LINK_FIELDS,
     PROFILE_FLAGS,
     compatible_field,
     stored_switches,
@@ -68,7 +70,16 @@ def require_settings_reader():
 
 def permitted_fields(doc):
     # Frappe includes field-level (permlevel) restrictions and parent permissions.
-    return set(doc.meta.get_permitted_fieldnames(with_virtual_fields=False))
+    fields = set(doc.meta.get_permitted_fieldnames(with_virtual_fields=False))
+    # Frappe excludes Table from value fields. Check parent permlevel explicitly
+    # before project_value applies the child field permissions.
+    if getattr(doc, "doctype", None) == "POS Profile":
+        levels = doc.meta.get_permlevel_access(permission_type="read")
+        for key in ("payments", "posa_allowed_currencies"):
+            df = doc.meta.get_field(key)
+            if df and df.fieldtype == "Table" and not (df.hidden or df.is_virtual) and df.permlevel in levels:
+                fields.add(key)
+    return fields
 
 
 def project_value(doc, df):
@@ -88,6 +99,30 @@ def project_value(doc, df):
     return result
 
 
+def payment_choices(key, entries):
+    """Offer only readable, enabled links within the profile's configured scope."""
+    target = LINK_FIELDS[key]
+    if not frappe.has_permission(target, "read"):
+        return []
+    visible = {row["id"]: row["value"] for row in entries if row["available"]}
+    filters = {"enabled": 1}
+    if target == "Mode of Payment":
+        names = {row.get("mode_of_payment") for row in visible.get("POS Profile.payments") or []}
+        filters["type"] = "Cash"
+    else:
+        rows = visible.get("POS Profile.posa_allowed_currencies")
+        if rows is None or any("currency" not in row or "allow_for_payments" not in row for row in rows):
+            return []
+        names = {row["currency"] for row in rows if row["allow_for_payments"]}
+        if not names:
+            names = {visible.get("POS Profile.currency"), visible.get("Company.default_currency")}
+    names = sorted(filter(None, names))
+    if not names:
+        return []
+    filters["name"] = ["in", names]
+    return frappe.get_list(target, filters=filters, pluck="name", order_by="name asc", limit_page_length=0)
+
+
 def editable_profile_fields(profile):
     if not profile.has_permission("write"):
         return set()
@@ -97,7 +132,12 @@ def editable_profile_fields(profile):
         for name in PROFILE_FLAGS.intersection(writable)
         if (df := profile.meta.get_field(name))
         and compatible_field(name, df)
-        and (df.depends_on or None) == DEPENDENCIES.get(name)
+        and (df.depends_on or None)
+        == (
+            f"eval:doc.{CURRENCY_DEPENDENCIES[name]}==1"
+            if name in CURRENCY_DEPENDENCIES
+            else DEPENDENCIES.get(name)
+        )
         and not (df.hidden or df.read_only or df.read_only_depends_on or df.set_only_once)
     }
 
@@ -193,6 +233,12 @@ def read_configuration(profile):
             )
         elif parent:
             row["active_when"] = labels[parent]
+        if key in LINK_FIELDS and not row["read_only"]:
+            choices = payment_choices(key, entries)
+            if not choices or (row["value"] and row["value"] not in choices):
+                row["read_only"] = True
+            else:
+                row["choices"] = choices
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]

@@ -21,7 +21,13 @@ class TestLayoutResolution(unittest.TestCase):
             {"pos_profile": "Counter A"},
             sorted(
                 runtime.PROFILE_FLAGS
-                | {"printing_migrated", "catalog_migrated", "stock_migrated", "customers_migrated"}
+                | {
+                    "printing_migrated",
+                    "catalog_migrated",
+                    "stock_migrated",
+                    "customers_migrated",
+                    "payments_migrated",
+                }
             ),
             as_dict=True,
         )
@@ -112,4 +118,23 @@ class TestLayoutResolution(unittest.TestCase):
         runtime.checkout_profile(self.profile)
         self.profile.set.assert_not_called()
         row["posa_show_customer_balance"] = None
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+
+    @patch.object(runtime, "frappe")
+    def test_payment_links_may_be_unset_but_missing_columns_and_drift_keep_native_policy(self, api):
+        self.profile.meta.get_field.side_effect = lambda key: SimpleNamespace(
+            fieldtype=runtime.field_type(key), is_virtual=0, options=runtime.LINK_FIELDS.get(key)
+        )
+        payment = dict.fromkeys(runtime.PAYMENT_FIELDS, 0)
+        payment.update(dict.fromkeys(runtime.LINK_FIELDS))
+        row = {**payment, "payments_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), {})
+        row["payments_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), payment)
+        self.profile.get = payment.get
+        row["posa_allow_manual_payment_exchange_rate"] = 1
+        runtime.checkout_profile(self.profile)
+        self.profile.set.assert_not_called()
+        del row["posa_default_payment_currency"]
         self.assertEqual(runtime.stored_switches(self.profile), {})

@@ -11,6 +11,7 @@ from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
     INTEGER_FIELDS,
     LAYOUT_FLAGS,
+    LINK_FIELDS,
     PRINT_FLAGS,
     PROFILE_FLAGS,
     SCAN_TYPE,
@@ -62,6 +63,7 @@ def verify_backfill(doc):
         record.printing_migrated
         == record.catalog_migrated
         == record.stock_migrated
+        == record.payments_migrated
         == record.customers_migrated
         == 1
     )
@@ -113,6 +115,18 @@ def verify_backfill(doc):
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(credit) == 1
+    frappe.db.rollback()
+    feature = "posa_allow_manual_payment_exchange_rate"
+    frappe.db.set_value(DOCTYPE, name, {"payments_migrated": 0, feature: 0})
+    frappe.db.set_value("POS Profile", doc.name, feature, 1)
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, feature) == 1
+    frappe.db.set_value(DOCTYPE, name, feature, 0)
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(feature) == 1
     frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
@@ -186,13 +200,21 @@ def run(site="pos.localhost"):
             raise AssertionError("Company mismatch was accepted")
         args = (profile["name"], profile["company"], result["revision"])
         flag = "posa_display_item_code"
-        flags = sorted(PROFILE_FLAGS)
+        flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys())
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
         change[SCAN_TYPE] = "Barcode" if doc.get(SCAN_TYPE) != "Barcode" else "Both"
         change["posa_allow_credit_sale"] = change["posa_allow_partial_payment"] = 1
+        for row in actual:
+            if row["field"] in LINK_FIELDS and not row["read_only"]:
+                change[row["field"]] = row["choices"][0]
         for invalid in (
+            {"posa_default_payment_currency": "INVALID"},
+            {"posa_cash_mode_of_payment": "Unknown payment"},
+            {"payments": []},
+            {"posa_allowed_currencies": []},
+            {"allow_partial_payment": 1},
             {"customer": "Other"},
             {"customer_groups": []},
             {SCAN_TYPE: "Other"},

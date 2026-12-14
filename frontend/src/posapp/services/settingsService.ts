@@ -12,6 +12,7 @@ export interface SettingEntry {
 	description?: string;
 	active_when?: string;
 	options?: string | null;
+	choices?: string[];
 	category: string;
 	scope: string;
 	ui_section: string;
