@@ -27,6 +27,7 @@ class TestLayoutResolution(unittest.TestCase):
                     "stock_migrated",
                     "customers_migrated",
                     "payments_migrated",
+                    "sales_migrated",
                 }
             ),
             as_dict=True,
@@ -138,3 +139,16 @@ class TestLayoutResolution(unittest.TestCase):
         self.profile.set.assert_not_called()
         del row["posa_default_payment_currency"]
         self.assertEqual(runtime.stored_switches(self.profile), {})
+
+    def test_sales_limits_and_policy_choices(self):
+        discount, margin = "posa_max_discount_allowed", "posa_minimum_margin_percentage"
+        for value in (-1, "1", True, 0.0000000001, float("inf"), float("nan"), 10**12):
+            self.assertFalse(runtime.valid_edit(discount, value))
+            self.assertFalse(runtime.valid_edit(margin, value))
+        for value in (0, 2.125, 100):
+            self.assertTrue(runtime.valid_edit(discount, value))
+        self.assertFalse(runtime.valid_edit(discount, 100.01))
+        self.assertTrue(runtime.valid_edit(margin, 125.125))
+        self.assertTrue(runtime.valid_value(discount, 125))
+        self.assertFalse(runtime.valid_edit("posa_missing_cost_action", "Warning Only"))
+        self.assertTrue(runtime.valid_edit("posa_below_cost_action", "Warning Only"))

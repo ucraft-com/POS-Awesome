@@ -19,9 +19,9 @@ from posawesome.posawesome.api.pos_access import (
     user_is_pos_profile_manager,
 )
 from posawesome.posawesome.settings.runtime import (
-    CURRENCY_DEPENDENCIES,
     DEPENDENCIES,
     DOCTYPE,
+    EXPRESSION_DEPENDENCIES,
     LINK_FIELDS,
     PROFILE_FLAGS,
     compatible_field,
@@ -75,7 +75,7 @@ def permitted_fields(doc):
     # before project_value applies the child field permissions.
     if getattr(doc, "doctype", None) == "POS Profile":
         levels = doc.meta.get_permlevel_access(permission_type="read")
-        for key in ("payments", "posa_allowed_currencies"):
+        for key in ("payments", "posa_allowed_currencies", "posa_allowed_selling_price_lists"):
             df = doc.meta.get_field(key)
             if df and df.fieldtype == "Table" and not (df.hidden or df.is_virtual) and df.permlevel in levels:
                 fields.add(key)
@@ -134,8 +134,8 @@ def editable_profile_fields(profile):
         and compatible_field(name, df)
         and (df.depends_on or None)
         == (
-            f"eval:doc.{CURRENCY_DEPENDENCIES[name]}==1"
-            if name in CURRENCY_DEPENDENCIES
+            f"eval:doc.{EXPRESSION_DEPENDENCIES[name]}==1"
+            if name in EXPRESSION_DEPENDENCIES
             else DEPENDENCIES.get(name)
         )
         and not (df.hidden or df.read_only or df.read_only_depends_on or df.set_only_once)
@@ -223,6 +223,14 @@ def read_configuration(profile):
             row["read_only"] = True
         elif key == "posa_hide_variants_items":
             row["description"] = _("Hides variants even when template items are hidden.")
+        elif key == "posa_max_discount_allowed":
+            row["description"] = _(
+                "Enter 0 to 100%. Zero leaves the additional discount uncapped by this setting."
+            )
+        elif key == "posa_apply_customer_discount":
+            row["description"] = _(
+                "Saved for compatibility. This version has no automatic action for this switch."
+            )
         elif key == "posa_fetch_coupon":
             row["description"] = _(
                 "Saved for compatibility. This version does not automatically fetch coupon gifts."

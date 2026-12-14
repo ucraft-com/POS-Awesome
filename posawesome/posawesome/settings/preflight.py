@@ -8,6 +8,7 @@ from posawesome.posawesome.settings.runtime import (
     LAYOUT_FLAGS,
     PAYMENT_FIELDS,
     PRINT_FLAGS,
+    SALES_FIELDS,
     STOCK_FIELDS,
     compatible_field,
     valid_value,
@@ -35,6 +36,10 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def sales_report():
+    return _report(SALES_FIELDS)
 
 
 def payments_report():

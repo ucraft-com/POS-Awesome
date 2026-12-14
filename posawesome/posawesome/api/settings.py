@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
-from posawesome.posawesome.settings.runtime import LINK_FIELDS, SCAN_TYPE, valid_value
+from posawesome.posawesome.settings.runtime import LINK_FIELDS, valid_edit
 from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
 
 
@@ -57,9 +57,8 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     for name, value in changes.items():
         if (
             name not in allowed
-            or (name not in LINK_FIELDS and name != SCAN_TYPE and type(value) is not int)
             or (name in LINK_FIELDS and value != "" and value not in allowed[name].get("choices", []))
-            or not valid_value(name, value)
+            or not valid_edit(name, value)
         ):
             frappe.throw(_("Choose an allowed value for an editable setting."))
         old = allowed[name]["value"]

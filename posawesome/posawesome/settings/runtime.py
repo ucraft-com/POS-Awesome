@@ -1,5 +1,7 @@
 """Project trusted profile values onto authorized, request-local POS profiles."""
 
+from decimal import Decimal
+
 import frappe
 
 DOCTYPE = "POS Awesome Profile Settings"
@@ -81,18 +83,50 @@ PAYMENT_FIELDS = frozenset(
     }
 )
 LINK_FIELDS = {"posa_default_payment_currency": "Currency", "posa_cash_mode_of_payment": "Mode of Payment"}
-CURRENCY_DEPENDENCIES = {
+EXPRESSION_DEPENDENCIES = {
+    "posa_below_cost_action": "posa_enable_below_cost_guard",
+    "posa_missing_cost_action": "posa_enable_below_cost_guard",
+    "posa_minimum_margin_percentage": "posa_enable_below_cost_guard",
     "posa_enable_multi_currency_payments": "posa_allow_multi_currency",
     "posa_allow_payment_currency_selection": "posa_enable_multi_currency_payments",
     "posa_allow_manual_payment_exchange_rate": "posa_enable_multi_currency_payments",
     "posa_default_payment_currency": "posa_enable_multi_currency_payments",
     "posa_enable_multi_currency_change": "posa_enable_multi_currency_payments",
 }
+SALES_FIELDS = frozenset(
+    {
+        "posa_allow_change_posting_date",
+        "posa_allow_line_item_name_override",
+        "posa_allow_price_list_rate_change",
+        "posa_allow_user_to_edit_additional_discount",
+        "posa_allow_user_to_edit_item_discount",
+        "posa_allow_user_to_edit_rate",
+        "posa_allow_zero_rated_items",
+        "posa_apply_customer_discount",
+        "posa_below_cost_action",
+        "posa_display_authorization_code",
+        "posa_enable_below_cost_guard",
+        "posa_enable_price_list_dropdown",
+        "posa_force_price_from_customer_price_list",
+        "posa_max_discount_allowed",
+        "posa_minimum_margin_percentage",
+        "posa_missing_cost_action",
+        "posa_tax_inclusive",
+        "posa_use_percentage_discount",
+    }
+)
+DECIMAL_FIELDS = {"posa_max_discount_allowed": "Float", "posa_minimum_margin_percentage": "Percent"}
 SCAN_TYPE = "posa_camera_scan_type"
 SCAN_OPTIONS = ("QR Code", "Barcode", "Both")
+SELECT_OPTIONS = {
+    SCAN_TYPE: SCAN_OPTIONS,
+    "posa_below_cost_action": ("Block", "POS Supervisor Override", "Warning Only"),
+    "posa_missing_cost_action": ("Allow", "Block"),
+}
 INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
 DEPENDENCIES = {
-    **CURRENCY_DEPENDENCIES,
+    **EXPRESSION_DEPENDENCIES,
+    "posa_use_percentage_discount": "posa_allow_user_to_edit_additional_discount",
     "posa_allow_make_new_payments": "posa_use_pos_awesome_payments",
     "posa_allow_reconcile_payments": "posa_use_pos_awesome_payments",
     "posa_allow_mpesa_reconcile_payments": "posa_use_pos_awesome_payments",
@@ -104,14 +138,24 @@ DEPENDENCIES = {
     "posa_search_limit": "pose_use_limit_search",
     "posa_server_cache_duration": "posa_use_server_cache",
 }
-PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS | STOCK_FIELDS | CUSTOMER_FIELDS | PAYMENT_FIELDS
+PROFILE_FLAGS = (
+    LAYOUT_FLAGS
+    | PRINT_FLAGS
+    | CATALOG_FIELDS
+    | STOCK_FIELDS
+    | CUSTOMER_FIELDS
+    | PAYMENT_FIELDS
+    | SALES_FIELDS
+)
 
 
 def field_type(key):
     if key in LINK_FIELDS:
         return "Link"
-    if key == SCAN_TYPE:
+    if key in SELECT_OPTIONS:
         return "Select"
+    if key in DECIMAL_FIELDS:
+        return DECIMAL_FIELDS[key]
     return "Int" if key in INTEGER_FIELDS else "Check"
 
 
@@ -120,17 +164,32 @@ def compatible_field(key, df):
         return False
     if key in LINK_FIELDS:
         return df.options == LINK_FIELDS[key]
-    return key != SCAN_TYPE or tuple((df.options or "").splitlines()) == SCAN_OPTIONS
+    return key not in SELECT_OPTIONS or tuple((df.options or "").splitlines()) == SELECT_OPTIONS[key]
 
 
 def valid_value(key, value):
     if key in LINK_FIELDS:
         return value is None or isinstance(value, str)
-    if key == SCAN_TYPE:
-        return isinstance(value, str) and value in SCAN_OPTIONS
+    if key in SELECT_OPTIONS:
+        return isinstance(value, str) and value in SELECT_OPTIONS[key]
+    if key in DECIMAL_FIELDS:
+        # Preserve historical values on reads. New edits must fit decimal(21,9).
+        return type(value) in (float, int) and -(10**12) < value < 10**12
     if key in INTEGER_FIELDS:
         return type(value) is int and 0 <= value <= 2147483647
     return type(value) in (int, bool) and value in (0, 1)
+
+
+def valid_edit(key, value):
+    if not valid_value(key, value):
+        return False
+    if key in DECIMAL_FIELDS:
+        return (
+            value >= 0
+            and (key != "posa_max_discount_allowed" or value <= 100)
+            and Decimal(str(value)).as_tuple().exponent >= -9
+        )
+    return type(value) is int or key in SELECT_OPTIONS or key in LINK_FIELDS
 
 
 def available_groups(meta):
@@ -141,6 +200,7 @@ def available_groups(meta):
         ("stock_migrated", STOCK_FIELDS),
         ("customers_migrated", CUSTOMER_FIELDS),
         ("payments_migrated", PAYMENT_FIELDS),
+        ("sales_migrated", SALES_FIELDS),
     ):
         if all(meta.has_field(key) for key in fields | {marker}):
             yield marker, fields
@@ -179,7 +239,7 @@ def checkout_profile(profile):
     # Document field filtering and the original profile revision on the wire.
     values = stored_switches(profile)
     # Keep each group aligned with native server permissions and invoice validation.
-    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS):
+    for group in (STOCK_FIELDS, CUSTOMER_FIELDS, PAYMENT_FIELDS, SALES_FIELDS):
         if any(profile.get(key) != values[key] for key in group.intersection(values)):
             for key in group:
                 values.pop(key, None)

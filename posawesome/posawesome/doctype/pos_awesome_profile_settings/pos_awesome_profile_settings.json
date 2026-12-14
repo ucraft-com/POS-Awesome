@@ -62,7 +62,26 @@
   "posa_enable_multi_currency_change",
   "posa_enable_multi_currency_payments",
   "posa_use_pos_awesome_payments",
-  "payments_migrated"
+  "payments_migrated",
+  "posa_allow_change_posting_date",
+  "posa_allow_line_item_name_override",
+  "posa_allow_price_list_rate_change",
+  "posa_allow_user_to_edit_additional_discount",
+  "posa_allow_user_to_edit_item_discount",
+  "posa_allow_user_to_edit_rate",
+  "posa_allow_zero_rated_items",
+  "posa_apply_customer_discount",
+  "posa_below_cost_action",
+  "posa_display_authorization_code",
+  "posa_enable_below_cost_guard",
+  "posa_enable_price_list_dropdown",
+  "posa_force_price_from_customer_price_list",
+  "posa_max_discount_allowed",
+  "posa_minimum_margin_percentage",
+  "posa_missing_cost_action",
+  "posa_tax_inclusive",
+  "posa_use_percentage_discount",
+  "sales_migrated"
  ],
  "fields": [
   {
@@ -417,6 +436,122 @@
    "fieldname": "payments_migrated",
    "fieldtype": "Check",
    "label": "Payment migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_change_posting_date",
+   "fieldtype": "Check",
+   "label": "Allow Change Posting Date",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_line_item_name_override",
+   "fieldtype": "Check",
+   "label": "Allow Line Item Name Override",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_price_list_rate_change",
+   "fieldtype": "Check",
+   "label": "Allow Price List Rate Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_additional_discount",
+   "fieldtype": "Check",
+   "label": "Allow user to edit Additional Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_item_discount",
+   "fieldtype": "Check",
+   "label": "Allow User to Edit Item Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_rate",
+   "fieldtype": "Check",
+   "label": "Allow user to edit Rate",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_zero_rated_items",
+   "fieldtype": "Check",
+   "label": "Allow Zero Rated Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_apply_customer_discount",
+   "fieldtype": "Check",
+   "label": "Apply Customer Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_below_cost_action",
+   "fieldtype": "Select",
+   "label": "Below Cost Action",
+   "options": "Block\nPOS Supervisor Override\nWarning Only"
+  },
+  {
+   "fieldname": "posa_display_authorization_code",
+   "fieldtype": "Check",
+   "label": "Display Authorization Code",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_below_cost_guard",
+   "fieldtype": "Check",
+   "label": "Prevent Sales Below Cost Floor",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_price_list_dropdown",
+   "fieldtype": "Check",
+   "label": "Enable Price List Dropdown",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_price_from_customer_price_list",
+   "fieldtype": "Check",
+   "label": "Force Price from Customer Price List",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_max_discount_allowed",
+   "fieldtype": "Float",
+   "label": "Max Discount Percentage Allowed",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_minimum_margin_percentage",
+   "fieldtype": "Percent",
+   "label": "Minimum Margin Percentage",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_missing_cost_action",
+   "fieldtype": "Select",
+   "label": "Missing Cost Action",
+   "options": "Allow\nBlock"
+  },
+  {
+   "fieldname": "posa_tax_inclusive",
+   "fieldtype": "Check",
+   "label": "Tax Inclusive",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_percentage_discount",
+   "fieldtype": "Check",
+   "label": "Use Percentage Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "sales_migrated",
+   "fieldtype": "Check",
+   "label": "Sales and pricing migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

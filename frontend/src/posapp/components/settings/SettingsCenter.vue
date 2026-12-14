@@ -74,9 +74,7 @@
 						"Enable Allow Partial Payment in Payments & Currency or turn off Allow Credit Sale in Customers & Credit.",
 					)
 				}}</span>
-				<span v-else-if="invalid" role="alert">{{
-					__("Enter whole numbers from 0 to 2147483647.")
-				}}</span>
+				<span v-else-if="invalid" role="alert">{{ __(numberError) }}</span>
 				<button :disabled="invalid" class="review" @click="review?.showModal()">
 					{{ __("Review changes") }}
 				</button>
@@ -176,12 +174,21 @@
 									/>
 								</label>
 								<input
-									v-else-if="row.read_only === false && row.type === 'Int'"
+									v-else-if="
+										row.read_only === false &&
+										['Int', 'Percent', 'Float'].includes(row.type)
+									"
 									class="edit-number"
 									type="number"
 									min="0"
-									max="2147483647"
-									step="1"
+									:max="
+										row.type === 'Int'
+											? 2147483647
+											: row.field === 'posa_max_discount_allowed'
+												? 100
+												: undefined
+									"
+									:step="row.type === 'Int' ? 1 : 'any'"
 									required
 									:aria-label="row.label"
 									:value="draft[row.field] ?? row.value"
@@ -278,14 +285,22 @@ const creditConflict = computed(() => {
 		draft.value[field] ?? snapshot.value?.settings.find((row) => row.field === field)?.value;
 	return Number(effective(credit)) === 1 && Number(effective(partial)) === 0;
 });
-const invalid = computed(
-	() =>
-		creditConflict.value ||
-		Object.values(draft.value).some(
-			(value) =>
-				typeof value === "number" && (!Number.isInteger(value) || value < 0 || value > 2147483647),
-		),
-);
+const numberError = computed(() => {
+	for (const row of edits.value) {
+		const value = draft.value[row.field];
+		if (typeof value !== "number") continue;
+		if (row.type === "Int" && (!Number.isInteger(value) || value < 0 || value > 2147483647))
+			return "Enter whole numbers from 0 to 2147483647.";
+		if (row.type === "Float" || row.type === "Percent") {
+			if (!Number.isFinite(value) || value < 0 || value >= 1e12 || Number(value.toFixed(9)) !== value)
+				return "Enter a nonnegative percentage below one trillion with up to nine decimal places.";
+			if (row.field === "posa_max_discount_allowed" && value > 100)
+				return "Maximum discount cannot exceed 100%.";
+		}
+	}
+	return "";
+});
+const invalid = computed(() => creditConflict.value || !!numberError.value);
 function updateDraft(row: SettingEntry, value: number | string) {
 	notice.value = saveError.value = "";
 

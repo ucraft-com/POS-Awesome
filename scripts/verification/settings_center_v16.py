@@ -63,6 +63,7 @@ def verify_backfill(doc):
         record.printing_migrated
         == record.catalog_migrated
         == record.stock_migrated
+        == record.sales_migrated
         == record.payments_migrated
         == record.customers_migrated
         == 1
@@ -128,6 +129,18 @@ def verify_backfill(doc):
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(feature) == 1
     frappe.db.rollback()
+    margin = "posa_minimum_margin_percentage"
+    frappe.db.set_value(DOCTYPE, name, {"sales_migrated": 0, margin: 0})
+    frappe.db.set_value("POS Profile", doc.name, margin, 12.375)
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    assert frappe.db.get_value(DOCTYPE, name, margin) == 12.375
+    frappe.db.set_value(DOCTYPE, name, margin, 0)
+    assert get_settings(doc.name, doc.company)["read_only"]
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].get(margin) == 12.375
+    frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
     desired = {**dict.fromkeys(PRINT_FLAGS, 0), "posa_open_print_in_new_tab": 1}
@@ -188,6 +201,7 @@ def run(site="pos.localhost"):
                     "stock",
                     "customers",
                     "payments",
+                    "sales",
                 }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
@@ -204,12 +218,24 @@ def run(site="pos.localhost"):
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
+        change.update(
+            posa_below_cost_action="POS Supervisor Override",
+            posa_missing_cost_action="Block",
+            posa_minimum_margin_percentage=125.25,
+            posa_max_discount_allowed=12.375,
+        )
         change[SCAN_TYPE] = "Barcode" if doc.get(SCAN_TYPE) != "Barcode" else "Both"
         change["posa_allow_credit_sale"] = change["posa_allow_partial_payment"] = 1
         for row in actual:
             if row["field"] in LINK_FIELDS and not row["read_only"]:
                 change[row["field"]] = row["choices"][0]
         for invalid in (
+            {"posa_max_discount_allowed": 101},
+            {"posa_minimum_margin_percentage": -1},
+            {"posa_below_cost_action": "Allow"},
+            {"posa_missing_cost_action": "Warning Only"},
+            {"allow_rate_change": 1},
+            {"posa_allowed_selling_price_lists": []},
             {"posa_default_payment_currency": "INVALID"},
             {"posa_cash_mode_of_payment": "Unknown payment"},
             {"payments": []},

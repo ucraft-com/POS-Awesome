@@ -61,6 +61,7 @@ for (const width of [1440, 390]) {
 			"posa_input_qty",
 			"posa_enable_camera_scanning",
 			"posa_show_customer_balance",
+			"posa_allow_user_to_edit_rate",
 			"posa_allow_multi_currency",
 			"posa_allow_make_new_payments",
 			"posa_force_server_items",
@@ -92,6 +93,22 @@ for (const width of [1440, 390]) {
 		const original = await scan.inputValue();
 		const selected = original === "Barcode" ? "QR Code" : "Barcode";
 		await scan.selectOption(selected);
+		await page.getByRole("searchbox").fill("posa_below_cost_action");
+		const policy = page.locator(".settings-value select");
+		const action =
+			(await policy.inputValue()) === "Block"
+				? "POS Supervisor Override"
+				: "Block";
+		await policy.selectOption(action);
+		await page.getByRole("searchbox").fill("posa_max_discount_allowed");
+		const discount = page.getByRole("spinbutton");
+		const newDiscount =
+			Number(await discount.inputValue()) === 12.375 ? "8.25" : "12.375";
+		await discount.fill("101");
+		await expect(
+			page.getByRole("button", { name: "Review changes" }),
+		).toBeDisabled();
+		await discount.fill(newDiscount);
 		await page.getByRole("searchbox").fill("posa_hot_catalog_limit");
 		const limit = page.getByRole("spinbutton");
 		const initial = await limit.inputValue();
@@ -105,8 +122,12 @@ for (const width of [1440, 390]) {
 		await expect(page.getByRole("dialog")).toContainText(
 			initial + " → " + changed,
 		);
+		await expect(page.getByRole("dialog")).toContainText("→ " + action);
+		await expect(page.getByRole("dialog")).toContainText(
+			"→ " + newDiscount,
+		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			15 + linksChanged,
+			18 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,
