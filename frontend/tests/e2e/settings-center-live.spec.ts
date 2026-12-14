@@ -60,6 +60,9 @@ for (const width of [1440, 390]) {
 			"posa_display_item_code",
 			"posa_enable_cash_movement",
 			"posa_hide_closing_shift",
+			"hide_expected_amount",
+			"use_cashback",
+			"use_customer_credit",
 			"posa_use_delivery_charges",
 			"posa_enable_awesome_dashboard",
 			"posa_enable_customer_display",
@@ -181,7 +184,7 @@ for (const width of [1440, 390]) {
 			"pending invoices",
 		);
 		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
-			32 + linksChanged,
+			35 + linksChanged,
 		);
 		await expect(page.getByRole("dialog")).toContainText(
 			original + " → " + selected,

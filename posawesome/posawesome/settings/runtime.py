@@ -294,7 +294,11 @@ REPORTS_FIELDS = frozenset(
     }
 )
 
+INVOICE_MODE = "create_pos_invoice_instead_of_sales_invoice"
+LEGACY_SWITCHES = frozenset({"hide_expected_amount", "use_customer_credit", "use_cashback", INVOICE_MODE})
+
 MIGRATED_GROUPS = {
+    "legacy_switches_migrated": LEGACY_SWITCHES,
     "printing_migrated": PRINT_FLAGS,
     "catalog_migrated": CATALOG_FIELDS,
     "stock_migrated": STOCK_FIELDS,

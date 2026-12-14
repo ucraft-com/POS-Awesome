@@ -24,6 +24,7 @@ from posawesome.posawesome.settings.runtime import (
     DOCTYPE,
     DYNAMIC_FIELDS,
     EXPRESSION_DEPENDENCIES,
+    INVOICE_MODE,
     LINK_FIELDS,
     PROFILE_FLAGS,
     SPECIAL_DEPENDENCIES,
@@ -192,6 +193,12 @@ def expected_dependency(name):
     return DEPENDENCIES.get(name)
 
 
+def has_open_shift(profile):
+    return bool(
+        frappe.db.exists("POS Opening Shift", {"pos_profile": profile.name, "docstatus": 1, "status": "Open"})
+    )
+
+
 def editable_profile_fields(profile):
     if not profile.has_permission("write"):
         return set()
@@ -307,6 +314,12 @@ def read_configuration(profile):
             row["description"] = _(
                 "Allows manual deletion of eligible offline invoices. Saving this setting does not delete invoices."
             )
+        elif key == INVOICE_MODE:
+            row["description"] = _(
+                "Sync pending sales and close all shifts for this profile before changing invoice type. Review print formats and reload every register afterwards."
+            )
+            if has_open_shift(profile):
+                row["read_only"] = True
         elif key == "posa_allow_item_exchange":
             mode = "create_pos_invoice_instead_of_sales_invoice"
             if mode not in labels or "posa_allow_return" not in labels or profile.get(mode):

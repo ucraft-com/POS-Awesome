@@ -150,7 +150,12 @@
   "posa_allow_company_dashboard_scope",
   "posa_enable_awesome_dashboard",
   "posa_low_stock_alert_threshold",
-  "reports_migrated"
+  "reports_migrated",
+  "hide_expected_amount",
+  "use_customer_credit",
+  "use_cashback",
+  "create_pos_invoice_instead_of_sales_invoice",
+  "legacy_switches_migrated"
  ],
  "fields": [
   {
@@ -1050,6 +1055,38 @@
    "fieldname": "reports_migrated",
    "fieldtype": "Check",
    "label": "Reports migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hide_expected_amount",
+   "fieldtype": "Check",
+   "label": "Hide Expected Amount",
+   "default": "0"
+  },
+  {
+   "fieldname": "use_customer_credit",
+   "fieldtype": "Check",
+   "label": "Use Customer Credit",
+   "default": "0"
+  },
+  {
+   "fieldname": "use_cashback",
+   "fieldtype": "Check",
+   "label": "Use Cashback",
+   "default": "0"
+  },
+  {
+   "fieldname": "create_pos_invoice_instead_of_sales_invoice",
+   "fieldtype": "Check",
+   "label": "Create POS Invoice instead of Sales Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "legacy_switches_migrated",
+   "fieldtype": "Check",
+   "label": "Legacy switches migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

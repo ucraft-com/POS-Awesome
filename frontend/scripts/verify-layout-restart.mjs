@@ -1,6 +1,6 @@
 import process from "node:process";
 import { chromium } from "playwright";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer, request } from "node:http";
 import assert from "node:assert/strict";
 // Only proxy the local disposable v16 Bench. Shutting down this origin also disconnects service workers.
@@ -39,18 +39,27 @@ const layoutKeys = [
 	"posa_input_qty",
 	"posa_new_line",
 ];
-const offlineKeys = [
-	"posa_allow_delete",
-	"posa_allow_delete_offline_invoice",
-	"posa_allow_offline_customer_credit",
-	"posa_allow_offline_sale_without_stock_verification",
-	"posa_allow_submissions_in_background_job",
-	"posa_local_storage",
-	"posa_offline_cache_max_age_hours",
-	"posa_offline_cashier_access_hours",
-	"posa_offline_stale_cache_action",
+const schema = JSON.parse(
+	readFileSync(
+		new URL(
+			"../../posawesome/posawesome/doctype/pos_awesome_profile_settings/pos_awesome_profile_settings.json",
+			import.meta.url,
+		),
+		"utf8",
+	),
+);
+const scalarKeys = schema.field_order.filter(
+	(key) => key !== "pos_profile" && !key.endsWith("_migrated"),
+);
+const lists = [
+	"posa_allowed_currencies",
+	"posa_allowed_expense_accounts",
+	"posa_allowed_source_accounts",
+	"posa_sales_persons",
+	"posa_print_format_rules",
+	"posa_allowed_selling_price_lists",
 ];
-const keys = [...layoutKeys, ...offlineKeys];
+const keys = [...scalarKeys, ...lists];
 const stop = () => {
 	server.close();
 	server.closeAllConnections();
@@ -100,8 +109,13 @@ try {
 		).json()
 	).message;
 	assert.equal(layout.pos_opening_shift.name, data.pos_opening_shift.name);
-	for (const key of offlineKeys) {
-		assert.notEqual(data.pos_profile[key], undefined, key);
+	for (const key of keys.filter((key) => !layoutKeys.includes(key))) {
+		// Frappe omits unset links and optional text from the wire response.
+		const type = schema.fields.find(
+			(df) => df.fieldname === key,
+		)?.fieldtype;
+		if (!["Link", "Data"].includes(type))
+			assert.notEqual(data.pos_profile[key], undefined, key);
 		assert.equal(layout.pos_profile[key], undefined, key);
 	}
 	for (const key of layoutKeys) {
@@ -134,7 +148,7 @@ try {
 	const actual = await read(p);
 	assert.deepEqual(actual, expected);
 	console.log(
-		"Offline restart matched eight layout switches, nine offline settings, profile and opening shift.",
+		`Offline restart matched ${scalarKeys.length} profile controls, ${lists.length} lists and opening shift.`,
 	);
 } finally {
 	await ctx.close();

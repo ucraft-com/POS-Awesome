@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
-from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, LINK_FIELDS, valid_edit
+from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, INVOICE_MODE, LINK_FIELDS, valid_edit
 from posawesome.posawesome.settings.service import (
     ACCOUNT_LISTS,
     payment_choices,
@@ -104,8 +104,19 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
             "posa_gift_card_liability_account", profile.get("posa_gift_card_liability_account")
         ):
             frappe.throw(_("Choose a liability account before enabling gift cards."))
+    if INVOICE_MODE in changes and changes[INVOICE_MODE] != profile.get(INVOICE_MODE):
+        if changes.get("posa_print_format_rules", profile.get("posa_print_format_rules")):
+            frappe.throw(
+                _(
+                    "Remove existing print rules before switching invoice type. Reconfigure them for the new type."
+                )
+            )
+        if changes[INVOICE_MODE] and changes.get(
+            "posa_allow_item_exchange", profile.get("posa_allow_item_exchange")
+        ):
+            frappe.throw(_("Turn off item exchange before switching to POS Invoice."))
     if changes.get("posa_allow_item_exchange") and (
-        profile.get("create_pos_invoice_instead_of_sales_invoice")
+        changes.get(INVOICE_MODE, profile.get(INVOICE_MODE))
         or not changes.get("posa_allow_return", profile.get("posa_allow_return"))
     ):
         frappe.throw(_("Item exchange requires returns and Sales Invoice mode."))

@@ -1,6 +1,7 @@
 """Acceptance against a disposable installed v16 site; all fixture writes roll back."""
 
 import json
+from unittest.mock import patch
 
 import frappe
 
@@ -11,6 +12,7 @@ from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
     DYNAMIC_FIELDS,
     INTEGER_FIELDS,
+    INVOICE_MODE,
     LAYOUT_FLAGS,
     LINK_FIELDS,
     MIGRATED_GROUPS,
@@ -258,7 +260,7 @@ def run(site="pos.localhost"):
             raise AssertionError("Company mismatch was accepted")
         args = (profile["name"], profile["company"], result["revision"])
         flag = "posa_display_item_code"
-        flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys() - DYNAMIC_FIELDS.keys())
+        flags = sorted(PROFILE_FLAGS - LINK_FIELDS.keys() - DYNAMIC_FIELDS.keys() - {INVOICE_MODE})
         if doc.create_pos_invoice_instead_of_sales_invoice:
             flags.remove("posa_allow_item_exchange")
         global_days = frappe.db.get_single_value("POS Settings", "posa_return_validity_days")
@@ -314,7 +316,7 @@ def run(site="pos.localhost"):
             {"posa_allow_return": 0, "posa_allow_item_exchange": 1},
             {"posa_return_validity_days": -1},
             {"posa_return_validity_days": 2147483647},
-            {"create_pos_invoice_instead_of_sales_invoice": 1},
+            {INVOICE_MODE: 1, "posa_allow_item_exchange": 1},
             {"posa_max_discount_allowed": 101},
             {"posa_minimum_margin_percentage": -1},
             {"posa_below_cost_action": "Allow"},
@@ -416,7 +418,24 @@ def run(site="pos.localhost"):
         assert original_id == currency_id()
         empty = save_lists(updated, {name: [] for name in lists})
         assert all(row["value"] == [] for row in empty["settings"] if row["field"] in lists)
+        with patch("posawesome.posawesome.settings.service.has_open_shift", return_value=True):
+            locked = get_settings(profile["name"], profile["company"])
+            assert next(row for row in locked["settings"] if row["field"] == INVOICE_MODE)["read_only"]
+            try:
+                save_lists(locked, {INVOICE_MODE: 1})
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invoice type changed during open shift")
+        with patch("posawesome.posawesome.settings.service.has_open_shift", return_value=False):
+            unlocked = get_settings(profile["name"], profile["company"])
+            switch = {INVOICE_MODE: int(not doc.get(INVOICE_MODE))}
+            if switch[INVOICE_MODE]:
+                switch["posa_allow_item_exchange"] = 0
+            save_lists(unlocked, switch)
+            assert frappe.db.get_value(DOCTYPE, storage_name, INVOICE_MODE) == switch[INVOICE_MODE]
         frappe.db.rollback()
+        assert frappe.db.get_value(DOCTYPE, storage_name, INVOICE_MODE) == doc.get(INVOICE_MODE)
         for name in flags:
             assert frappe.db.get_value(DOCTYPE, storage_name, name) == doc.get(name)
             assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
@@ -466,6 +485,7 @@ def run(site="pos.localhost"):
                         "stale revision rejected",
                         "invalid changes rejected",
                         "six profile lists, row identity and clearing",
+                        "invoice type and simulated shift lock",
                         "company isolation",
                         "guest denied",
                         "cashier denied",
