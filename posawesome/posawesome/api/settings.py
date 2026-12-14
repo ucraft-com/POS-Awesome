@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
+from posawesome.posawesome.settings.runtime import valid_value
 from posawesome.posawesome.settings.service import read_configuration, require_settings_reader
 
 
@@ -52,8 +53,8 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
     audit = []
     for name, value in changes.items():
-        if name not in allowed or type(value) is not int or value not in (0, 1):
-            frappe.throw(_("Only editable profile switches may be changed."))
+        if name not in allowed or type(value) is not int or not valid_value(name, value):
+            frappe.throw(_("Check the setting and enter a valid whole number or switch value."))
         old = allowed[name]["value"]
         if old != value:
             audit.append(f"{name}: {old} → {value}")

@@ -19,7 +19,7 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.assert_called_once_with(
             runtime.DOCTYPE,
             {"pos_profile": "Counter A"},
-            sorted(runtime.PROFILE_FLAGS | {"printing_migrated"}),
+            sorted(runtime.PROFILE_FLAGS | {"printing_migrated", "catalog_migrated"}),
             as_dict=True,
         )
         self.profile.set.assert_any_call("posa_new_line", 1)
@@ -50,7 +50,10 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.return_value = row
         self.assertEqual(runtime.stored_switches(self.profile), self.values)
         row["printing_migrated"] = 1
-        self.assertEqual(runtime.stored_switches(self.profile), dict.fromkeys(runtime.PROFILE_FLAGS, 0))
+        self.assertEqual(
+            runtime.stored_switches(self.profile),
+            dict.fromkeys(runtime.PRINT_FLAGS | runtime.LAYOUT_FLAGS, 0),
+        )
         row["posa_open_print_in_new_tab"] = 2
         self.assertEqual(runtime.stored_switches(self.profile), self.values)
 
@@ -60,3 +63,19 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.return_value = self.values
         self.assertEqual(runtime.stored_switches(self.profile), self.values)
         self.assertEqual(api.db.get_value.call_args.args[2], sorted(runtime.LAYOUT_FLAGS))
+
+    @patch.object(runtime, "frappe")
+    def test_catalog_requires_complete_migrated_group_and_preserves_zero(self, api):
+        self.profile.meta.get_field.side_effect = lambda key: SimpleNamespace(
+            fieldtype=runtime.field_type(key), is_virtual=0
+        )
+        catalog = dict.fromkeys(runtime.CATALOG_FIELDS, 0)
+        catalog["posa_hot_catalog_limit"] = 5000
+        row = {**self.values, **catalog, "catalog_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), self.values)
+        row["catalog_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), {**self.values, **catalog})
+        for value in (True, -1, None, 0.5, 2147483648):
+            row["posa_search_limit"] = value
+            self.assertEqual(runtime.stored_switches(self.profile), self.values)

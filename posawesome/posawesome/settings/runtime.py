@@ -26,36 +26,69 @@ PRINT_FLAGS = frozenset(
         "posa_allow_print_draft_invoices",
     }
 )
-PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS
+CATALOG_FIELDS = frozenset(
+    {
+        "posa_fast_counter_mode",
+        "posa_hot_catalog_limit",
+        "posa_fast_counter_positive_stock_only",
+        "posa_force_server_items",
+        "posa_use_server_cache",
+        "posa_server_cache_duration",
+        "pose_use_limit_search",
+        "posa_search_limit",
+        "posa_force_reload_items",
+        "posa_smart_reload_mode",
+    }
+)
+INTEGER_FIELDS = {"posa_hot_catalog_limit", "posa_search_limit", "posa_server_cache_duration"}
+DEPENDENCIES = {
+    "posa_hot_catalog_limit": "posa_fast_counter_mode",
+    "posa_fast_counter_positive_stock_only": "posa_fast_counter_mode",
+    "posa_search_limit": "pose_use_limit_search",
+    "posa_server_cache_duration": "posa_use_server_cache",
+}
+PROFILE_FLAGS = LAYOUT_FLAGS | PRINT_FLAGS | CATALOG_FIELDS
 
 
-def printing_available():
-    meta = frappe.get_meta(DOCTYPE)
-    return all(meta.has_field(key) for key in PRINT_FLAGS | {"printing_migrated"})
+def field_type(key):
+    return "Int" if key in INTEGER_FIELDS else "Check"
+
+
+def valid_value(key, value):
+    if key in INTEGER_FIELDS:
+        return type(value) is int and 0 <= value <= 2147483647
+    return type(value) in (int, bool) and value in (0, 1)
+
+
+def available_groups(meta):
+    yield None, LAYOUT_FLAGS
+    for marker, fields in (("printing_migrated", PRINT_FLAGS), ("catalog_migrated", CATALOG_FIELDS)):
+        if all(meta.has_field(key) for key in fields | {marker}):
+            yield marker, fields
 
 
 def stored_switches(profile):
-    """Use each complete migrated group independently. Old rows have zero-filled print columns."""
+    """Use each complete migrated group independently. Ignore zero-filled columns on older rows."""
     if not profile.name or not frappe.db.exists("DocType", DOCTYPE):
         return {}
-    groups = [LAYOUT_FLAGS]
-    columns = set(LAYOUT_FLAGS)
-    if printing_available():
-        groups.append(PRINT_FLAGS)
-        columns.update(PRINT_FLAGS | {"printing_migrated"})
+    groups = list(available_groups(frappe.get_meta(DOCTYPE)))
+    columns = set()
+    for marker, fields in groups:
+        columns.update(fields)
+        if marker:
+            columns.add(marker)
     row = frappe.db.get_value(DOCTYPE, {"pos_profile": profile.name}, sorted(columns), as_dict=True)
     values = {}
     if not row:
         return values
-    for group in groups:
-        if group == PRINT_FLAGS and row.get("printing_migrated") != 1:
+    for marker, group in groups:
+        if marker and row.get(marker) != 1:
             continue
         if all(
             (df := profile.meta.get_field(key))
-            and df.fieldtype == "Check"
+            and df.fieldtype == field_type(key)
             and not df.is_virtual
-            and type(row.get(key)) in (int, bool)
-            and row[key] in (0, 1)
+            and valid_value(key, row.get(key))
             for key in group
         ):
             values.update({key: int(row[key]) for key in group})

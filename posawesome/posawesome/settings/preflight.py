@@ -2,7 +2,13 @@
 
 import frappe
 
-from posawesome.posawesome.settings.runtime import LAYOUT_FLAGS, PRINT_FLAGS
+from posawesome.posawesome.settings.runtime import (
+    CATALOG_FIELDS,
+    LAYOUT_FLAGS,
+    PRINT_FLAGS,
+    field_type,
+    valid_value,
+)
 
 
 def inspect_layout(profile, fields=LAYOUT_FLAGS):
@@ -11,11 +17,11 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         field = profile.meta.get_field(name)
         if not field:
             issues[name] = "missing_field"
-        elif field.fieldtype != "Check" or field.is_virtual:
+        elif field.fieldtype != field_type(name) or field.is_virtual:
             issues[name] = "incompatible_field"
         else:
             value = profile.get(name)
-            if type(value) in (int, bool) and value in (0, 1):
+            if valid_value(name, value):
                 values[name] = value
             else:
                 issues[name] = "unset" if value is None else "invalid_value"
@@ -26,6 +32,10 @@ def inspect_layout(profile, fields=LAYOUT_FLAGS):
         "values": values,
         "issues": issues,
     }
+
+
+def catalog_report():
+    return _report(CATALOG_FIELDS)
 
 
 def printing_report():

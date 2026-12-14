@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from posawesome.posawesome.settings import storage
+from posawesome.posawesome.settings import runtime, storage
 
 
 class TestLayoutStorage(unittest.TestCase):
@@ -15,8 +15,9 @@ class TestLayoutStorage(unittest.TestCase):
         self.assertEqual(profile["options"], "POS Profile")
         self.assertTrue(profile["unique"] and profile["reqd"])
         self.assertTrue(fields.pop("printing_migrated")["hidden"])
+        self.assertTrue(fields.pop("catalog_migrated")["hidden"])
         self.assertEqual(set(fields), storage.PROFILE_FLAGS)
-        self.assertTrue(all(df["fieldtype"] == "Check" for df in fields.values()))
+        self.assertTrue(all(df["fieldtype"] == runtime.field_type(key) for key, df in fields.items()))
         for permission in schema["permissions"]:
             for action in ("create", "write", "delete"):
                 self.assertFalse(permission.get(action))
@@ -39,18 +40,16 @@ class TestLayoutStorage(unittest.TestCase):
         storage.sync_profile(doc)
         write.assert_not_called()
 
-    @patch.object(storage, "printing_available", return_value=True)
     @patch.object(storage, "inspect_layout")
     @patch.object(storage, "frappe")
-    def test_partial_layout_never_creates_defaults_but_keeps_existing_print_group_current(
-        self, api, inspect, available
-    ):
+    def test_partial_layout_never_creates_defaults_but_keeps_existing_print_group_current(self, api, inspect):
         doc = Mock()
-        flags = dict.fromkeys(storage.PRINT_FLAGS, 0)
+        flags = dict.fromkeys(runtime.PRINT_FLAGS, 0)
         flags["posa_allow_print_last_invoice"] = 1
         inspect.side_effect = [
             {"issues": {"posa_new_line": "missing_field"}},
             {"issues": {}, "values": flags},
+            {"issues": {"posa_search_limit": "missing_field"}},
         ] * 2
         api.db.get_value.return_value = None
         self.assertEqual(storage._store_layout(doc, backfill=True), "skipped")
@@ -60,4 +59,4 @@ class TestLayoutStorage(unittest.TestCase):
         record.get.return_value = 0
         self.assertEqual(storage._store_layout(doc, backfill=True), "updated")
         record.update.assert_called_once_with(flags)
-        self.assertEqual(record.printing_migrated, 1)
+        record.set.assert_called_once_with("printing_migrated", 1)

@@ -20,7 +20,18 @@
   "posa_allow_select_print_format_in_payments",
   "posa_open_print_in_new_tab",
   "posa_show_custom_name_marker_on_print",
-  "printing_migrated"
+  "printing_migrated",
+  "posa_fast_counter_mode",
+  "posa_hot_catalog_limit",
+  "posa_fast_counter_positive_stock_only",
+  "posa_force_server_items",
+  "posa_use_server_cache",
+  "posa_server_cache_duration",
+  "pose_use_limit_search",
+  "posa_search_limit",
+  "posa_force_reload_items",
+  "posa_smart_reload_mode",
+  "catalog_migrated"
  ],
  "fields": [
   {
@@ -115,6 +126,74 @@
    "fieldname": "printing_migrated",
    "fieldtype": "Check",
    "label": "Printing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_fast_counter_mode",
+   "fieldtype": "Check",
+   "label": "Fast Counter Mode",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_hot_catalog_limit",
+   "fieldtype": "Int",
+   "label": "Hot Catalog Limit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_fast_counter_positive_stock_only",
+   "fieldtype": "Check",
+   "label": "Fast Counter Positive Stock Only",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_server_items",
+   "fieldtype": "Check",
+   "label": "Force Server Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_server_cache",
+   "fieldtype": "Check",
+   "label": "Use Server Cache",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_server_cache_duration",
+   "fieldtype": "Int",
+   "label": "Server Cache Duration",
+   "default": "0"
+  },
+  {
+   "fieldname": "pose_use_limit_search",
+   "fieldtype": "Check",
+   "label": "Use Limit Search",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_limit",
+   "fieldtype": "Int",
+   "label": "Search Limit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_reload_items",
+   "fieldtype": "Check",
+   "label": "Force Reload Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_smart_reload_mode",
+   "fieldtype": "Check",
+   "label": "Smart Reload Mode",
+   "default": "0"
+  },
+  {
+   "fieldname": "catalog_migrated",
+   "fieldtype": "Check",
+   "label": "Catalog migration complete",
    "default": "0",
    "hidden": 1,
    "read_only": 1

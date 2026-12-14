@@ -10,6 +10,7 @@ export interface SettingEntry {
 	label: string;
 	type: string;
 	description?: string;
+	active_when?: string;
 	category: string;
 	scope: string;
 	ui_section: string;

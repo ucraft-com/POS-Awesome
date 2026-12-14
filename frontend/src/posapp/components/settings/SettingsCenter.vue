@@ -62,14 +62,17 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Edit switches in Layout & Appearance and Printing & Displays. Use the original forms for other settings.",
+								"Edit Layout & Appearance, Printing & Displays and Catalog & Performance here. Use the original forms for other settings.",
 							))
 				}}
 			</div>
 			<div v-if="dirty" class="draft-bar">
 				<strong>{{ edits.length }} {{ __("unsaved changes") }}</strong>
 				<button :disabled="saving" @click="discard">{{ __("Discard") }}</button>
-				<button class="review" @click="review?.showModal()">{{ __("Review changes") }}</button>
+				<span v-if="invalid" role="alert">{{ __("Enter whole numbers from 0 to 2147483647.") }}</span>
+				<button :disabled="invalid" class="review" @click="review?.showModal()">
+					{{ __("Review changes") }}
+				</button>
 			</div>
 			<dialog ref="review" class="review-panel" @cancel="saving && $event.preventDefault()">
 				<h2>{{ __("Review changes") }}</h2>
@@ -78,18 +81,21 @@
 					<strong
 						>{{ __(snapshot.categories[row.category] || row.category) }} · {{ row.label }}</strong
 					>
-					<span>{{ __(settingValue(row)) }} → {{ __(draft[row.field] ? "On" : "Off") }}</span>
+					<span
+						>{{ __(settingValue(row)) }} →
+						{{ __(settingValue({ ...row, value: draft[row.field] })) }}</span
+					>
 				</div>
 				<p>
 					{{
 						__(
-							"Layout changes apply when the register is idle. Printing changes apply on the next profile load.",
+							"Layout changes apply when the register is idle. Printing and catalog changes apply on the next profile load.",
 						)
 					}}
 				</p>
 				<p v-if="saveError" role="alert" class="settings-error">{{ saveError }}</p>
 				<button :disabled="saving" @click="review?.close()">{{ __("Back to editing") }}</button>
-				<button :disabled="saving || !dirty || !online" class="review" @click="save">
+				<button :disabled="saving || invalid || !dirty || !online" class="review" @click="save">
 					{{ saving ? __("Saving…") : __("Save changes") }}
 				</button>
 			</dialog>
@@ -135,6 +141,9 @@
 								<p v-if="row.description" class="settings-description">
 									{{ plainDescription(row.description) }}
 								</p>
+								<p v-if="row.active_when" class="settings-description">
+									{{ __("Active when enabled") }} · {{ row.active_when }}
+								</p>
 								<div class="settings-meta">
 									<span>{{ scopeLabel(row.scope) }}</span
 									><span>{{ row.source_doctype }}</span>
@@ -151,9 +160,29 @@
 										:aria-label="row.label"
 										:checked="Boolean(Number(draft[row.field] ?? row.value))"
 										:disabled="saving"
-										@change="toggle(row, $event)"
+										@change="
+											updateDraft(
+												row,
+												Number(($event.target as HTMLInputElement).checked),
+											)
+										"
 									/>
 								</label>
+								<input
+									v-else-if="row.read_only === false && row.type === 'Int'"
+									class="edit-number"
+									type="number"
+									min="0"
+									max="2147483647"
+									step="1"
+									required
+									:aria-label="row.label"
+									:value="draft[row.field] ?? row.value"
+									:disabled="saving"
+									@input="
+										updateDraft(row, ($event.target as HTMLInputElement).valueAsNumber)
+									"
+								/>
 								<pre v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
 									settingValue(row)
 								}}</pre>
@@ -213,10 +242,13 @@ const saving = ref(false);
 const saveError = ref("");
 const notice = ref("");
 const review = ref<HTMLDialogElement>();
-function toggle(row: SettingEntry, event: Event) {
+const invalid = computed(() =>
+	Object.values(draft.value).some((value) => !Number.isInteger(value) || value < 0 || value > 2147483647),
+);
+function updateDraft(row: SettingEntry, value: number) {
 	notice.value = saveError.value = "";
-	const value = Number((event.target as HTMLInputElement).checked);
-	if (value === Number(row.value)) delete draft.value[row.field];
+
+	if (row.value != null && value === Number(row.value)) delete draft.value[row.field];
 	else draft.value[row.field] = value;
 }
 function discard() {
@@ -231,7 +263,7 @@ function warnBeforeLeaving(event: BeforeUnloadEvent) {
 	}
 }
 async function save() {
-	if (!online.value || saving.value || !snapshot.value || !dirty.value) return;
+	if (!online.value || saving.value || !snapshot.value || invalid.value || !dirty.value) return;
 	const id = ++request;
 	saving.value = true;
 	saveError.value = "";
@@ -373,6 +405,9 @@ onBeforeUnmount(() => {
 	justify-content: flex-end;
 	gap: 10px;
 	flex-wrap: wrap;
+}
+.edit-number {
+	width: 10rem;
 }
 .edit-flag input {
 	appearance: auto;

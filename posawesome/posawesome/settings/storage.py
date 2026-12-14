@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.settings.preflight import inspect_layout
-from posawesome.posawesome.settings.runtime import DOCTYPE, PRINT_FLAGS, PROFILE_FLAGS, printing_available
+from posawesome.posawesome.settings.runtime import DOCTYPE, PROFILE_FLAGS, available_groups
 
 
 def sync_profile(doc, method=None):
@@ -18,45 +18,43 @@ def _store_layout(doc, *, previous=None, backfill=False):
     # A site may still be running the previous schema during an upgrade.
     if not frappe.db.exists("DocType", DOCTYPE):
         return "unavailable"
-    snapshot = inspect_layout(doc)
-    values = {} if snapshot["issues"] else snapshot["values"]
-    printing = inspect_layout(doc, PRINT_FLAGS)
-    migrate_printing = not printing["issues"] and printing_available()
-    if not values and not migrate_printing:
+    groups = {}
+    for marker, fields in available_groups(frappe.get_meta(DOCTYPE)):
+        snapshot = inspect_layout(doc, fields)
+        if not snapshot["issues"]:
+            groups[marker] = snapshot["values"]
+    if not groups:
         return "skipped"
     name = frappe.db.get_value(DOCTYPE, {"pos_profile": doc.name}, "name")
     if name:
         settings = frappe.get_doc(DOCTYPE, name)
-        initialized = migrate_printing and settings.get("printing_migrated") == 1
-        if initialized:
-            values.update(printing["values"])
-        if all(settings.get(key) == value for key, value in values.items()):
-            if migrate_printing and not initialized:
-                return _save(settings, printing["values"], "updated", True)
+        existing = {
+            key: value
+            for marker, values in groups.items()
+            if not marker or settings.get(marker) == 1
+            for key, value in values.items()
+        }
+        if any(settings.get(key) != value for key, value in existing.items()):
+            if backfill:
+                return "conflict"
+            if not previous or any(settings.get(key) != previous.get(key) for key in existing):
+                frappe.throw(_("Linked settings differ from the saved POS Profile. Review before saving."))
+        elif all(not marker or settings.get(marker) == 1 for marker in groups):
             return "unchanged"
-        if backfill:
-            return "conflict"
-        if not previous or any(settings.get(key) != previous.get(key) for key in values):
-            frappe.throw(_("Linked settings differ from the saved POS Profile. Review before saving."))
-    elif not values:
-        # Never create a new row with synthetic zeros for the original layout group.
+    elif None not in groups:
+        # The original layout has no migration marker. Never synthesize its values.
         return "skipped"
     else:
         settings = frappe.new_doc(DOCTYPE)
         settings.pos_profile = doc.name
 
-    if migrate_printing:
-        values.update(printing["values"])
-    return _save(settings, values, "updated" if name else "created", migrate_printing)
-
-
-def _save(settings, values, status, migrate_printing):
-    settings.update(values)
-    if migrate_printing:
-        settings.printing_migrated = 1
+    for marker, values in groups.items():
+        settings.update(values)
+        if marker:
+            settings.set(marker, 1)
     settings.flags.from_profile_sync = True
     settings.save(ignore_permissions=True)
-    return status
+    return "updated" if name else "created"
 
 
 def remove_profile_settings(doc, method=None):

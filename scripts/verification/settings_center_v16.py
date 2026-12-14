@@ -7,7 +7,14 @@ import frappe
 from posawesome.posawesome.api.offline_sync.bootstrap import sync_bootstrap_config
 from posawesome.posawesome.api.settings import get_settings, get_settings_context, save_layout_settings
 from posawesome.posawesome.api.shifts import update_opening_shift_data
-from posawesome.posawesome.settings.runtime import LAYOUT_FLAGS, PRINT_FLAGS, PROFILE_FLAGS
+from posawesome.posawesome.settings.runtime import (
+    CATALOG_FIELDS,
+    INTEGER_FIELDS,
+    LAYOUT_FLAGS,
+    PRINT_FLAGS,
+    PROFILE_FLAGS,
+    field_type,
+)
 from posawesome.posawesome.settings.storage import DOCTYPE, backfill_layout
 
 
@@ -50,7 +57,7 @@ def verify_backfill(doc):
     assert frappe.db.count(DOCTYPE, link) == 1
     name = frappe.db.get_value(DOCTYPE, link, "name")
     record = frappe.get_doc(DOCTYPE, name)
-    assert record.printing_migrated == 1
+    assert record.printing_migrated == record.catalog_migrated == 1
     assert all(record.get(key) == doc.get(key) for key in PROFILE_FLAGS)
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, "modified") == record.modified
@@ -60,6 +67,20 @@ def verify_backfill(doc):
         pass
     else:
         raise AssertionError("Direct settings save accepted")
+    frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(CATALOG_FIELDS, 0), "catalog_migrated": 0})
+    frappe.db.set_value("POS Profile", doc.name, {"posa_hot_catalog_limit": 4321, "posa_search_limit": 0})
+    opening = {}
+    update_opening_shift_data(opening, doc.name)
+    assert opening["pos_profile"].posa_hot_catalog_limit == 4321
+    assert doc.name in backfill_layout()["updated"]
+    assert doc.name in backfill_layout()["unchanged"]
+    linked = frappe.get_doc(DOCTYPE, name)
+    assert (
+        linked.catalog_migrated == 1
+        and linked.posa_hot_catalog_limit == 4321
+        and linked.posa_search_limit == 0
+    )
+    frappe.db.rollback()
     # Simulate an upgrade from eight fields, including an explicit zero and an enabled print flag.
     frappe.db.set_value(DOCTYPE, name, {**dict.fromkeys(PRINT_FLAGS, 0), "printing_migrated": 0})
     desired = {**dict.fromkeys(PRINT_FLAGS, 0), "posa_open_print_in_new_tab": 1}
@@ -113,7 +134,11 @@ def run(site="pos.localhost"):
         for row in actual:
             assert row["type"] != "Password"
             if not row["read_only"]:
-                assert row["type"] == "Check" and row["category"] in {"layout", "printing"}
+                assert row["type"] == field_type(row["field"]) and row["category"] in {
+                    "layout",
+                    "printing",
+                    "catalog",
+                }
             if row["source_doctype"] == "POS Profile" and row["type"] not in {"Table", "Table MultiSelect"}:
                 assert row["value"] == doc.get(row["field"])
         assert before == frappe.as_json(frappe.get_doc("POS Profile", profile["name"]).as_dict())
@@ -128,7 +153,17 @@ def run(site="pos.localhost"):
         flags = sorted(PROFILE_FLAGS)
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
-        for invalid in ({**change, "company": "Other"}, {flag: 2}, {flag: "0"}, {flag: True}, {}):
+        change.update(dict.fromkeys(INTEGER_FIELDS, 123))
+        for invalid in (
+            {"posa_search_limit": -1},
+            {"posa_hot_catalog_limit": 1.5},
+            {"posa_server_cache_duration": 2147483648},
+            {**change, "company": "Other"},
+            {flag: 2},
+            {flag: "0"},
+            {flag: True},
+            {},
+        ):
             try:
                 save_layout_settings(*args, invalid)
             except frappe.ValidationError:

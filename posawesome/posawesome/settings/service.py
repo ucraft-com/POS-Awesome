@@ -18,7 +18,13 @@ from posawesome.posawesome.api.pos_access import (
     get_authenticated_pos_user,
     user_is_pos_profile_manager,
 )
-from posawesome.posawesome.settings.runtime import DOCTYPE, PROFILE_FLAGS, stored_switches
+from posawesome.posawesome.settings.runtime import (
+    DEPENDENCIES,
+    DOCTYPE,
+    PROFILE_FLAGS,
+    field_type,
+    stored_switches,
+)
 
 SAFE_TYPES = frozenset(
     {
@@ -90,8 +96,9 @@ def editable_profile_fields(profile):
         name
         for name in PROFILE_FLAGS.intersection(writable)
         if (df := profile.meta.get_field(name))
-        and df.fieldtype == "Check"
-        and not (df.hidden or df.read_only or df.read_only_depends_on or df.depends_on or df.set_only_once)
+        and df.fieldtype == field_type(name)
+        and (df.depends_on or None) == DEPENDENCIES.get(name)
+        and not (df.hidden or df.read_only or df.read_only_depends_on or df.set_only_once)
     }
 
 
@@ -162,6 +169,19 @@ def read_configuration(profile):
                 owner={"doctype": dt, "name": doc.name},
             )
         )
+    labels = {
+        row["field"]: row["label"]
+        for row in entries
+        if row["available"] and row.get("owner", {}).get("doctype") == "POS Profile"
+    }
+    for row in entries:
+        if row["read_only"] or row["field"] not in DEPENDENCIES:
+            continue
+        parent = DEPENDENCIES[row["field"]]
+        if parent not in labels:
+            row["read_only"] = True
+        else:
+            row["active_when"] = labels[parent]
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]

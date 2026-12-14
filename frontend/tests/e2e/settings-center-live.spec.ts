@@ -59,6 +59,7 @@ for (const width of [1440, 390]) {
 		for (const field of [
 			"posa_display_item_code",
 			"posa_input_qty",
+			"posa_force_server_items",
 			"posa_new_line",
 			"posa_open_print_in_new_tab",
 			"posa_allow_print_last_invoice",
@@ -69,13 +70,28 @@ for (const width of [1440, 390]) {
 			await page.getByRole("searchbox").fill(field);
 			await page.locator(".edit-flag input").click();
 		}
+		await page.getByRole("searchbox").fill("posa_hot_catalog_limit");
+		const limit = page.getByRole("spinbutton");
+		const initial = await limit.inputValue();
+		const changed = initial === "4321" ? "4322" : "4321";
+		await limit.fill("-1");
+		await expect(
+			page.getByRole("button", { name: "Review changes" }),
+		).toBeDisabled();
+		await limit.fill(changed);
 		await page.getByRole("button", { name: "Review changes" }).click();
-		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(8);
+		await expect(page.getByRole("dialog")).toContainText(
+			initial + " → " + changed,
+		);
+		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(
+			10,
+		);
 		await expect(page.getByRole("dialog")).toContainText("→");
 		await page.getByRole("button", { name: "Back to editing" }).click();
 		await page
 			.getByRole("button", { name: "Discard", exact: true })
 			.click();
+		await expect(limit).toHaveValue(initial);
 		await page.getByRole("searchbox").fill("");
 		await page.screenshot({
 			path: test.info().outputPath(`settings-live-${width}.png`),
