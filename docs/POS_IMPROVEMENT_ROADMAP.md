@@ -26,6 +26,15 @@ Development PRs target `stage-develop`. Use a separate branch for each task and 
 | POS-06B | [ ] | In review | [Active implementation](https://github.com/defendicon/POS-Awesome-V15/commit/00340a8bab6f691c1636ad7ba11889d0021c4dc0) | **Customer balance in Counter Grid.** Respect the balance visibility setting independently of posting-date permissions. Validate permissions and the distinction between unavailable and zero. Review an explicit refresh action after the balance presentation lands. |
 | POS-07 | [ ] | In review | [#3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168) | **Credit sale and collection release check.** Submit a credit sale with due date on a credit-enabled profile, verify its ERPNext receivable and outstanding amount, receive a partial payment and verify Payment Entry allocation and reduced outstanding. Repeat for full payment, over-limit credit, permissions, and a company mismatch. Finish with a live cashier run on v16. Depends on POS-06. |
 
+## Settings foundation · priority before the next feature
+
+User priority: centralize POS Awesome configuration before extending collections. Keep this work in draft PR [#3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168).
+
+| ID | Done | Status | Owner | Scope and acceptance checks |
+| --- | --- | --- | --- | --- |
+| POS-SET-01 | [ ] | In review · design | [Settings map and interactive layout](settings-center/README.md) | Source-backed field inventory, unified Settings Center, explicit scopes, permissions, native ownership and migration plan. Design only; no production settings were moved. |
+| POS-SET-02 | [ ] | Open | #3168 | Implement the registry/read adapter, authorized workspace route, reviewed saves, typed app settings and compatible migration in the order defined in the design. Verify native ownership, false/zero values, concurrent saves, offline invoices and cross-company permissions before removing old fields. Depends on POS-SET-01 design review. |
+
 ## Release 2 · Wholesale and collections
 
 | ID | Done | Status | Owner | Scope and acceptance checks |

@@ -1,0 +1,134 @@
+# POS Awesome Settings Center — field map and screen proposal
+
+Status: design for review in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). No production Settings Center, DocType, migration or save endpoint is installed by this change.
+
+Open [the interactive screen](prototype.html) in a browser. It works locally without a server. Start with Sales & Pricing, try a change, review it, then switch the preview role or selling setup. Reload resets the sample configuration. The page uses demo names and declared defaults; it never reads merchant values, writes browser storage or calls ERPNext.
+
+- [Desktop screen](screenshots/desktop.png)
+- [Mobile screen](screenshots/mobile-390.png)
+- [Review changes screen](screenshots/review-changes.png)
+- [Readable field map](settings-map.md), [spreadsheet CSV](settings-map.csv), [complete JSON metadata](settings-map.json)
+
+## What the map covers
+
+The inventory contains **238 entries across 17 categories**. This includes eight operations and eight preference/adaptor entries, including two proposed capabilities. It is not a claim that 238 new settings are implemented.
+
+| Proposed scope | Entries | Meaning |
+| --- | ---: | --- |
+| Selling setup | 182 | Selected POS Profile and its app configuration |
+| App/site | 31 | Existing global settings and shared rule libraries |
+| Company | 9 | Selected company's native accounting/default configuration |
+| Terminal | 8 | Device-related configuration and operations; identity required for new overrides |
+| Personal | 8 | Current user's preferences and account operations |
+
+The fixture declares 138 POS Profile custom fields, including 15 presentation fields and 123 inputs. Selected patches add inputs absent from the fixture; together they define **138 POS Profile custom input fields**. Those two counts of 138 mean different things. Presentation fields are retained separately in JSON, rather than presented as settings.
+
+The generator also inventories selected native ERPNext configuration, global dashboard controls, scale barcode rule fields, POS Payment Method default currency metadata, existing preference adapters and maintenance actions. This is a source-backed baseline. Site-added Custom Fields, Property Setters, installed app extensions and dynamic consumers still require a live, authorized metadata inventory before migration.
+
+Each entry identifies its current field/owner, declared default, type, options, dependencies, intended scope/storage, edit capability, application timing, migration rule and static consumer examples. Static text references are navigation aids, not evidence that a setting is exercised at runtime. A missing declared default remains unknown; it is never converted into a reset instruction.
+
+Native metadata is pinned in `erpnext-core-snapshot.json` to ERPNext revision `316a03a7b660b672b40f23c75c920128a924669e` (local v16.63 source). The reported merchant version was v16.29. The implementation must check installed metadata and capabilities rather than assume every field in this snapshot exists on every v16 site.
+
+## Screen layout and navigation
+
+Entry points: **POS Awesome Workspace → Settings** and **POS menu → Settings** open the same center. An authorized manager can configure it without opening a cashier shift. Initial company and selling setup follow the current authorized context; other contexts are listed only when the user can access them.
+
+```text
+POS Awesome / Administration                 Settings Center
+Company [ … ]   Selling setup [ … ]   Scope [ … ]
+───────────────────────────────────────────────────────────
+Categories         Search all settings [ … ]
+                   Category title + scope
+Overview           ┌ Section: Price lists & rates ────────┐
+General            │ Setting / help / scope      Control │
+Layout             │ Setting / help / scope      Control │
+Sales & Pricing    └─────────────────────────────────────┘
+…                  Other collapsible sections
+───────────────────────────────────────────────────────────
+Unsaved changes                    Discard   Review changes
+```
+
+Desktop uses a category sidebar and a scrolling content pane with a stable review footer. Mobile replaces the sidebar with a category selector. Company/setup controls wrap, setting labels wrap, and controls keep their own space. The sidebar and content scroll independently. Category changes retain the draft; company, setup or role changes require resolving a dirty draft.
+
+The 17 categories are General & Branding; Layout & Appearance; Sales & Pricing; Returns & Orders; Customers & Credit; Payments & Currency; Cash Management; Stock & Barcode; Catalog & Performance; Offline & Recovery; Purchasing & Delivery; Printing & Displays; Staff & Shifts; Gift Cards; Reports & Dashboard; Accounting & Taxes; Tools & Diagnostics.
+
+Sales & Pricing is subdivided into Price lists & rates, Discounts, Cost protection, and Invoice options. Other categories initially group their controls together; implementation can refine sections from the shared registry without creating another configuration source.
+
+Every row shows its scope. Native ERPNext configuration appears in a linked configuration section. Search spans all categories/scopes and retains each result's scope badge. Table settings open a child-row editor; scale barcode fields require selecting an individual named rule. Their values are not singleton global fields.
+
+Review shows old → new, exact context and when a change takes effect. Saving configuration must never execute Safe Refresh, clear caches, submit invoices, test printing or reset a PIN. These remain separate, authorized operations under Tools & Diagnostics.
+
+## Storage and ownership
+
+A dedicated screen does not mean one global document containing every value.
+
+| Owner | Proposed responsibility |
+| --- | --- |
+| Native POS Profile | Company, warehouse, price list, native payment rows, taxes, users and other ERPNext-owned behavior remain authoritative here |
+| New `POS Awesome Profile Settings` | Typed app-owned controls, one record linked uniquely to a POS Profile; UI calls this a Selling setup |
+| `POS Awesome Settings` / existing global owners | Genuine site-wide app policies only; retain current owner until its migration is explicitly implemented |
+| Company / Accounts / Selling / Stock / POS Settings | Native global and company values keep their existing documents, validation and permissions |
+| Existing preference services | Preserve existing browser/user/profile key scopes; native language remains `User.language` |
+| Optional Terminal Settings | Future trusted terminal-specific overrides, with existing profile printer settings as fallback |
+
+The target-storage column is a proposal, not a declaration that these DocTypes already exist. Start with a UI/service adapter over current storage before relocating fields. Keep typed business fields and shared validation; avoid a free-form JSON settings bag that bypasses permissions or invoices' business rules.
+
+Use a shared metadata registry for labels, categories, types, scopes, dependencies and API allowlists. Generate views and client types from it. Server-side business validation remains authoritative. Adding an app-owned setting should normally involve its schema/registry and consumers, rather than another patch to native POS Profile layout.
+
+Native and app fields overlap for rate editing, discount editing, hiding unavailable stock, partial payment, return validity and invoice document type. The JSON identifies these groups. Trace current frontend/backend consumers and effective precedence before presenting one consolidated control. Never combine distinct rules with an arbitrary OR, maximum or default. The prototype marks linked native policies as requiring review.
+
+Preserve legacy field names such as `pose_use_limit_search` behind compatibility adapters. Preserve native payment-row identity and relationships; only the app-specific per-method default currency mapping is a relocation candidate. Tender amounts/currencies on invoices are transaction data and stay outside settings migration.
+
+No company inheritance is introduced for legacy setup values. Future override behavior needs an explicit inherit state: `false`, `0`, empty text and an absent override are distinct. Snapshot and compare actual saved values before any migration.
+
+## Permissions, offline behavior and safe saving
+
+System Manager can administer app-wide configuration subject to native document permissions. A proposed POS settings management capability can grant managers access to authorized selling setups; merely being an assigned cashier must not grant financial configuration rights. Cashiers see their own preferences and permitted operations. Preview roles demonstrate this separation; they do not implement server authorization.
+
+Live endpoints must derive allowed contexts server-side and enforce both the app capability and underlying document permissions. Return only authorized values. Do not send PIN hashes, credentials or private QZ signing keys through a settings registry or browser response.
+
+A live save must validate a field allowlist and expected configuration revision, recheck authorization, validate all affected owners, then persist the group atomically in one server transaction. A conflict must request reload/review rather than silently overwrite another manager's changes. Record who changed which values and keep a readable history. Do not allow partial multi-document saves through independent frontend requests.
+
+Financial and transaction-affecting changes apply to the next sale/relevant operation. An active cart and queued offline invoice retain their captured values and original request identity. A settings save must not recalculate or resubmit existing invoices. Configuration revision invalidates the relevant scoped cache; prerequisite refresh happens while idle. Audit frontend stores, backend profile readers, IndexedDB, workers and replay adapters together before changing the authoritative source. Offline settings edits should be disabled initially; cached configuration remains readable with an explicit stale/offline state.
+
+## Explicit design gates
+
+- **Terminal identity:** today's printer default is profile-owned. A trusted terminal registration/identity and precedence rule must exist before adding a per-terminal override. Do not turn a random browser key into an authorization boundary.
+- **Custom keyboard shortcuts:** proposed new capability. Existing shortcut handlers are present; editable bindings/storage and collision validation are not yet implemented.
+- **Native version differences:** inventory installed fields and native validation on the supported v16 range before enabling editors.
+- **Duplicate policies:** document effective precedence and acceptance cases before merging controls.
+- **Preference scope:** audit current keys. Labels such as personal preference must not silently convert a browser/profile preference into a global user value.
+
+## Implementation order and acceptance
+
+1. **Registry and compatibility service.** Complete runtime inventory/consumer tracing, capability checks and effective configuration tests. Establish a single frontend/backend read contract over current owners. Existing POS flows produce identical configuration before/after.
+2. **Workspace route and read-only center.** Reuse the map/layout, authorized company/setup selection, search, scope badges and native deep links. Verify manager/cashier and cross-company isolation without requiring an opening shift.
+3. **Validated editing and review.** Add scoped allowlisted save, optimistic revisions, permission checks, history and child editors. Verify false/zero/blank values, conflicts, invalid combinations and transaction rollback.
+4. **Move app-owned setup settings.** Add the linked typed DocType, dry-run per-profile report, idempotent migration and compatibility adapters for all readers. Compare effective values for every profile. Preserve old fields during the compatibility period and document rollback; no early deletion.
+5. **Cache/offline integration and regression.** Verify next-sale application, idle refresh, response loss, replay identity, older cached configuration, native invoices, taxes, price rules, discounts, UOM, credit, stock, payments, receipts and reports together.
+6. **Terminal and personal refinements.** Implement only after identity/scope decisions; test printer fallback, device switching and shortcut collisions. Remove old UI fields only after compatibility and rollback requirements are satisfied.
+
+These phases precede the next collections feature. Physical printer/QZ acceptance was reported complete by the user; a future settings relocation still needs a focused regression against those existing paths.
+
+## Reproduce and verify this design
+
+```bash
+python scripts/design/build_settings_map.py
+python scripts/design/build_settings_map.py --check
+# In the configured frontend environment, with Playwright Chromium installed:
+cd frontend
+yarn playwright test tests/e2e/settings-center-design.spec.ts --workers=1
+```
+
+The generator statically parses literal fixture/patch declarations; it never imports or executes a patch. The HTML embeds the generated inventory and has no external runtime dependencies. Edit `prototype.template.html`, then regenerate; do not edit generated artifacts directly.
+
+Validation: six Playwright checks passed, covering context drafts, role restrictions, preview-only saving, separate maintenance actions, explicit zero, cancelled context switches and widths 320/390/768. Desktop and mobile screenshots were inspected. Generator reproducibility, Python lint/format and frontend test lint are recorded with the PR commit. These checks validate the design artifact, not a production configuration migration. No full application build or merchant database change is required by this documentation-only proposal.
+
+## Reference implementations reviewed
+
+These informed the comparison; their storage models are not compatibility promises for this app.
+
+- [ERPNext POS Profile](https://github.com/frappe/erpnext/tree/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile): native ownership and validation.
+- [POSNext](https://github.com/BrainWise-DEV/POSNext/tree/2ae8f0193d0f2accf345819468c0c3ec4463c62c): app configuration alongside ERPNext profiles.
+- [XPOS](https://github.com/kodlyft/xpos/tree/b1dfc07fa76d), [URY](https://github.com/ury-erp/ury/tree/79215b29d216), [KLiK](https://github.com/Beveren-Software-Inc/KLiK_PoS/tree/7e81455f0695): app/setup configuration and operational UI patterns. Links pin the reviewed snapshots; verify current upstream independently.
+- [TailPOS](https://github.com/bailabs/tailpos): legacy historical comparison only, not a v16 implementation reference.
