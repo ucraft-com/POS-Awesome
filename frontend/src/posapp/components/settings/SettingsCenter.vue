@@ -62,7 +62,7 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Edit layout switches in Layout & Appearance. Other settings open in their original forms.",
+								"Edit switches in Layout & Appearance and Printing & Displays. Use the original forms for other settings.",
 							))
 				}}
 			</div>
@@ -75,10 +75,18 @@
 				<h2>{{ __("Review changes") }}</h2>
 				<p>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
 				<div v-for="row in edits" :key="row.id" class="difference">
-					<strong>{{ row.label }}</strong>
+					<strong
+						>{{ __(snapshot.categories[row.category] || row.category) }} · {{ row.label }}</strong
+					>
 					<span>{{ __(settingValue(row)) }} → {{ __(draft[row.field] ? "On" : "Off") }}</span>
 				</div>
-				<p>{{ __("Applies to this selling setup when the POS next loads its profile.") }}</p>
+				<p>
+					{{
+						__(
+							"Layout changes apply when the register is idle. Printing changes apply on the next profile load.",
+						)
+					}}
+				</p>
 				<p v-if="saveError" role="alert" class="settings-error">{{ saveError }}</p>
 				<button :disabled="saving" @click="review?.close()">{{ __("Back to editing") }}</button>
 				<button :disabled="saving || !dirty || !online" class="review" @click="save">
@@ -198,10 +206,7 @@ const snapshot = ref<SettingsSnapshot | null>(null);
 let request = 0;
 const draft = ref<Record<string, number>>({});
 const edits = computed(
-	() =>
-		snapshot.value?.settings.filter(
-			(row) => row.read_only === false && row.field in draft.value,
-		) || [],
+	() => snapshot.value?.settings.filter((row) => row.read_only === false && row.field in draft.value) || [],
 );
 const dirty = computed(() => edits.value.length > 0);
 const saving = ref(false);
@@ -235,7 +240,9 @@ async function save() {
 		if (id !== request) return;
 		snapshot.value = result;
 		discard();
-		notice.value = __("Layout saved. The POS will use these changes when it next loads this setup.");
+		notice.value = __(
+			"Settings saved. Reload the POS after finishing the current sale to use the updated setup.",
+		);
 	} catch (err) {
 		if (id === request) saveError.value = failure(err);
 	} finally {

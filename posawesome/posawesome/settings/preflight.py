@@ -1,13 +1,13 @@
-"""Read-only Bench preflight for the first group of profile settings."""
+"""Read-only Bench preflight for the profile switches."""
 
 import frappe
 
-from posawesome.posawesome.settings.service import LAYOUT_FLAGS
+from posawesome.posawesome.settings.runtime import LAYOUT_FLAGS, PRINT_FLAGS
 
 
-def inspect_layout(profile):
+def inspect_layout(profile, fields=LAYOUT_FLAGS):
     values, issues = {}, {}
-    for name in sorted(LAYOUT_FLAGS):
+    for name in sorted(fields):
         field = profile.meta.get_field(name)
         if not field:
             issues[name] = "missing_field"
@@ -28,10 +28,18 @@ def inspect_layout(profile):
     }
 
 
+def printing_report():
+    return _report(PRINT_FLAGS)
+
+
 def layout_report():
+    return _report(LAYOUT_FLAGS)
+
+
+def _report(fields):
     """Bench only. Include disabled setups and keep each company's values separate."""
     if frappe.session.user != "Administrator":
         raise frappe.PermissionError
     names = frappe.get_all("POS Profile", pluck="name", order_by="name asc")
-    profiles = [inspect_layout(frappe.get_doc("POS Profile", name)) for name in names]
+    profiles = [inspect_layout(frappe.get_doc("POS Profile", name), fields) for name in names]
     return {"profiles": profiles, "profiles_with_issues": sum(bool(row["issues"]) for row in profiles)}

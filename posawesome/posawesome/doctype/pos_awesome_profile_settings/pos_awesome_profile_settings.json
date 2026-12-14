@@ -14,7 +14,13 @@
   "posa_new_line",
   "posa_input_qty",
   "posa_display_discount_percentage",
-  "posa_display_discount_amount"
+  "posa_display_discount_amount",
+  "posa_allow_print_last_invoice",
+  "posa_allow_print_draft_invoices",
+  "posa_allow_select_print_format_in_payments",
+  "posa_open_print_in_new_tab",
+  "posa_show_custom_name_marker_on_print",
+  "printing_migrated"
  ],
  "fields": [
   {
@@ -74,6 +80,44 @@
    "fieldtype": "Check",
    "label": "Display Discount Amount",
    "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_print_last_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Print Last Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_print_draft_invoices",
+   "fieldtype": "Check",
+   "label": "Allow Print Draft Invoices",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_select_print_format_in_payments",
+   "fieldtype": "Check",
+   "label": "Allow Select Print Format in Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_open_print_in_new_tab",
+   "fieldtype": "Check",
+   "label": "Open Print in New Tab",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_custom_name_marker_on_print",
+   "fieldtype": "Check",
+   "label": "Show Custom Name Marker On Print",
+   "default": "0"
+  },
+  {
+   "fieldname": "printing_migrated",
+   "fieldtype": "Check",
+   "label": "Printing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
   }
  ],
  "permissions": [

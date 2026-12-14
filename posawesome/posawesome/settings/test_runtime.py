@@ -17,7 +17,10 @@ class TestLayoutResolution(unittest.TestCase):
         api.db.get_value.return_value = {**self.values, "warehouse": "Other", "posa_new_line": 1}
         runtime.checkout_profile(self.profile)
         api.db.get_value.assert_called_once_with(
-            runtime.DOCTYPE, {"pos_profile": "Counter A"}, sorted(runtime.LAYOUT_FLAGS), as_dict=True
+            runtime.DOCTYPE,
+            {"pos_profile": "Counter A"},
+            sorted(runtime.PROFILE_FLAGS | {"printing_migrated"}),
+            as_dict=True,
         )
         self.profile.set.assert_any_call("posa_new_line", 1)
         self.profile.set.assert_any_call("posa_input_qty", 0)
@@ -36,6 +39,24 @@ class TestLayoutResolution(unittest.TestCase):
         runtime.checkout_profile(self.profile)
         api.db.exists.return_value = True
         self.profile.meta.get_field.return_value = None
+        api.db.get_value.return_value = self.values
         runtime.checkout_profile(self.profile)
-        api.db.get_value.assert_not_called()
+        api.db.get_value.assert_called_once()
         self.profile.set.assert_not_called()
+
+    @patch.object(runtime, "frappe")
+    def test_print_defaults_only_take_effect_after_copy(self, api):
+        row = {**self.values, **dict.fromkeys(runtime.PRINT_FLAGS, 0), "printing_migrated": 0}
+        api.db.get_value.return_value = row
+        self.assertEqual(runtime.stored_switches(self.profile), self.values)
+        row["printing_migrated"] = 1
+        self.assertEqual(runtime.stored_switches(self.profile), dict.fromkeys(runtime.PROFILE_FLAGS, 0))
+        row["posa_open_print_in_new_tab"] = 2
+        self.assertEqual(runtime.stored_switches(self.profile), self.values)
+
+    @patch.object(runtime, "frappe")
+    def test_old_schema_reads_only_layout_columns(self, api):
+        api.get_meta.return_value.has_field.return_value = False
+        api.db.get_value.return_value = self.values
+        self.assertEqual(runtime.stored_switches(self.profile), self.values)
+        self.assertEqual(api.db.get_value.call_args.args[2], sorted(runtime.LAYOUT_FLAGS))

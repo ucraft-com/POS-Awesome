@@ -157,5 +157,5 @@ it("reviews a disabled switch, protects the setup and keeps rejected changes for
 	await flushPromises();
 	expect(dialog.open).toBe(false);
 	expect(wrapper.find(".draft-bar").exists()).toBe(false);
-	expect(wrapper.text()).toContain("Layout saved");
+	expect(wrapper.text()).toContain("Settings saved");
 });

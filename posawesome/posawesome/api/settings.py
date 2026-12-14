@@ -48,12 +48,12 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     if isinstance(changes, str):
         changes = frappe.parse_json(changes)
     if not isinstance(changes, dict) or not changes:
-        frappe.throw(_("Select at least one layout change."))
+        frappe.throw(_("Select at least one profile change."))
     allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
     audit = []
     for name, value in changes.items():
         if name not in allowed or type(value) is not int or value not in (0, 1):
-            frappe.throw(_("Only editable layout switches may be changed."))
+            frappe.throw(_("Only editable profile switches may be changed."))
         old = allowed[name]["value"]
         if old != value:
             audit.append(f"{name}: {old} → {value}")

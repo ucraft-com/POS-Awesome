@@ -18,7 +18,7 @@ from posawesome.posawesome.api.pos_access import (
     get_authenticated_pos_user,
     user_is_pos_profile_manager,
 )
-from posawesome.posawesome.settings.runtime import DOCTYPE, LAYOUT_FLAGS, stored_layout
+from posawesome.posawesome.settings.runtime import DOCTYPE, PROFILE_FLAGS, stored_switches
 
 SAFE_TYPES = frozenset(
     {
@@ -82,13 +82,13 @@ def project_value(doc, df):
     return result
 
 
-def editable_layout_fields(profile):
+def editable_profile_fields(profile):
     if not profile.has_permission("write"):
         return set()
     writable = profile.meta.get_permitted_fieldnames(permission_type="write", with_virtual_fields=False)
     return {
         name
-        for name in LAYOUT_FLAGS.intersection(writable)
+        for name in PROFILE_FLAGS.intersection(writable)
         if (df := profile.meta.get_field(name))
         and df.fieldtype == "Check"
         and not (df.hidden or df.read_only or df.read_only_depends_on or df.depends_on or df.set_only_once)
@@ -96,9 +96,9 @@ def editable_layout_fields(profile):
 
 
 def read_configuration(profile):
-    editable = editable_layout_fields(profile)
-    layout = stored_layout(profile)
-    conflict = any(profile.get(key) != value for key, value in layout.items())
+    editable = editable_profile_fields(profile)
+    linked_values = stored_switches(profile)
+    conflict = any(profile.get(key) != value for key, value in linked_values.items())
     if conflict:
         # The write hook rejects divergent mirrors. Do not offer unsavable edits.
         editable = set()
@@ -142,7 +142,7 @@ def read_configuration(profile):
             readable_fields[dt] = permitted_fields(doc)
         if df.fieldname not in readable_fields[dt]:
             continue
-        linked = dt == "POS Profile" and df.fieldname in layout
+        linked = dt == "POS Profile" and df.fieldname in linked_values
         entries.append(
             dict(
                 base,
@@ -153,12 +153,12 @@ def read_configuration(profile):
                 label=_(df.label or df.fieldname),
                 type=df.fieldtype,
                 description=(
-                    _("Layout editing is paused. Ask a manager to reconcile the linked settings and POS Profile.")
+                    _("Editing is paused. Ask a manager to reconcile the linked settings and POS Profile.")
                     if linked and conflict
                     else _(df.description or "")
                 ),
                 options=df.options if df.fieldtype == "Select" else None,
-                value=layout[df.fieldname] if linked else project_value(doc, df),
+                value=linked_values[df.fieldname] if linked else project_value(doc, df),
                 owner={"doctype": dt, "name": doc.name},
             )
         )

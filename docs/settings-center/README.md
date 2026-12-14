@@ -1,6 +1,6 @@
 # POS Awesome Settings Center — field map and screen proposal
 
-Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Eight layout switches now have typed per-profile storage in compatibility mode.
+Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Eight layout and five printing switches now have typed per-profile storage in compatibility mode.
 
 ## Current implementation
 
@@ -12,17 +12,21 @@ The first version requires a canonical POS Profile manager role from the existin
 
 Under **Layout & Appearance**, managers with native profile and field write permission can change item code visibility, discount percentage and amount visibility, additional notes, cart quantity focus, default card view, quantity input and the option to add items on a new line. Edit switches, choose **Review changes**, verify the setup and old/new values, then save or discard. A draft locks the setup selector and refresh button. An idle checkout picks up changes on its next layout check or when it reloads the profile. After a revision conflict, record your intended changes, discard, refresh and review the current values before reapplying.
 
-The POST endpoint accepts only these eight installed, editable checks with integer values 0 or 1. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
+The POST endpoint accepts only these thirteen installed, editable checks with integer values 0 or 1. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
 
-## Layout migration preflight
+Under **Printing & Displays**, the same review can include permission to print the last invoice, print drafts, select a payment print format, open printing in a new tab and show the custom name marker. Review lists each category and its old/new values. Printing changes take effect on the next full profile load. Idle refresh continues to update only the eight layout switches. Existing print rules, QZ printer selection, silent/raw printing, audit and customer display configuration remain on their original forms.
+
+## Migration preflight
 
 From Bench, run `bench --site SITE execute posawesome.posawesome.settings.preflight.layout_report` as Administrator. This read-only command lists all eight switches for each setup, including disabled profiles. It keeps zero values and reports missing, incompatible, unset or invalid fields separately. Review issues before migrating. It does not create records, change checkout defaults or validate other settings categories.
 
-## Layout storage in compatibility mode
+For printing, use `bench --site SITE execute posawesome.posawesome.settings.preflight.printing_report`. Older linked records have an unset printing migration flag. The upgrade copies the five existing values together, then marks this group initialized in the same save. Until then, checkout reads native print values. This prevents new database column defaults from disabling existing options. A missing or incompatible print group falls back independently of layout.
 
-Back up the site before running `bench --site SITE migrate`. After fixture sync on installation and after migration, POS Awesome copies the eight validated switches to one **POS Awesome Profile Settings** record per profile. It includes disabled profiles and preserves explicit zero values. Viewing Settings Center never creates a record.
+## Profile storage in compatibility mode
 
-Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Shift creation and resume, active profile lookup, offline bootstrap and Settings Center resolve the eight switches from the linked record. Missing records, incomplete profile metadata or invalid switch groups fall back to the original profile as a group. If the two valid copies disagree, the linked values win and Settings Center pauses layout editing until a manager reconciles the difference.
+Back up the site before running `bench --site SITE migrate`. After fixture sync on installation and after migration, POS Awesome copies the validated layout and print switches to one **POS Awesome Profile Settings** record per profile. It includes disabled profiles and preserves explicit zero values. Viewing Settings Center never creates a record.
+
+Normal profile saves and reviewed settings changes update the linked record in the same transaction. Direct edits to the linked document are blocked. Removing a profile removes its linked record. Shift creation and resume, active profile lookup and Settings Center resolve both groups from the linked record. Missing records, incomplete profile metadata or invalid switch groups fall back to the original profile as a group. If the two valid copies disagree, the linked values win and Settings Center pauses editing until a manager reconciles the difference.
 
 The full opening response carries the resolved fields under their legacy names. Offline restart uses that cached profile. Background sync only patches binary layout fields on the same user’s unchanged opening, company, profile and revision. A different revision needs a full opening refresh. A settings save advances the profile modification timestamp. It does not rewrite active carts or queued invoices. No additional browser request or IndexedDB schema upgrade is required.
 
@@ -32,7 +36,7 @@ The visible checkout checks for layout changes every two minutes and on window f
 
 From frontend, run `node scripts/verify-layout-restart.mjs` with Playwright Chromium, a disposable local pos.localhost site and an open shift. Supply POSA_BENCH_PORT (default 18080), POSA_SMOKE_USER (default Administrator) and POSA_SMOKE_PASSWORD through the environment. The script compares the scoped layout endpoint to the opening response, closes Chromium, shuts down its local proxy and launches the same browser profile offline on /desk/posawesome/posapp/pos. It verifies the profile, shift and all eight values. The server behind the proxy stays running.
 
-To rerun the copy and see results, run `bench --site SITE execute posawesome.posawesome.settings.storage.backfill_layout`. This command creates missing records. It reports matching records as `unchanged`, incomplete source data as `skipped`, and divergent records as `conflict`. It never overwrites a divergent record. Investigate conflicts against the profile and change history before making further layout edits. Direct SQL or `db.set_value` bypasses document hooks.
+To rerun the copy and see results, run `bench --site SITE execute posawesome.posawesome.settings.storage.backfill_layout`. This command creates missing records. It reports upgraded records as `updated`, matching records as `unchanged`, incomplete source data as `skipped`, and divergent records as `conflict`. It never overwrites a divergent record. Investigate conflicts against the profile and change history before making further layout edits. Direct SQL or `db.set_value` bypasses document hooks.
 
 For rollback, restore the previous application revision and restart workers. The original profile fields are intact. Keep the linked records for comparison before upgrading again. Restore a matching site backup if a full schema rollback is needed.
 

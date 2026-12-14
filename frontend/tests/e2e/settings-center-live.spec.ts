@@ -60,12 +60,17 @@ for (const width of [1440, 390]) {
 			"posa_display_item_code",
 			"posa_input_qty",
 			"posa_new_line",
+			"posa_open_print_in_new_tab",
+			"posa_allow_print_last_invoice",
+			"posa_allow_print_draft_invoices",
+			"posa_allow_select_print_format_in_payments",
+			"posa_show_custom_name_marker_on_print",
 		]) {
 			await page.getByRole("searchbox").fill(field);
 			await page.locator(".edit-flag input").click();
 		}
 		await page.getByRole("button", { name: "Review changes" }).click();
-		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(3);
+		await expect(page.getByRole("dialog").locator("strong")).toHaveCount(8);
 		await expect(page.getByRole("dialog")).toContainText("→");
 		await page.getByRole("button", { name: "Back to editing" }).click();
 		await page

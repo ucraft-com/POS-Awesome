@@ -14,7 +14,8 @@ class TestLayoutStorage(unittest.TestCase):
         profile = fields.pop("pos_profile")
         self.assertEqual(profile["options"], "POS Profile")
         self.assertTrue(profile["unique"] and profile["reqd"])
-        self.assertEqual(set(fields), storage.LAYOUT_FLAGS)
+        self.assertTrue(fields.pop("printing_migrated")["hidden"])
+        self.assertEqual(set(fields), storage.PROFILE_FLAGS)
         self.assertTrue(all(df["fieldtype"] == "Check" for df in fields.values()))
         for permission in schema["permissions"]:
             for action in ("create", "write", "delete"):
@@ -37,3 +38,26 @@ class TestLayoutStorage(unittest.TestCase):
         doc.get.return_value = doc.get_doc_before_save.return_value.get.return_value = 0
         storage.sync_profile(doc)
         write.assert_not_called()
+
+    @patch.object(storage, "printing_available", return_value=True)
+    @patch.object(storage, "inspect_layout")
+    @patch.object(storage, "frappe")
+    def test_partial_layout_never_creates_defaults_but_keeps_existing_print_group_current(
+        self, api, inspect, available
+    ):
+        doc = Mock()
+        flags = dict.fromkeys(storage.PRINT_FLAGS, 0)
+        flags["posa_allow_print_last_invoice"] = 1
+        inspect.side_effect = [
+            {"issues": {"posa_new_line": "missing_field"}},
+            {"issues": {}, "values": flags},
+        ] * 2
+        api.db.get_value.return_value = None
+        self.assertEqual(storage._store_layout(doc, backfill=True), "skipped")
+        api.new_doc.assert_not_called()
+        api.db.get_value.return_value = "existing"
+        record = api.get_doc.return_value
+        record.get.return_value = 0
+        self.assertEqual(storage._store_layout(doc, backfill=True), "updated")
+        record.update.assert_called_once_with(flags)
+        self.assertEqual(record.printing_migrated, 1)
