@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	buildPosAppRecoveryLocation,
+	resolvePosAppBasePath,
 	resolvePosAppNormalizedPath,
 	resolvePosAppRouteFullPath,
 } from "../src/loader-utils";
@@ -55,8 +56,39 @@ describe("resolvePosAppNormalizedPath", () => {
 				"_posa_loader_recovery",
 				123,
 			),
-		).toBe(
-			"/app/posapp/orders?draft=1&_posa_loader_recovery=123#items",
-		);
+		).toBe("/app/posapp/orders?draft=1&_posa_loader_recovery=123#items");
+	});
+});
+
+describe("Frappe v16 Desk shell paths", () => {
+	it.each(["/app/posapp", "/desk/posapp", "/desk/posawesome/posapp"])(
+		"retains a settings deep link under %s",
+		(base) => {
+			expect(resolvePosAppBasePath(`${base}/settings`)).toBe(base);
+			expect(
+				resolvePosAppRouteFullPath({
+					pathname: `${base}/settings`,
+					search: "?category=sales",
+					hash: "#rates",
+				}),
+			).toBe("/settings?category=sales#rates");
+			expect(resolvePosAppNormalizedPath(`${base}/settings/`)).toBe(
+				`${base}/settings`,
+			);
+			expect(
+				buildPosAppRecoveryLocation(
+					{ pathname: `${base}/settings` },
+					"retry",
+					1,
+				),
+			).toBe(`${base}/settings?retry=1`);
+		},
+	);
+	it("does not treat another application's route as a POS route", () => {
+		expect(
+			resolvePosAppRouteFullPath({
+				pathname: "/desk/posawesome/settings",
+			}),
+		).toBeNull();
 	});
 });

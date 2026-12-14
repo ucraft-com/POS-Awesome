@@ -78,9 +78,9 @@
       "logical_group": "",
       "consumer_file_count": 7,
       "consumer_examples": [
-        "frontend/src/posapp/format.ts",
         "frontend/src/posapp/components/navbar/NavbarMenu.vue",
         "frontend/src/posapp/composables/core/useRtl.ts",
+        "frontend/src/posapp/format.ts",
         "posawesome/posawesome/api/__init__.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -112,12 +112,12 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 169,
+      "consumer_file_count": 173,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
-        "frontend/src/posapp/layouts/DefaultLayout.vue",
-        "frontend/src/posapp/services/dashboardService.ts"
+        "frontend/src/posapp/components/navbar/NavbarDrawer.vue",
+        "frontend/src/posapp/components/navbar/QzTrayDialog.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -183,8 +183,8 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
-        "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue",
         "frontend/src/posapp/components/pos/dialogs/customer/UpdateCustomer.vue",
+        "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue",
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/customers.py"
       ],
@@ -217,12 +217,12 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 107,
+      "consumer_file_count": 109,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
-        "frontend/src/posapp/services/dashboardService.ts",
-        "frontend/src/posapp/services/offlineReceiptPrint.ts",
-        "frontend/src/posapp/utils/cartFieldFocus.ts"
+        "frontend/src/posapp/components/navbar/CacheUsageMeter.vue",
+        "frontend/src/posapp/components/navbar/NavbarCashierPinForm.vue",
+        "frontend/src/posapp/components/navbar/NavbarMenu.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -631,12 +631,12 @@
       "status": "adapter audit required",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 109,
+      "consumer_file_count": 110,
       "consumer_examples": [
-        "frontend/src/posapp/posapp.ts",
         "frontend/src/posapp/components/Navbar.vue",
-        "frontend/src/posapp/config/brandPalette.ts",
-        "frontend/src/posapp/layouts/CustomerDisplayLayout.vue"
+        "frontend/src/posapp/components/navbar/AboutDialog.vue",
+        "frontend/src/posapp/components/navbar/NavbarAppBar.vue",
+        "frontend/src/posapp/components/navbar/NavbarDrawer.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -761,10 +761,10 @@
       "logical_group": "",
       "consumer_file_count": 4,
       "consumer_examples": [
-        "frontend/src/posapp/format.ts",
-        "frontend/src/posapp/services/exchangeReceiptPrint.ts",
         "frontend/src/posapp/composables/pos/invoice/useInvoiceCurrency.ts",
-        "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts"
+        "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts",
+        "frontend/src/posapp/format.ts",
+        "frontend/src/posapp/services/exchangeReceiptPrint.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1188,10 +1188,10 @@
       "logical_group": "",
       "consumer_file_count": 18,
       "consumer_examples": [
-        "frontend/src/posapp/stores/pricingRulesStore.ts",
-        "frontend/src/posapp/types/models.ts",
-        "frontend/src/posapp/utils/paymentPrintFormat.ts",
-        "frontend/src/posapp/components/pos/Invoice.vue"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/dialogs/customer/UpdateCustomer.vue",
+        "frontend/src/posapp/components/pos/invoice_utils/customer.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/dialogs.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1224,10 +1224,10 @@
       "logical_group": "",
       "consumer_file_count": 44,
       "consumer_examples": [
-        "frontend/src/posapp/layouts/DefaultLayout.vue",
-        "frontend/src/posapp/services/itemService.ts",
-        "frontend/src/posapp/stores/itemsStore.ts",
-        "frontend/src/posapp/types/models.ts"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/invoice/invoiceWatchers.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/actions.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/customer.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1260,10 +1260,10 @@
       "logical_group": "",
       "consumer_file_count": 10,
       "consumer_examples": [
-        "frontend/src/posapp/stores/pricingRulesStore.ts",
-        "frontend/src/posapp/types/models.ts",
+        "frontend/src/posapp/components/pos/dialogs/customer/UpdateCustomer.vue",
         "frontend/src/posapp/components/pos/invoice_utils/customer.ts",
-        "frontend/src/posapp/components/pos/invoice_utils/document.ts"
+        "frontend/src/posapp/components/pos/invoice_utils/document.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/pricing.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1392,7 +1392,7 @@
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
         "frontend/src/posapp/components/pos/invoice_utils/pricing.ts",
-        "posawesome/posawesome/api/pricing_rules.py"
+        "posawesome/posawesome/api/offline_sync/pricing_rules.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1424,10 +1424,10 @@
       "logical_group": "invoice_document_type",
       "consumer_file_count": 19,
       "consumer_examples": [
-        "frontend/src/posapp/utils/draftInvoices.ts",
-        "frontend/src/posapp/utils/invoiceSharing.ts",
-        "frontend/src/posapp/utils/posDocumentMode.ts",
-        "frontend/src/posapp/components/pos/Invoice.vue"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/Payments.vue",
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/components/pos/flows/Returns.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1460,10 +1460,10 @@
       "logical_group": "",
       "consumer_file_count": 186,
       "consumer_examples": [
-        "frontend/src/posapp/format.ts",
         "frontend/src/posapp/components/OfflineInvoices.vue",
-        "frontend/src/posapp/composables/useReportFormatters.ts",
-        "frontend/src/posapp/layouts/DefaultLayout.vue"
+        "frontend/src/posapp/components/customer_display/CustomerDisplay.vue",
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/Payments.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1530,9 +1530,9 @@
       "logical_group": "",
       "consumer_file_count": 6,
       "consumer_examples": [
-        "frontend/src/posapp/types/models.ts",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
         "frontend/src/posapp/components/pos/invoice_utils/pricing.ts",
+        "frontend/src/posapp/types/models.ts",
         "posawesome/posawesome/api/invoice.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -2190,10 +2190,10 @@
       "logical_group": "",
       "consumer_file_count": 44,
       "consumer_examples": [
-        "frontend/src/posapp/layouts/DefaultLayout.vue",
-        "frontend/src/posapp/services/itemService.ts",
-        "frontend/src/posapp/stores/itemsStore.ts",
-        "frontend/src/posapp/types/models.ts"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/invoice/invoiceWatchers.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/actions.ts",
+        "frontend/src/posapp/components/pos/invoice_utils/customer.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2259,10 +2259,10 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
-        "frontend/src/posapp/services/rawDocumentPrint.ts",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
         "frontend/src/posapp/components/pos/payments/InvoiceTotals.vue",
-        "frontend/src/posapp/composables/pos/shared/usePosShift.ts"
+        "frontend/src/posapp/composables/pos/shared/usePosShift.ts",
+        "frontend/src/posapp/services/rawDocumentPrint.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2394,8 +2394,8 @@
       "logical_group": "",
       "consumer_file_count": 2,
       "consumer_examples": [
-        "frontend/src/posapp/utils/documentSources.ts",
-        "frontend/src/posapp/components/pos/invoice/InvoiceActionButtons.vue"
+        "frontend/src/posapp/components/pos/invoice/InvoiceActionButtons.vue",
+        "frontend/src/posapp/utils/documentSources.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2562,10 +2562,10 @@
       "logical_group": "",
       "consumer_file_count": 8,
       "consumer_examples": [
-        "frontend/src/posapp/utils/documentSources.ts",
-        "frontend/src/posapp/utils/posDocumentMode.ts",
         "frontend/src/posapp/components/pos/Payments.vue",
-        "frontend/src/posapp/components/pos/invoice/InvoiceCustomerSection.vue"
+        "frontend/src/posapp/components/pos/invoice/InvoiceCustomerSection.vue",
+        "frontend/src/posapp/components/pos/invoice/ItemsTableExpandedRow.vue",
+        "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2734,7 +2734,7 @@
         "frontend/src/posapp/App.vue",
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
-        "frontend/src/posapp/composables/useReportDashboardPayload.ts"
+        "frontend/src/posapp/components/customer_display/CustomerDisplay.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2768,9 +2768,9 @@
       "consumer_file_count": 5,
       "consumer_examples": [
         "posawesome/posawesome/api/customers.py",
-        "posawesome/posawesome/api/items.py",
         "posawesome/posawesome/api/item_processing/alternates.py",
-        "posawesome/posawesome/api/item_processing/price.py"
+        "posawesome/posawesome/api/item_processing/price.py",
+        "posawesome/posawesome/api/items.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3037,9 +3037,9 @@
       "consumer_file_count": 85,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
-        "frontend/src/posapp/router/index.ts",
-        "frontend/src/posapp/services/exchangeReceiptPrint.ts",
-        "frontend/src/posapp/services/rawDocumentPrint.ts"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/Payments.vue",
+        "frontend/src/posapp/components/pos/closing/PaymentReconciliation.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3071,8 +3071,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/components/pos_pay/PayTotalsSidebar.vue",
         "frontend/src/posapp/components/pos/shell/PayView.vue",
+        "frontend/src/posapp/components/pos_pay/PayTotalsSidebar.vue",
         "posawesome/posawesome/api/payment_processing/processor.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -3274,9 +3274,9 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
+        "frontend/src/posapp/components/pos/shell/PayView.vue",
         "frontend/src/posapp/components/pos_pay/PayInvoicesTable.vue",
         "frontend/src/posapp/components/pos_pay/PayUnallocatedTable.vue",
-        "frontend/src/posapp/components/pos/shell/PayView.vue",
         "frontend/src/posapp/composables/pos/payments/usePosPayData.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -3376,10 +3376,10 @@
       "logical_group": "",
       "consumer_file_count": 11,
       "consumer_examples": [
-        "frontend/src/posapp/utils/cashTender.ts",
         "frontend/src/posapp/components/pos/purchase/PurchasePaymentDialog.vue",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
-        "posawesome/posawesome/api/dashboard.py"
+        "frontend/src/posapp/utils/cashTender.ts",
+        "posawesome/posawesome/api/cash_movement/service.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3811,9 +3811,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "posawesome/posawesome/api/pos_profile.js",
         "posawesome/posawesome/api/cash_movement/service.py",
-        "posawesome/posawesome/api/cash_movement/validation.py"
+        "posawesome/posawesome/api/cash_movement/validation.py",
+        "posawesome/posawesome/api/pos_profile.js"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3845,9 +3845,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "posawesome/posawesome/api/pos_profile.js",
         "posawesome/posawesome/api/cash_movement/service.py",
-        "posawesome/posawesome/api/cash_movement/validation.py"
+        "posawesome/posawesome/api/cash_movement/validation.py",
+        "posawesome/posawesome/api/pos_profile.js"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3880,9 +3880,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "posawesome/posawesome/api/pos_profile.js",
         "posawesome/posawesome/api/cash_movement/service.py",
-        "posawesome/posawesome/api/cash_movement/validation.py"
+        "posawesome/posawesome/api/cash_movement/validation.py",
+        "posawesome/posawesome/api/pos_profile.js"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3949,9 +3949,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "posawesome/posawesome/api/pos_profile.js",
         "posawesome/posawesome/api/cash_movement/service.py",
-        "posawesome/posawesome/api/cash_movement/validation.py"
+        "posawesome/posawesome/api/cash_movement/validation.py",
+        "posawesome/posawesome/api/pos_profile.js"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -3983,9 +3983,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
+        "posawesome/posawesome/api/cash_movement/validation.py",
         "posawesome/posawesome/api/gift_cards.py",
-        "posawesome/posawesome/api/pos_profile.js",
-        "posawesome/posawesome/api/cash_movement/validation.py"
+        "posawesome/posawesome/api/pos_profile.js"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4152,8 +4152,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/utils/scaleBarcode.ts",
         "frontend/src/posapp/composables/pos/items/useScaleBarcodeSettings.ts",
+        "frontend/src/posapp/utils/scaleBarcode.ts",
         "posawesome/posawesome/api/item_processing/barcode.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -4186,10 +4186,10 @@
       "logical_group": "",
       "consumer_file_count": 31,
       "consumer_examples": [
-        "frontend/src/posapp/composables/useReportFormatters.ts",
-        "frontend/src/posapp/services/rawDocumentPrint.ts",
-        "frontend/src/posapp/utils/cartRecovery.ts",
-        "frontend/src/posapp/utils/scaleBarcode.ts"
+        "frontend/src/posapp/components/pos/closing/PaymentReconciliation.vue",
+        "frontend/src/posapp/components/pos/invoice/DeliveryCharges.vue",
+        "frontend/src/posapp/components/pos/invoice/InvoiceSummary.vue",
+        "frontend/src/posapp/components/pos/invoice/ItemsTableExpandedRow.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4221,8 +4221,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/utils/scaleBarcode.ts",
         "frontend/src/posapp/composables/pos/items/useScaleBarcodeSettings.ts",
+        "frontend/src/posapp/utils/scaleBarcode.ts",
         "posawesome/posawesome/api/item_processing/barcode.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -4487,10 +4487,10 @@
       "logical_group": "",
       "consumer_file_count": 14,
       "consumer_examples": [
-        "frontend/src/posapp/utils/stock.ts",
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
         "frontend/src/posapp/components/pos/invoice_utils/server.ts",
-        "frontend/src/posapp/components/pos/invoice_utils/stock.ts"
+        "frontend/src/posapp/components/pos/invoice_utils/stock.ts",
+        "frontend/src/posapp/composables/pos/invoice/useInvoiceItems.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4523,10 +4523,10 @@
       "logical_group": "",
       "consumer_file_count": 50,
       "consumer_examples": [
-        "frontend/src/posapp/services/dashboardService.ts",
-        "frontend/src/posapp/services/exchangeReceiptPrint.ts",
-        "frontend/src/posapp/services/itemService.ts",
-        "frontend/src/posapp/services/rawDocumentPrint.ts"
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/components/pos/invoice/ItemsTableExpandedRow.vue",
+        "frontend/src/posapp/components/pos/invoice/RetailCartList.vue",
+        "frontend/src/posapp/components/pos/invoice_utils/dialogs.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4621,10 +4621,10 @@
       "logical_group": "",
       "consumer_file_count": 17,
       "consumer_examples": [
+        "frontend/src/posapp/components/pos/items/ItemQuickEditDialog.vue",
+        "frontend/src/posapp/composables/pos/items/store/useItemsSync.ts",
         "frontend/src/posapp/services/itemService.ts",
-        "frontend/src/posapp/stores/itemsStore.ts",
-        "frontend/src/posapp/stores/offlineSyncStore.ts",
-        "frontend/src/posapp/utils/bootstrapWarnings.ts"
+        "frontend/src/posapp/stores/items/loadItemsRequest.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4691,8 +4691,8 @@
       "consumer_examples": [
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
         "frontend/src/posapp/components/pos/invoice_utils/validation.ts",
-        "frontend/src/posapp/composables/pos/items/useItemAddition.ts",
-        "frontend/src/posapp/composables/pos/items/addition/useItemBatchSerial.ts"
+        "frontend/src/posapp/composables/pos/items/addition/useItemBatchSerial.ts",
+        "frontend/src/posapp/composables/pos/items/addition/useItemCreation.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4724,10 +4724,10 @@
       "logical_group": "",
       "consumer_file_count": 9,
       "consumer_examples": [
-        "frontend/src/posapp/utils/stock.ts",
         "frontend/src/posapp/components/pos/invoice_utils/server.ts",
         "frontend/src/posapp/components/pos/invoice_utils/stock.ts",
-        "frontend/src/posapp/components/pos/items/ItemsSelector.vue"
+        "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
+        "frontend/src/posapp/components/pos/shell/Pos.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4792,8 +4792,8 @@
       "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/utils/stock.ts",
-        "posawesome/posawesome/api/items.py",
-        "posawesome/posawesome/api/item_processing/search.py"
+        "posawesome/posawesome/api/item_processing/search.py",
+        "posawesome/posawesome/api/items.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4859,9 +4859,9 @@
       "consumer_file_count": 5,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
-        "posawesome/posawesome/api/items.py",
-        "posawesome/posawesome/api/pos_access.py",
-        "posawesome/posawesome/api/item_processing/alternates.py"
+        "posawesome/posawesome/api/item_processing/alternates.py",
+        "posawesome/posawesome/api/item_processing/search.py",
+        "posawesome/posawesome/api/items.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -4893,8 +4893,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/composables/pos/items/useScanProcessor.ts",
         "frontend/src/posapp/composables/pos/items/store/useItemsSearch.ts",
+        "frontend/src/posapp/composables/pos/items/useScanProcessor.ts",
         "posawesome/posawesome/api/item_processing/search.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -4927,8 +4927,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/composables/pos/items/useScanProcessor.ts",
         "frontend/src/posapp/composables/pos/items/store/useItemsSearch.ts",
+        "frontend/src/posapp/composables/pos/items/useScanProcessor.ts",
         "posawesome/posawesome/api/item_processing/search.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -4961,10 +4961,10 @@
       "logical_group": "",
       "consumer_file_count": 4,
       "consumer_examples": [
-        "posawesome/posawesome/api/items.py",
-        "posawesome/posawesome/api/pos_access.py",
         "posawesome/posawesome/api/item_processing/alternates.py",
-        "posawesome/posawesome/api/item_processing/search.py"
+        "posawesome/posawesome/api/item_processing/search.py",
+        "posawesome/posawesome/api/items.py",
+        "posawesome/posawesome/api/pos_access.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -5065,9 +5065,9 @@
       "consumer_file_count": 69,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
-        "frontend/src/posapp/composables/useReportDashboardTabs.ts",
-        "frontend/src/posapp/services/dashboardService.ts",
-        "frontend/src/posapp/services/exportService.ts"
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/components/pos/invoice/BatchSerialSelectionDialog.vue",
+        "frontend/src/posapp/components/pos/invoice/ItemsTableExpandedRow.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -5198,9 +5198,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/stores/itemsStore.ts",
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
-        "frontend/src/posapp/composables/pos/items/useItemsSelectorSettings.ts"
+        "frontend/src/posapp/composables/pos/items/useItemsSelectorSettings.ts",
+        "frontend/src/posapp/stores/itemsStore.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -5396,9 +5396,9 @@
       "logical_group": "",
       "consumer_file_count": 4,
       "consumer_examples": [
-        "frontend/src/posapp/stores/itemsStore.ts",
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
         "frontend/src/posapp/composables/pos/items/useItemsSelectorSearch.ts",
+        "frontend/src/posapp/stores/itemsStore.ts",
         "posawesome/posawesome/api/item_processing/search.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -5560,8 +5560,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/services/invoiceService.ts",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
+        "frontend/src/posapp/services/invoiceService.ts",
         "posawesome/posawesome/api/invoice_processing/creation.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -5954,9 +5954,9 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/services/offlineReceiptPrint.ts",
         "frontend/src/posapp/components/pos/invoice/InvoiceActionButtons.vue",
-        "frontend/src/posapp/composables/pos/invoice/useInvoicePrinting.ts"
+        "frontend/src/posapp/composables/pos/invoice/useInvoicePrinting.ts",
+        "frontend/src/posapp/services/offlineReceiptPrint.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -6086,9 +6086,9 @@
       "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
-        "frontend/src/posapp/utils/customerDisplay.ts",
         "frontend/src/posapp/components/navbar/NavbarMenu.vue",
-        "frontend/src/posapp/components/pos/invoice/InvoiceActionButtons.vue"
+        "frontend/src/posapp/components/pos/invoice/InvoiceActionButtons.vue",
+        "frontend/src/posapp/utils/customerDisplay.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -6152,10 +6152,10 @@
       "logical_group": "",
       "consumer_file_count": 4,
       "consumer_examples": [
-        "frontend/src/posapp/services/exchangeReceiptPrint.ts",
-        "frontend/src/posapp/services/offlineReceiptPrint.ts",
         "frontend/src/posapp/composables/core/useLastInvoicePrinting.ts",
-        "frontend/src/posapp/composables/pos/payments/usePaymentPrinting.ts"
+        "frontend/src/posapp/composables/pos/payments/usePaymentPrinting.ts",
+        "frontend/src/posapp/services/exchangeReceiptPrint.ts",
+        "frontend/src/posapp/services/offlineReceiptPrint.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -6220,10 +6220,10 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
+        "frontend/src/posapp/components/navbar/QzTrayDialog.vue",
         "frontend/src/posapp/services/exchangeReceiptPrint.ts",
         "frontend/src/posapp/services/offlineReceiptPrint.ts",
-        "frontend/src/posapp/services/qzTray.ts",
-        "frontend/src/posapp/services/rawDocumentPrint.ts"
+        "frontend/src/posapp/services/qzTray.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -6386,10 +6386,10 @@
       "logical_group": "",
       "consumer_file_count": 13,
       "consumer_examples": [
-        "frontend/src/posapp/plugins/print.ts",
-        "frontend/src/posapp/services/qzTray.ts",
-        "frontend/src/posapp/utils/invoiceSharing.ts",
-        "frontend/src/posapp/utils/paymentPrintFormat.ts"
+        "frontend/src/posapp/components/pos/Invoice.vue",
+        "frontend/src/posapp/components/pos/Payments.vue",
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/components/pos/purchase/PurchaseOrders.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -6954,11 +6954,11 @@
       "status": "proposed",
       "ui_section": "Reports & Dashboard controls",
       "logical_group": "",
-      "consumer_file_count": 7,
+      "consumer_file_count": 8,
       "consumer_examples": [
-        "frontend/src/posapp/utils/pharmacyItem.ts",
         "frontend/src/posapp/components/pos/items/ItemsSelector.vue",
         "frontend/src/posapp/components/pos/items/PharmacyItemSearchTable.vue",
+        "frontend/src/posapp/utils/pharmacyItem.ts",
         "posawesome/posawesome/api/document_item_previews.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -7182,8 +7182,8 @@
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
-        "posawesome/posawesome/api/exchange.py",
-        "posawesome/posawesome/api/gift_cards.py"
+        "posawesome/posawesome/api/cash_movement/posting.py",
+        "posawesome/posawesome/api/cash_movement/service.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7216,8 +7216,8 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
-        "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue",
         "frontend/src/posapp/components/pos/dialogs/customer/UpdateCustomer.vue",
+        "frontend/src/posapp/components/pos/payments/PaymentAdditionalInfo.vue",
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/customers.py"
       ],
@@ -7283,8 +7283,8 @@
       "logical_group": "",
       "consumer_file_count": 5,
       "consumer_examples": [
-        "posawesome/posawesome/api/gift_cards.py",
         "posawesome/posawesome/api/cash_movement/validation.py",
+        "posawesome/posawesome/api/gift_cards.py",
         "posawesome/posawesome/api/invoice_processing/creation.py",
         "posawesome/posawesome/api/invoice_processing/payment.py"
       ],
@@ -7319,10 +7319,10 @@
       "logical_group": "",
       "consumer_file_count": 27,
       "consumer_examples": [
-        "frontend/src/posapp/utils/currencyConversion.ts",
-        "frontend/src/posapp/utils/erpnextCurrency.ts",
         "frontend/src/posapp/components/pos/Payments.vue",
-        "frontend/src/posapp/components/pos/invoice_utils/document.ts"
+        "frontend/src/posapp/components/pos/invoice_utils/document.ts",
+        "frontend/src/posapp/components/pos/purchase/PurchaseOrders.vue",
+        "frontend/src/posapp/components/pos/shell/PayView.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7357,8 +7357,8 @@
       "consumer_examples": [
         "frontend/src/posapp/components/pos/cash/CashMovementForm.vue",
         "frontend/src/posapp/composables/pos/cash/useCashMovementValidation.ts",
-        "posawesome/posawesome/api/pos_profile.js",
-        "posawesome/posawesome/api/cash_movement/service.py"
+        "posawesome/posawesome/api/cash_movement/service.py",
+        "posawesome/posawesome/api/cash_movement/validation.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7525,8 +7525,8 @@
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
-        "posawesome/posawesome/api/exchange.py",
-        "posawesome/posawesome/api/gift_cards.py"
+        "posawesome/posawesome/api/cash_movement/posting.py",
+        "posawesome/posawesome/api/cash_movement/service.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7559,10 +7559,10 @@
       "logical_group": "",
       "consumer_file_count": 13,
       "consumer_examples": [
-        "frontend/src/posapp/types/models.ts",
         "frontend/src/posapp/components/pos/cash/CashMovementForm.vue",
         "frontend/src/posapp/components/pos/cash/CashMovementView.vue",
-        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue"
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/composables/pos/cash/useCashMovement.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7595,8 +7595,8 @@
       "logical_group": "",
       "consumer_file_count": 3,
       "consumer_examples": [
-        "frontend/src/posapp/types/models.ts",
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
+        "frontend/src/posapp/types/models.ts",
         "posawesome/posawesome/api/submitted_invoice_edits.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -7761,9 +7761,9 @@
       "consumer_file_count": 4,
       "consumer_examples": [
         "posawesome/posawesome/api/item_fetchers.py",
+        "posawesome/posawesome/api/item_processing/alternates.py",
         "posawesome/posawesome/api/item_quick_edit.py",
-        "posawesome/posawesome/api/utilities.py",
-        "posawesome/posawesome/api/item_processing/alternates.py"
+        "posawesome/posawesome/api/utilities.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7796,9 +7796,9 @@
       "consumer_file_count": 5,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
-        "frontend/src/posapp/layouts/DefaultLayout.vue",
-        "frontend/src/posapp/workers/itemWorker.js",
-        "frontend/src/posapp/components/navbar/NavbarSettingsPanel.vue"
+        "frontend/src/posapp/components/navbar/NavbarSettingsPanel.vue",
+        "frontend/src/posapp/components/navbar/OfflineStatusPanel.vue",
+        "frontend/src/posapp/layouts/DefaultLayout.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },

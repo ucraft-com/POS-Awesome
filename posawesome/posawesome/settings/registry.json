@@ -1,0 +1,2022 @@
+{
+  "schema_version": 1,
+  "categories": {
+    "general": "General & Branding",
+    "layout": "Layout & Appearance",
+    "sales": "Sales & Pricing",
+    "returns": "Returns & Orders",
+    "customers": "Customers & Credit",
+    "payments": "Payments & Currency",
+    "cash": "Cash Management",
+    "stock": "Stock & Barcode",
+    "catalog": "Catalog & Performance",
+    "offline": "Offline & Recovery",
+    "purchasing": "Purchasing & Delivery",
+    "printing": "Printing & Displays",
+    "staff": "Staff & Shifts",
+    "giftcards": "Gift Cards",
+    "reports": "Reports & Dashboard",
+    "accounting": "Accounting & Taxes",
+    "tools": "Tools & Diagnostics"
+  },
+  "fields": [
+    {
+      "id": "POS Profile.company",
+      "field": "company",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.company_address",
+      "field": "company_address",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.country",
+      "field": "country",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.disabled",
+      "field": "disabled",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_brand_logo",
+      "field": "posa_brand_logo",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_brand_name",
+      "field": "posa_brand_name",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_brand_short_name",
+      "field": "posa_brand_short_name",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_default_country",
+      "field": "posa_default_country",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_custom_branding",
+      "field": "posa_enable_custom_branding",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_language",
+      "field": "posa_language",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.posa_ui_template",
+      "field": "posa_ui_template",
+      "category": "general",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "General & Branding controls"
+    },
+    {
+      "id": "POS Profile.action_on_new_invoice",
+      "field": "action_on_new_invoice",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.auto_add_item_to_cart",
+      "field": "auto_add_item_to_cart",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.hide_images",
+      "field": "hide_images",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_decimal_precision",
+      "field": "posa_decimal_precision",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_default_card_view",
+      "field": "posa_default_card_view",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_display_additional_notes",
+      "field": "posa_display_additional_notes",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_display_discount_amount",
+      "field": "posa_display_discount_amount",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_display_discount_percentage",
+      "field": "posa_display_discount_percentage",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_display_item_code",
+      "field": "posa_display_item_code",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_focus_cart_qty_after_item_add",
+      "field": "posa_focus_cart_qty_after_item_add",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_input_qty",
+      "field": "posa_input_qty",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Profile.posa_new_line",
+      "field": "posa_new_line",
+      "category": "layout",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Layout & Appearance controls"
+    },
+    {
+      "id": "POS Settings.invoice_fields",
+      "field": "invoice_fields",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Settings.invoice_type",
+      "field": "invoice_type",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "invoice_document_type",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Settings.pos_search_fields",
+      "field": "pos_search_fields",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Settings.post_change_gl_entries",
+      "field": "post_change_gl_entries",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "Selling Settings.customer_group",
+      "field": "customer_group",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "Selling Settings",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "Selling Settings.selling_price_list",
+      "field": "selling_price_list",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "Selling Settings",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "Selling Settings.territory",
+      "field": "territory",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "Selling Settings",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "Selling Settings.validate_selling_price",
+      "field": "validate_selling_price",
+      "category": "sales",
+      "scope": "app",
+      "source_doctype": "Selling Settings",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.allow_discount_change",
+      "field": "allow_discount_change",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "discount_editing",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.allow_rate_change",
+      "field": "allow_rate_change",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "rate_editing",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.apply_discount_on",
+      "field": "apply_discount_on",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.create_pos_invoice_instead_of_sales_invoice",
+      "field": "create_pos_invoice_instead_of_sales_invoice",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "invoice_document_type",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.currency",
+      "field": "currency",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.disable_rounded_total",
+      "field": "disable_rounded_total",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.ignore_pricing_rule",
+      "field": "ignore_pricing_rule",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_allow_change_posting_date",
+      "field": "posa_allow_change_posting_date",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_allow_line_item_name_override",
+      "field": "posa_allow_line_item_name_override",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_allow_price_list_rate_change",
+      "field": "posa_allow_price_list_rate_change",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.posa_allow_user_to_edit_additional_discount",
+      "field": "posa_allow_user_to_edit_additional_discount",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.posa_allow_user_to_edit_item_discount",
+      "field": "posa_allow_user_to_edit_item_discount",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "discount_editing",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.posa_allow_user_to_edit_rate",
+      "field": "posa_allow_user_to_edit_rate",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "rate_editing",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.posa_allow_zero_rated_items",
+      "field": "posa_allow_zero_rated_items",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_allowed_selling_price_lists",
+      "field": "posa_allowed_selling_price_lists",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.posa_apply_customer_discount",
+      "field": "posa_apply_customer_discount",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.posa_below_cost_action",
+      "field": "posa_below_cost_action",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cost protection"
+    },
+    {
+      "id": "POS Profile.posa_display_authorization_code",
+      "field": "posa_display_authorization_code",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_enable_below_cost_guard",
+      "field": "posa_enable_below_cost_guard",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cost protection"
+    },
+    {
+      "id": "POS Profile.posa_enable_price_list_dropdown",
+      "field": "posa_enable_price_list_dropdown",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.posa_force_price_from_customer_price_list",
+      "field": "posa_force_price_from_customer_price_list",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.posa_max_discount_allowed",
+      "field": "posa_max_discount_allowed",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.posa_minimum_margin_percentage",
+      "field": "posa_minimum_margin_percentage",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cost protection"
+    },
+    {
+      "id": "POS Profile.posa_missing_cost_action",
+      "field": "posa_missing_cost_action",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cost protection"
+    },
+    {
+      "id": "POS Profile.posa_tax_inclusive",
+      "field": "posa_tax_inclusive",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.posa_use_percentage_discount",
+      "field": "posa_use_percentage_discount",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Discounts"
+    },
+    {
+      "id": "POS Profile.selling_price_list",
+      "field": "selling_price_list",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Price lists & rates"
+    },
+    {
+      "id": "POS Profile.tax_category",
+      "field": "tax_category",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Profile.taxes_and_charges",
+      "field": "taxes_and_charges",
+      "category": "sales",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Invoice options"
+    },
+    {
+      "id": "POS Settings.posa_enable_return_validity",
+      "field": "posa_enable_return_validity",
+      "category": "returns",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "return_validity",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Settings.posa_return_validity_days",
+      "field": "posa_return_validity_days",
+      "category": "returns",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "return_validity",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.custom_allow_create_quotation",
+      "field": "custom_allow_create_quotation",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.custom_allow_select_sales_order",
+      "field": "custom_allow_select_sales_order",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_free_batch_return",
+      "field": "posa_allow_free_batch_return",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_item_exchange",
+      "field": "posa_allow_item_exchange",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_return",
+      "field": "posa_allow_return",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_return_without_invoice",
+      "field": "posa_allow_return_without_invoice",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_sales_order",
+      "field": "posa_allow_sales_order",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_create_only_sales_order",
+      "field": "posa_create_only_sales_order",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_default_sales_order",
+      "field": "posa_default_sales_order",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_return_validity",
+      "field": "posa_enable_return_validity",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "return_validity",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.posa_return_validity_days",
+      "field": "posa_return_validity_days",
+      "category": "returns",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "return_validity",
+      "ui_section": "Returns & Orders controls"
+    },
+    {
+      "id": "POS Profile.customer",
+      "field": "customer",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.customer_groups",
+      "field": "customer_groups",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_credit_sale",
+      "field": "posa_allow_credit_sale",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_customer_purchase_order",
+      "field": "posa_allow_customer_purchase_order",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_duplicate_customer_names",
+      "field": "posa_allow_duplicate_customer_names",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.posa_fetch_coupon",
+      "field": "posa_fetch_coupon",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Profile.posa_show_customer_balance",
+      "field": "posa_show_customer_balance",
+      "category": "customers",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Customers & Credit controls"
+    },
+    {
+      "id": "POS Payment Method.posa_default_payment_currency",
+      "field": "posa_default_payment_currency",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Payment Method",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.allow_partial_payment",
+      "field": "allow_partial_payment",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "partial_payment",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.payments",
+      "field": "payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_make_new_payments",
+      "field": "posa_allow_make_new_payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_manual_payment_exchange_rate",
+      "field": "posa_allow_manual_payment_exchange_rate",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_mpesa_reconcile_payments",
+      "field": "posa_allow_mpesa_reconcile_payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_multi_currency",
+      "field": "posa_allow_multi_currency",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_partial_payment",
+      "field": "posa_allow_partial_payment",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "partial_payment",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_payment_currency_selection",
+      "field": "posa_allow_payment_currency_selection",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_reconcile_payments",
+      "field": "posa_allow_reconcile_payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_write_off_change",
+      "field": "posa_allow_write_off_change",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allowed_currencies",
+      "field": "posa_allowed_currencies",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_cash_mode_of_payment",
+      "field": "posa_cash_mode_of_payment",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_default_payment_currency",
+      "field": "posa_default_payment_currency",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_multi_currency_change",
+      "field": "posa_enable_multi_currency_change",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_multi_currency_payments",
+      "field": "posa_enable_multi_currency_payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_use_pos_awesome_payments",
+      "field": "posa_use_pos_awesome_payments",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.set_grand_total_to_default_mop",
+      "field": "set_grand_total_to_default_mop",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.use_cashback",
+      "field": "use_cashback",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.use_customer_credit",
+      "field": "use_customer_credit",
+      "category": "payments",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Payments & Currency controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_cancel_submitted_cash_movement",
+      "field": "posa_allow_cancel_submitted_cash_movement",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_cash_deposit",
+      "field": "posa_allow_cash_deposit",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_delete_cancelled_cash_movement",
+      "field": "posa_allow_delete_cancelled_cash_movement",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_pos_expense",
+      "field": "posa_allow_pos_expense",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_source_account_override",
+      "field": "posa_allow_source_account_override",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allowed_expense_accounts",
+      "field": "posa_allowed_expense_accounts",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_allowed_source_accounts",
+      "field": "posa_allowed_source_accounts",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_back_office_cash_account",
+      "field": "posa_back_office_cash_account",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_cash_movement_max_amount",
+      "field": "posa_cash_movement_max_amount",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_default_expense_account",
+      "field": "posa_default_expense_account",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_default_source_account",
+      "field": "posa_default_source_account",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_cash_movement",
+      "field": "posa_enable_cash_movement",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "POS Profile.posa_require_cash_movement_remarks",
+      "field": "posa_require_cash_movement_remarks",
+      "category": "cash",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Cash Management controls"
+    },
+    {
+      "id": "Scale Barcode Settings.item_code_starting_digit",
+      "field": "item_code_starting_digit",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.item_code_total_digits",
+      "field": "item_code_total_digits",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.no_of_prefix_characters",
+      "field": "no_of_prefix_characters",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.prefix",
+      "field": "prefix",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.prefix_included_or_not",
+      "field": "prefix_included_or_not",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.price_decimals",
+      "field": "price_decimals",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.price_included_in_barcode_or_not",
+      "field": "price_included_in_barcode_or_not",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.price_starting_digit",
+      "field": "price_starting_digit",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.price_total_digit",
+      "field": "price_total_digit",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.weight_decimals",
+      "field": "weight_decimals",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.weight_starting_digit",
+      "field": "weight_starting_digit",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Scale Barcode Settings.weight_total_digits",
+      "field": "weight_total_digits",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Scale Barcode Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Stock Settings.allow_negative_stock",
+      "field": "allow_negative_stock",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Stock Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Stock Settings.stock_uom",
+      "field": "stock_uom",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Stock Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "Stock Settings.valuation_method",
+      "field": "valuation_method",
+      "category": "stock",
+      "scope": "app",
+      "source_doctype": "Stock Settings",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.hide_unavailable_items",
+      "field": "hide_unavailable_items",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "unavailable_item_visibility",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.item_groups",
+      "field": "item_groups",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_item_quick_edit",
+      "field": "posa_allow_item_quick_edit",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_auto_set_batch",
+      "field": "posa_auto_set_batch",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_block_sale_beyond_available_qty",
+      "field": "posa_block_sale_beyond_available_qty",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_camera_scan_type",
+      "field": "posa_camera_scan_type",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_display_items_in_stock",
+      "field": "posa_display_items_in_stock",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "unavailable_item_visibility",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_camera_scanning",
+      "field": "posa_enable_camera_scanning",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_hide_variants_items",
+      "field": "posa_hide_variants_items",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_search_batch_no",
+      "field": "posa_search_batch_no",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_search_serial_no",
+      "field": "posa_search_serial_no",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_show_template_items",
+      "field": "posa_show_template_items",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.update_stock",
+      "field": "update_stock",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.validate_stock_on_save",
+      "field": "validate_stock_on_save",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.warehouse",
+      "field": "warehouse",
+      "category": "stock",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Stock & Barcode controls"
+    },
+    {
+      "id": "POS Profile.posa_fast_counter_mode",
+      "field": "posa_fast_counter_mode",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_fast_counter_positive_stock_only",
+      "field": "posa_fast_counter_positive_stock_only",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_force_reload_items",
+      "field": "posa_force_reload_items",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_force_server_items",
+      "field": "posa_force_server_items",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_hot_catalog_limit",
+      "field": "posa_hot_catalog_limit",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_search_limit",
+      "field": "posa_search_limit",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_server_cache_duration",
+      "field": "posa_server_cache_duration",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_smart_reload_mode",
+      "field": "posa_smart_reload_mode",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_use_server_cache",
+      "field": "posa_use_server_cache",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.pose_use_limit_search",
+      "field": "pose_use_limit_search",
+      "category": "catalog",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Catalog & Performance controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_delete",
+      "field": "posa_allow_delete",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_delete_offline_invoice",
+      "field": "posa_allow_delete_offline_invoice",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_offline_customer_credit",
+      "field": "posa_allow_offline_customer_credit",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_offline_sale_without_stock_verification",
+      "field": "posa_allow_offline_sale_without_stock_verification",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_submissions_in_background_job",
+      "field": "posa_allow_submissions_in_background_job",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_local_storage",
+      "field": "posa_local_storage",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_offline_cache_max_age_hours",
+      "field": "posa_offline_cache_max_age_hours",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_offline_cashier_access_hours",
+      "field": "posa_offline_cashier_access_hours",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_offline_stale_cache_action",
+      "field": "posa_offline_stale_cache_action",
+      "category": "offline",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Offline & Recovery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_create_purchase_items",
+      "field": "posa_allow_create_purchase_items",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_create_purchase_suppliers",
+      "field": "posa_allow_create_purchase_suppliers",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_purchase_order",
+      "field": "posa_allow_purchase_order",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_purchase_receipt",
+      "field": "posa_allow_purchase_receipt",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.posa_auto_set_delivery_charges",
+      "field": "posa_auto_set_delivery_charges",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.posa_use_delivery_charges",
+      "field": "posa_use_delivery_charges",
+      "category": "purchasing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Purchasing & Delivery controls"
+    },
+    {
+      "id": "POS Profile.letter_head",
+      "field": "letter_head",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_print_draft_invoices",
+      "field": "posa_allow_print_draft_invoices",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_print_last_invoice",
+      "field": "posa_allow_print_last_invoice",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_select_print_format_in_payments",
+      "field": "posa_allow_select_print_format_in_payments",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_auto_open_customer_display",
+      "field": "posa_auto_open_customer_display",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_customer_display",
+      "field": "posa_enable_customer_display",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_print_audit",
+      "field": "posa_enable_print_audit",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_open_print_in_new_tab",
+      "field": "posa_open_print_in_new_tab",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_print_format_rules",
+      "field": "posa_print_format_rules",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_qz_printer_name",
+      "field": "posa_qz_printer_name",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_raw_print_width",
+      "field": "posa_raw_print_width",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_raw_printing",
+      "field": "posa_raw_printing",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_show_custom_name_marker_on_print",
+      "field": "posa_show_custom_name_marker_on_print",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.posa_silent_print",
+      "field": "posa_silent_print",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.print_format",
+      "field": "print_format",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.print_receipt_on_order_complete",
+      "field": "print_receipt_on_order_complete",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.select_print_heading",
+      "field": "select_print_heading",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.tc_name",
+      "field": "tc_name",
+      "category": "printing",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Printing & Displays controls"
+    },
+    {
+      "id": "POS Profile.applicable_for_users",
+      "field": "applicable_for_users",
+      "category": "staff",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Staff & Shifts controls"
+    },
+    {
+      "id": "POS Profile.hide_expected_amount",
+      "field": "hide_expected_amount",
+      "category": "staff",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Staff & Shifts controls"
+    },
+    {
+      "id": "POS Profile.posa_hide_closing_shift",
+      "field": "posa_hide_closing_shift",
+      "category": "staff",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Staff & Shifts controls"
+    },
+    {
+      "id": "POS Profile.posa_sales_persons",
+      "field": "posa_sales_persons",
+      "category": "staff",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Staff & Shifts controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_supervisor_manage_gift_cards",
+      "field": "posa_allow_supervisor_manage_gift_cards",
+      "category": "giftcards",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Gift Cards controls"
+    },
+    {
+      "id": "POS Profile.posa_gift_card_liability_account",
+      "field": "posa_gift_card_liability_account",
+      "category": "giftcards",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Gift Cards controls"
+    },
+    {
+      "id": "POS Profile.posa_use_gift_cards",
+      "field": "posa_use_gift_cards",
+      "category": "giftcards",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Gift Cards controls"
+    },
+    {
+      "id": "POS Settings.posa_dashboard_default_scope",
+      "field": "posa_dashboard_default_scope",
+      "category": "reports",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Settings.posa_dashboard_low_stock_alert_threshold",
+      "field": "posa_dashboard_low_stock_alert_threshold",
+      "category": "reports",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Settings.posa_enable_awesome_dashboard_global",
+      "field": "posa_enable_awesome_dashboard_global",
+      "category": "reports",
+      "scope": "app",
+      "source_doctype": "POS Settings",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.posa_allow_company_dashboard_scope",
+      "field": "posa_allow_company_dashboard_scope",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.posa_enable_awesome_dashboard",
+      "field": "posa_enable_awesome_dashboard",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.posa_low_stock_alert_threshold",
+      "field": "posa_low_stock_alert_threshold",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.project",
+      "field": "project",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.utm_campaign",
+      "field": "utm_campaign",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.utm_medium",
+      "field": "utm_medium",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "POS Profile.utm_source",
+      "field": "utm_source",
+      "category": "reports",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Reports & Dashboard controls"
+    },
+    {
+      "id": "Accounts Settings.add_taxes_from_item_tax_template",
+      "field": "add_taxes_from_item_tax_template",
+      "category": "accounting",
+      "scope": "app",
+      "source_doctype": "Accounts Settings",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Accounts Settings.automatically_fetch_payment_terms",
+      "field": "automatically_fetch_payment_terms",
+      "category": "accounting",
+      "scope": "app",
+      "source_doctype": "Accounts Settings",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Accounts Settings.credit_controller",
+      "field": "credit_controller",
+      "category": "accounting",
+      "scope": "app",
+      "source_doctype": "Accounts Settings",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.cost_center",
+      "field": "cost_center",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.country",
+      "field": "country",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_bank_account",
+      "field": "default_bank_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_cash_account",
+      "field": "default_cash_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_currency",
+      "field": "default_currency",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_expense_account",
+      "field": "default_expense_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_income_account",
+      "field": "default_income_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_payable_account",
+      "field": "default_payable_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "Company.default_receivable_account",
+      "field": "default_receivable_account",
+      "category": "accounting",
+      "scope": "company",
+      "source_doctype": "Company",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.account_for_change_amount",
+      "field": "account_for_change_amount",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.cost_center",
+      "field": "cost_center",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.expense_account",
+      "field": "expense_account",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.income_account",
+      "field": "income_account",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.write_off_account",
+      "field": "write_off_account",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.write_off_cost_center",
+      "field": "write_off_cost_center",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    },
+    {
+      "id": "POS Profile.write_off_limit",
+      "field": "write_off_limit",
+      "category": "accounting",
+      "scope": "setup",
+      "source_doctype": "POS Profile",
+      "logical_group": "",
+      "ui_section": "Accounting & Taxes controls"
+    }
+  ]
+}

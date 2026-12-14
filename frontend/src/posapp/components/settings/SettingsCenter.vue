@@ -1,0 +1,505 @@
+<template>
+	<div class="settings-center">
+		<header class="settings-header">
+			<div>
+				<p class="eyebrow">{{ __("POS Awesome / Administration") }}</p>
+				<h1>{{ __("Settings Center") }}</h1>
+			</div>
+			<a href="/app/pos-awesome">{{ __("Workspace") }} ↗</a>
+		</header>
+		<div class="settings-context">
+			<label
+				>{{ __("Company")
+				}}<select
+					v-model="company"
+					aria-label="Company"
+					:disabled="busy || !online"
+					@change="selectCompany"
+				>
+					<option v-for="item in companies" :key="item">{{ item }}</option>
+				</select></label
+			>
+			<label
+				>{{ __("Selling setup")
+				}}<select
+					v-model="profileName"
+					aria-label="Selling setup"
+					:disabled="busy || !online"
+					@change="loadSettings"
+				>
+					<option v-for="profile in companyProfiles" :key="profile.name">{{ profile.name }}</option>
+				</select></label
+			>
+			<label
+				>{{ __("Settings scope")
+				}}<select v-model="scope" aria-label="Settings scope">
+					<option value="all">{{ __("All scopes") }}</option>
+					<option value="setup">{{ __("Selling setup") }}</option>
+					<option value="company">{{ __("Company") }}</option>
+					<option value="app">{{ __("App / site") }}</option>
+				</select></label
+			>
+			<button type="button" :disabled="busy || !online" @click="loadContext">
+				{{ __("Refresh settings") }}
+			</button>
+		</div>
+		<p v-if="!online" class="settings-notice" role="status">
+			{{ __("Connect to the server to view current settings. No cached configuration is shown here.") }}
+		</p>
+		<p v-else-if="error" class="settings-error" role="alert">{{ error }}</p>
+		<p v-else-if="busy" class="settings-notice" role="status">{{ __("Loading authorized settings…") }}</p>
+		<p v-else-if="!profiles.length" class="settings-notice">
+			{{ __("No authorized selling setups are available.") }}
+		</p>
+		<template v-else-if="snapshot">
+			<div class="settings-notice">
+				{{
+					__(
+						"View current settings in one place. Changes currently use the original ERPNext forms; reviewed editing in this screen is coming next.",
+					)
+				}}
+			</div>
+			<div class="settings-body">
+				<nav class="settings-sidebar" :aria-label="__('Settings categories')">
+					<button
+						v-for="(label, key) in snapshot.categories"
+						:key="key"
+						type="button"
+						:aria-current="category === key ? 'page' : undefined"
+						@click="chooseCategory(String(key))"
+					>
+						{{ __(label) }}
+					</button>
+				</nav>
+				<main class="settings-main">
+					<div class="settings-filters">
+						<input
+							v-model="query"
+							type="search"
+							:placeholder="__('Find a setting')"
+							:aria-label="__('Search all settings')"
+						/><select
+							v-model="category"
+							class="settings-mobile-category"
+							:aria-label="__('Settings category')"
+							@change="query = ''"
+						>
+							<option v-for="(label, key) in snapshot.categories" :key="key" :value="key">
+								{{ __(label) }}
+							</option>
+						</select>
+					</div>
+					<h2>
+						{{ query ? __("Search results") : __(snapshot.categories[category] || "Settings") }}
+					</h2>
+					<p class="settings-count">{{ visible.length }} {{ __("settings") }}</p>
+					<section v-for="(rows, section) in sections" :key="section" class="settings-group">
+						<h3>{{ __(String(section)) }}</h3>
+						<article v-for="row in rows" :key="row.id" class="settings-row">
+							<div>
+								<h4>{{ row.label }}</h4>
+								<p v-if="row.description" class="settings-description">
+									{{ plainDescription(row.description) }}
+								</p>
+								<div class="settings-meta">
+									<span>{{ scopeLabel(row.scope) }}</span
+									><span>{{ row.source_doctype }}</span>
+								</div>
+							</div>
+							<div class="settings-value">
+								<pre v-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
+									settingValue(row)
+								}}</pre>
+								<span v-else>{{ __(settingValue(row)) }}</span
+								><a
+									v-if="settingsOwnerLink(row)"
+									:href="settingsOwnerLink(row)!"
+									target="_blank"
+									rel="noopener"
+									>{{
+										row.status === "rule_library"
+											? __("Manage rules")
+											: __("Open original form")
+									}}
+									↗</a
+								>
+							</div>
+						</article>
+					</section>
+					<p v-if="!visible.length" class="settings-notice">
+						{{ __("No settings in this scope. Try another category or search.") }}
+					</p>
+				</main>
+			</div>
+		</template>
+	</div>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import {
+	settingsService,
+	settingValue,
+	settingsOwnerLink,
+	type SettingsProfile,
+	type SettingsSnapshot,
+	type SettingEntry,
+} from "../../services/settingsService";
+const __ = (text: string) => (typeof window.__ === "function" ? window.__(text) : text);
+const online = ref(navigator.onLine);
+const busy = ref(false);
+const error = ref("");
+const profiles = ref<SettingsProfile[]>([]);
+const company = ref("");
+const profileName = ref("");
+const scope = ref("all");
+const category = ref("sales");
+const query = ref("");
+const snapshot = ref<SettingsSnapshot | null>(null);
+let request = 0;
+const companies = computed(() => [...new Set(profiles.value.map((p) => p.company))]);
+const companyProfiles = computed(() => profiles.value.filter((p) => p.company === company.value));
+const visible = computed(() => {
+	const search = query.value.trim().toLowerCase();
+	return (snapshot.value?.settings || []).filter(
+		(row) =>
+			(scope.value === "all" || scope.value === row.scope) &&
+			(search
+				? [
+						row.label,
+						row.field,
+						row.description || "",
+						snapshot.value?.categories[row.category] || "",
+					]
+						.join(" ")
+						.toLowerCase()
+						.includes(search)
+				: row.category === category.value),
+	);
+});
+const sections = computed(() =>
+	visible.value.reduce<Record<string, SettingEntry[]>>((groups, row) => {
+		(groups[row.ui_section] ||= []).push(row);
+		return groups;
+	}, {}),
+);
+function chooseCategory(key: string) {
+	category.value = key;
+	query.value = "";
+}
+function scopeLabel(key: string) {
+	return __(
+		({ setup: "Selling setup", app: "App / site", company: "Company" } as Record<string, string>)[key] ||
+			key,
+	);
+}
+function plainDescription(value: string) {
+	return value.replace(/<[^>]*>/g, " ");
+}
+function failure(err: unknown) {
+	return err instanceof Error ? err.message : __("Unable to load settings. Check permissions and retry.");
+}
+async function loadContext() {
+	const id = ++request;
+	snapshot.value = null;
+	error.value = "";
+	busy.value = true;
+	try {
+		const result = await settingsService.context();
+		if (id !== request || !online.value) return;
+		profiles.value = result.profiles;
+		if (!companies.value.includes(company.value)) company.value = companies.value[0] || "";
+		if (!companyProfiles.value.some((p) => p.name === profileName.value))
+			profileName.value = companyProfiles.value[0]?.name || "";
+		await loadSettings();
+	} catch (err) {
+		if (id === request) {
+			profiles.value = [];
+			error.value = failure(err);
+		}
+	} finally {
+		if (id === request) busy.value = false;
+	}
+}
+async function loadSettings() {
+	const id = ++request;
+	snapshot.value = null;
+	error.value = "";
+	busy.value = true;
+	const selected = companyProfiles.value.find((p) => p.name === profileName.value);
+	try {
+		if (!selected || !online.value) return;
+		const result = await settingsService.read(selected);
+		if (id === request && online.value) {
+			snapshot.value = result;
+			if (!(category.value in result.categories))
+				category.value = Object.keys(result.categories)[0] || "sales";
+		}
+	} catch (err) {
+		if (id === request) error.value = failure(err);
+	} finally {
+		if (id === request) busy.value = false;
+	}
+}
+function selectCompany() {
+	profileName.value = companyProfiles.value[0]?.name || "";
+	void loadSettings();
+}
+function networkChanged() {
+	online.value = navigator.onLine;
+	if (!online.value) {
+		++request;
+		snapshot.value = null;
+		busy.value = false;
+	} else void loadContext();
+}
+onMounted(() => {
+	window.addEventListener("online", networkChanged);
+	window.addEventListener("offline", networkChanged);
+	if (online.value) void loadContext();
+});
+onBeforeUnmount(() => {
+	++request;
+	window.removeEventListener("online", networkChanged);
+	window.removeEventListener("offline", networkChanged);
+});
+</script>
+
+<style scoped>
+.settings-center {
+	color: var(--pos-text-primary, #17212c);
+	background: var(--pos-bg-primary, #f6f7f9);
+	min-height: 100dvh;
+	width: 100%;
+	min-width: 0;
+}
+.settings-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 20px 24px;
+	background: var(--pos-bg-secondary, #fff);
+	border-bottom: 1px solid #ddd;
+}
+.eyebrow {
+	font-size: 12px;
+	margin: 0;
+	color: #647183;
+}
+h1 {
+	font-size: 24px;
+	margin: 0;
+}
+.settings-center a {
+	color: var(--pos-primary, #216797);
+	font-size: 12px;
+}
+.settings-context {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	padding: 16px 24px;
+	align-items: end;
+}
+.settings-context label {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	flex: 1 1 170px;
+	max-width: 300px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.settings-center select,
+.settings-center input,
+.settings-center button {
+	font: inherit;
+	min-width: 0;
+	max-width: 100%;
+	padding: 9px 12px;
+	border: 1px solid #d8dfe5;
+	border-radius: 8px;
+	background: var(--pos-bg-secondary, #fff);
+	color: inherit;
+}
+.settings-center button {
+	cursor: pointer;
+}
+.settings-center button:disabled {
+	opacity: 0.5;
+	cursor: wait;
+}
+.settings-notice,
+.settings-error {
+	margin: 12px 24px;
+	padding: 12px 16px;
+	background: #edf5fa;
+	color: #365d76;
+	border-radius: 8px;
+	font-size: 13px;
+}
+.settings-error {
+	background: #ffebee;
+	color: #9b2432;
+}
+.settings-body {
+	display: grid;
+	grid-template-columns: 225px minmax(0, 1fr);
+	gap: 0;
+	max-width: 1600px;
+	margin: auto;
+}
+.settings-sidebar {
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	align-self: start;
+}
+.settings-sidebar button {
+	text-align: start;
+	font-size: 12px;
+	border: 0;
+	background: transparent;
+}
+.settings-sidebar [aria-current="page"] {
+	background: #fff0de;
+	color: #8e520d;
+	font-weight: 700;
+}
+.settings-main {
+	min-width: 0;
+	padding: 12px 24px 32px;
+}
+.settings-filters {
+	display: flex;
+	gap: 10px;
+}
+.settings-filters input {
+	width: 100%;
+}
+.settings-mobile-category {
+	display: none;
+}
+.settings-main h2 {
+	font-size: 23px;
+	margin: 20px 0 3px;
+}
+.settings-count {
+	color: #647183;
+	font-size: 12px;
+}
+.settings-group {
+	background: var(--pos-bg-secondary, #fff);
+	border: 1px solid #dfe4e8;
+	border-radius: 12px;
+	overflow: hidden;
+	margin-top: 15px;
+}
+.settings-group h3 {
+	font-size: 13px;
+	padding: 15px 18px;
+	margin: 0;
+	border-bottom: 1px solid #e5e9ee;
+}
+.settings-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
+	gap: 20px;
+	padding: 16px 18px;
+	border-bottom: 1px solid #edf0f3;
+	align-items: center;
+}
+.settings-row:last-child {
+	border: 0;
+}
+.settings-row h4 {
+	font-size: 13px;
+	margin: 0 0 5px;
+	overflow-wrap: anywhere;
+}
+.settings-description {
+	font-size: 12px;
+	margin: 0 0 8px;
+	color: #647183;
+	overflow-wrap: anywhere;
+}
+.settings-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	font-size: 10px;
+	color: #647183;
+}
+.settings-meta span:first-child {
+	background: #fff0de;
+	color: #8e520d;
+	padding: 2px 6px;
+	border-radius: 4px;
+}
+.settings-value {
+	min-width: 0;
+	text-align: end;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+.settings-value pre {
+	font: 11px/1.5 monospace;
+	max-height: 200px;
+	overflow: auto;
+	text-align: start;
+	background: var(--pos-bg-primary, #f6f7f9);
+	padding: 8px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.settings-center :focus-visible {
+	outline: 3px solid #8ac6ff;
+	outline-offset: 2px;
+}
+@media (max-width: 700px) {
+	.settings-header,
+	.settings-context {
+		padding: 14px;
+	}
+	.settings-context label {
+		max-width: none;
+		flex-basis: 140px;
+	}
+	.settings-notice,
+	.settings-error {
+		margin: 12px 14px;
+	}
+	.settings-body {
+		display: block;
+	}
+	.settings-sidebar {
+		display: none;
+	}
+	.settings-mobile-category {
+		display: block;
+		width: 100%;
+	}
+	.settings-filters {
+		flex-wrap: wrap;
+	}
+	.settings-main {
+		padding: 12px 14px;
+	}
+	.settings-row {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 110px);
+		gap: 12px;
+		padding: 13px;
+	}
+	.settings-header a {
+		max-width: 110px;
+	}
+	.settings-value {
+		font-size: 12px;
+	}
+}
+</style>

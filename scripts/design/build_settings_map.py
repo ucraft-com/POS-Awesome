@@ -406,6 +406,7 @@ def build(snapshot):
         for p in root.rglob("*")
         if p.suffix in {".py", ".ts", ".vue", ".js"} and not p.name.startswith("test")
     ]
+    files.sort(key=lambda path: path.as_posix())
     text = [(str(p.relative_to(ROOT)), p.read_text(errors="replace")) for p in files]
     for row in rows:
         consumers = [path for path, content in text if row["field"] in content]
@@ -494,7 +495,28 @@ def outputs(data):
                     f"| `{row['id']}` | {row['label'].replace('|', '/')} | {row['type']} | {row['scope']} | {row['target_storage']} |"
                 )
         lines.append("")
+    registry = {
+        "schema_version": 1,
+        "categories": CATEGORIES,
+        "fields": [
+            {
+                key: row[key]
+                for key in (
+                    "id",
+                    "field",
+                    "category",
+                    "scope",
+                    "source_doctype",
+                    "logical_group",
+                    "ui_section",
+                )
+            }
+            for row in data["settings"]
+            if row["source_kind"] in {"ERPNext native", "Custom Field", "App rule DocType"}
+        ],
+    }
     return {
+        "../../posawesome/posawesome/settings/registry.json": json.dumps(registry, indent=2) + "\n",
         "settings-map.json": encoded,
         "settings-map.csv": buf.getvalue(),
         "settings-map.md": "\n".join(lines),

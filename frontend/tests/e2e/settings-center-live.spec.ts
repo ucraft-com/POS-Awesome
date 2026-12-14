@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { gotoAuthenticatedPos } from "./helpers/sessionAuth";
+
+test.skip(
+	process.env.POSA_SETTINGS_E2E !== "1",
+	"Set POSA_SETTINGS_E2E=1 against a disposable manager session.",
+);
+test.beforeEach(async ({ page }) => {
+	if (process.env.POSA_SMOKE_USER && process.env.POSA_SMOKE_PASSWORD) {
+		const response = await page.request.post("/api/method/login", {
+			form: {
+				usr: process.env.POSA_SMOKE_USER,
+				pwd: process.env.POSA_SMOKE_PASSWORD,
+			},
+		});
+		expect(response.ok()).toBe(true);
+	}
+});
+for (const width of [1440, 390]) {
+	test(`settings center loads actual values without opening a shift at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 1000 });
+		const writes: string[] = [];
+		page.on("request", (request) => {
+			if (
+				/create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
+					request.url(),
+				)
+			)
+				writes.push(request.url());
+		});
+		await gotoAuthenticatedPos(page, "/app/posapp/settings");
+		await expect(
+			page.getByRole("heading", { name: "Settings Center", exact: true }),
+		).toBeVisible();
+		await expect(page.locator(".settings-row").first()).toBeVisible({
+			timeout: 30000,
+		});
+		await expect(page.locator(".settings-error")).toHaveCount(0);
+		await expect(page.locator(".settings-sidebar")).toBeVisible({
+			visible: width > 700,
+		});
+		const geometry = await page.evaluate(() => ({
+			overflow: document.documentElement.scrollWidth > innerWidth,
+			overlap: [...document.querySelectorAll(".settings-row")].some(
+				(row) => {
+					const label = row.children[0].getBoundingClientRect();
+					const value = row.children[1].getBoundingClientRect();
+					return (
+						Math.min(label.right, value.right) -
+							Math.max(label.left, value.left) >
+						1
+					);
+				},
+			),
+		}));
+		expect(geometry).toEqual({ overflow: false, overlap: false });
+		await page.screenshot({
+			path: test.info().outputPath(`settings-live-${width}.png`),
+			fullPage: true,
+		});
+		await page
+			.getByRole("searchbox", { name: "Search all settings" })
+			.fill("not-a-real-setting-2143");
+		await expect(page.locator(".settings-row")).toHaveCount(0);
+		expect(writes).toEqual([]);
+	});
+}

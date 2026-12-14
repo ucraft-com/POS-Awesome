@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"cJigdSD9mh\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">POS Awesome</span>\",\"col\":12}},{\"id\":\"4D2sc3CbN3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Awesome App\",\"col\":3}},{\"id\":\"nVBkn7nfDw\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"-B_qEZqEA6\",\"type\":\"card\",\"data\":{\"card_name\":\"POS\",\"col\":4}},{\"id\":\"tsAHaUCd5l\",\"type\":\"card\",\"data\":{\"card_name\":\"Profile\",\"col\":4}},{\"id\":\"2-3HMkGou3\",\"type\":\"card\",\"data\":{\"card_name\":\"Shift\",\"col\":4}},{\"id\":\"posaCashMovementCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Cash Movement\",\"col\":4}},{\"id\":\"GdPtnrazDS\",\"type\":\"card\",\"data\":{\"card_name\":\"Delivery Charges\",\"col\":4}},{\"id\":\"posaGiftCardsCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Gift Cards\",\"col\":4}},{\"id\":\"posaSubmissionLedgerCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Submission Ledger\",\"col\":4}},{\"id\":\"posaItemExchangeCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Item Exchange\",\"col\":4}},{\"id\":\"cABO53xhGv\",\"type\":\"card\",\"data\":{\"card_name\":\"Offers &amp; Coupons\",\"col\":4}}]",
+ "content": "[{\"id\":\"cJigdSD9mh\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">POS Awesome</span>\",\"col\":12}},{\"id\":\"4D2sc3CbN3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Awesome App\",\"col\":3}},{\"id\":\"posaSettingsCenter\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Awesome Settings\",\"col\":3}},{\"id\":\"nVBkn7nfDw\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"-B_qEZqEA6\",\"type\":\"card\",\"data\":{\"card_name\":\"POS\",\"col\":4}},{\"id\":\"tsAHaUCd5l\",\"type\":\"card\",\"data\":{\"card_name\":\"Profile\",\"col\":4}},{\"id\":\"2-3HMkGou3\",\"type\":\"card\",\"data\":{\"card_name\":\"Shift\",\"col\":4}},{\"id\":\"posaCashMovementCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Cash Movement\",\"col\":4}},{\"id\":\"GdPtnrazDS\",\"type\":\"card\",\"data\":{\"card_name\":\"Delivery Charges\",\"col\":4}},{\"id\":\"posaGiftCardsCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Gift Cards\",\"col\":4}},{\"id\":\"posaSubmissionLedgerCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Submission Ledger\",\"col\":4}},{\"id\":\"posaItemExchangeCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Item Exchange\",\"col\":4}},{\"id\":\"cABO53xhGv\",\"type\":\"card\",\"data\":{\"card_name\":\"Offers &amp; Coupons\",\"col\":4}}]",
  "creation": "2022-11-29 14:33:45.038200",
  "custom_blocks": [],
  "docstatus": 0,
@@ -263,6 +263,12 @@
    "label": "POS Awesome App",
    "link_to": "posapp",
    "type": "Page"
+  },
+  {
+   "color": "Orange",
+   "label": "POS Awesome Settings",
+   "type": "URL",
+   "url": "/app/posapp/settings"
   }
  ],
  "title": "POS Awesome",

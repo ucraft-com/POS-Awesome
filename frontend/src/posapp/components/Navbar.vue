@@ -317,6 +317,7 @@ export default {
 				{ text: "Payments", icon: "mdi-credit-card", to: "/payments" },
 				{ text: "Purchase Order", icon: "mdi-cart-plus", to: "/orders" },
 				{ text: "Barcode Printing", icon: "mdi-barcode", to: "/barcode" },
+				{ text: "Settings", icon: "mdi-cog-outline", to: "/settings" },
 			],
 			items: [],
 			company: POS_BRAND_NAME,

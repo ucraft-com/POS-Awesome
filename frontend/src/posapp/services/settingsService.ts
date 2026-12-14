@@ -1,0 +1,60 @@
+import api from "./api";
+
+export interface SettingsProfile {
+	name: string;
+	company: string;
+}
+export interface SettingEntry {
+	id: string;
+	field: string;
+	label: string;
+	type: string;
+	description?: string;
+	category: string;
+	scope: string;
+	ui_section: string;
+	source_doctype: string;
+	available: boolean;
+	status: "current" | "not_installed" | "rule_library";
+	value: unknown;
+	owner?: { doctype: string; name: string };
+}
+export interface SettingsSnapshot {
+	profile: SettingsProfile;
+	categories: Record<string, string>;
+	settings: SettingEntry[];
+	revision: string;
+	read_only: true;
+}
+export const settingsService = {
+	context: () =>
+		api.call<{ profiles: SettingsProfile[] }>(
+			"posawesome.posawesome.api.settings.get_settings_context",
+		),
+	read: (profile: SettingsProfile) =>
+		api.call<SettingsSnapshot>(
+			"posawesome.posawesome.api.settings.get_settings",
+			{ pos_profile: profile.name, company: profile.company },
+		),
+};
+
+export function settingsOwnerLink(row: SettingEntry): string | null {
+	if (row.status === "rule_library") return "/app/scale-barcode-settings";
+	if (!row.owner) return null;
+	const slug = row.owner.doctype.toLowerCase().replaceAll(" ", "-");
+	return `/app/${encodeURIComponent(slug)}/${encodeURIComponent(row.owner.name)}`;
+}
+
+export function settingValue(row: SettingEntry): string {
+	if (!row.available)
+		return row.status === "not_installed"
+			? "Not installed on this site"
+			: "Select a rule in ERPNext";
+	if (row.value === null || row.value === undefined || row.value === "")
+		return "Not set";
+	if (row.type === "Check")
+		return Number(row.value) === 1 || row.value === true ? "On" : "Off";
+	return typeof row.value === "object"
+		? JSON.stringify(row.value, null, 2)
+		: String(row.value);
+}

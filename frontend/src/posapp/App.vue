@@ -23,6 +23,7 @@ import { isStandaloneCustomerDisplayMode } from "./utils/customerDisplay";
 const route = useRoute();
 
 const DefaultLayout = defineAsyncComponent(() => import("./layouts/DefaultLayout.vue"));
+const SettingsLayout = defineAsyncComponent(() => import("./layouts/SettingsLayout.vue"));
 const CustomerDisplayLayout = defineAsyncComponent(() => import("./layouts/CustomerDisplayLayout.vue"));
 const CustomerDisplay = defineAsyncComponent(
 	() => import("./components/customer_display/CustomerDisplay.vue"),
@@ -35,6 +36,8 @@ const layoutComponent = computed(() => {
 	switch (layout) {
 		case "default":
 			return DefaultLayout;
+		case "settings":
+			return SettingsLayout;
 		case "display":
 			return CustomerDisplayLayout;
 		default:

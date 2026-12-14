@@ -1,6 +1,34 @@
 # POS Awesome Settings Center — field map and screen proposal
 
-Status: design for review in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). No production Settings Center, DocType, migration or save endpoint is installed by this change.
+Status: design and the first read-only implementation are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). New settings storage, migration and reviewed saving remain pending.
+
+## Current implementation
+
+The app now exposes `/app/posapp/settings` from a Workspace shortcut and the POS navigation menu. The Vue route uses a separate lightweight layout, so configuration does not start checkout, require an opening shift or initialize its cart/sync workflows. Both legacy `/app/posapp` and Frappe v16 `/desk/<shell>/posapp` router bases preserve the settings subroute.
+
+`api/settings.py` and `settings/service.py` provide a shared, **read-only** projection over current owners. The generated `settings/registry.json` contains registered source fields/categories, not copied defaults or merchant values. Installed metadata supplies labels, types and actual values. Missing fields are explicitly unavailable, native field-level permissions are respected, and table projection excludes passwords, hidden fields, virtual fields and unreadable columns. Scale barcode configuration opens its existing named-rule list. Child payment currency defaults remain inside their canonical native payment rows.
+
+The first version requires a canonical POS Profile manager role from the existing access helper, plus native profile/company/document read permission. It does not introduce a new management role or grant access to cashiers. The authorized profile list respects permission queries; the selected profile/company is revalidated for every read. Profiles, current values and API errors remain in component memory. Context changes, connection loss and unmount invalidate old responses; reconnect refetches. Native forms open in a separate tab under their own permissions.
+
+This phase intentionally has no save endpoint, settings mutation, cache invalidation or field migration. Values continue to come from the original POS Profile/native owners for every checkout, invoice, offline replay, print and report consumer. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented. The next phase is consumer precedence tracing and reviewed, revision-checked saving, followed by typed app-owned storage and compatible migration.
+
+Verification commands for this phase:
+
+```bash
+# Bench environment Python, from the repository:
+python -m unittest posawesome.posawesome.settings.test_service
+# Bench environment Python, from its sites directory, disposable pos.localhost site:
+python /workspace/POS-Awesome-V15/scripts/verification/settings_center_v16.py
+# Frontend:
+yarn test:unit tests/settingsCenter.spec.ts tests/loaderPathNormalization.spec.ts tests/routerLoading.spec.ts
+yarn build
+# With a disposable manager session supplied using existing smoke authentication variables:
+POSA_SETTINGS_E2E=1 yarn playwright test tests/e2e/settings-center-live.spec.ts --workers=1
+```
+
+[Live desktop](screenshots/live-desktop.png) and [live mobile](screenshots/live-mobile.png) screenshots use the disposable fixture site. Two live Playwright checks passed with no opening/invoice writes; 32 focused frontend tests, four backend projection tests, the production build, affected-file lint and the Chrome 109 CSS audit passed.
+
+The native v16 acceptance check verifies exact scalar values, a stable projection revision, unchanged profile data, company mismatch rejection and Guest/cashier denial. It creates one disposable cashier User and rolls back its fixture writes. The local fixture exposed 181 current fields; installed versions and permissions determine the count on other sites.
 
 Open [the interactive screen](prototype.html) in a browser. It works locally without a server. Start with Sales & Pricing, try a change, review it, then switch the preview role or selling setup. Reload resets the sample configuration. The page uses demo names and declared defaults; it never reads merchant values, writes browser storage or calls ERPNext.
 
@@ -122,7 +150,7 @@ yarn playwright test tests/e2e/settings-center-design.spec.ts --workers=1
 
 The generator statically parses literal fixture/patch declarations; it never imports or executes a patch. The HTML embeds the generated inventory and has no external runtime dependencies. Edit `prototype.template.html`, then regenerate; do not edit generated artifacts directly.
 
-Validation: six Playwright checks passed, covering context drafts, role restrictions, preview-only saving, separate maintenance actions, explicit zero, cancelled context switches and widths 320/390/768. Desktop and mobile screenshots were inspected. Generator reproducibility, Python lint/format and frontend test lint are recorded with the PR commit. These checks validate the design artifact, not a production configuration migration. No full application build or merchant database change is required by this documentation-only proposal.
+Validation: six Playwright checks passed, covering context drafts, role restrictions, preview-only saving, separate maintenance actions, explicit zero, cancelled context switches and widths 320/390/768. Desktop and mobile screenshots were inspected. Generator reproducibility, Python lint/format and frontend test lint are recorded with the PR commit. These checks validate the design artifact, not a production configuration migration. The read-only implementation additionally runs the production build and native checks described above; no merchant database migration is included.
 
 ## Reference implementations reviewed
 
