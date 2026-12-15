@@ -112,7 +112,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 180,
+      "consumer_file_count": 181,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
@@ -1459,7 +1459,7 @@
       "risk": "business_policy",
       "ui_section": "Invoice options",
       "logical_group": "invoice_document_type",
-      "consumer_file_count": 22,
+      "consumer_file_count": 23,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/Payments.vue",
@@ -1495,7 +1495,7 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "",
-      "consumer_file_count": 190,
+      "consumer_file_count": 191,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
         "frontend/src/posapp/components/customer_display/CustomerDisplay.vue",
@@ -2805,7 +2805,7 @@
       "status": "proposed",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 171,
+      "consumer_file_count": 172,
       "consumer_examples": [
         "frontend/src/posapp/App.vue",
         "frontend/src/posapp/components/Navbar.vue",
@@ -4297,12 +4297,12 @@
       "risk": "business_policy",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 33,
+      "consumer_file_count": 34,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/closing/PaymentReconciliation.vue",
+        "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice/DeliveryCharges.vue",
-        "frontend/src/posapp/components/pos/invoice/InvoiceSummary.vue",
-        "frontend/src/posapp/components/pos/invoice/ItemsTableExpandedRow.vue"
+        "frontend/src/posapp/components/pos/invoice/InvoiceSummary.vue"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },

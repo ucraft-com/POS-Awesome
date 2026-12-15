@@ -81,7 +81,7 @@
 							<div class="invoice-tab-label">
 								<span>{{ __("History") }}</span>
 								<v-chip size="x-small" variant="flat" color="primary">{{
-									tabCountLabel("history", filteredHistoryInvoices.length)
+									tabCountLabel("history", historyCount)
 								}}</v-chip>
 							</div>
 						</v-tab>
@@ -89,7 +89,7 @@
 							<div class="invoice-tab-label">
 								<span>{{ __("Unpaid") }}</span>
 								<v-chip size="x-small" variant="flat" color="warning">{{
-									tabCountLabel("partial", filteredUnpaidInvoices.length)
+									tabCountLabel("partial", partialCount)
 								}}</v-chip>
 							</div>
 						</v-tab>
@@ -105,7 +105,7 @@
 							<div class="invoice-tab-label">
 								<span>{{ __("Returns") }}</span>
 								<v-chip size="x-small" variant="flat" color="error">{{
-									tabCountLabel("returns", filteredReturnInvoices.length)
+									tabCountLabel("returns", returnsCount)
 								}}</v-chip>
 							</div>
 						</v-tab>
@@ -160,6 +160,7 @@
 								>
 									{{ __("Show Repair Candidates") }}
 									<v-chip
+										v-if="!usesInvoicePages('history')"
 										size="x-small"
 										variant="flat"
 										:color="historyShowRepairCandidatesOnly ? 'white' : 'warning'"
@@ -183,7 +184,7 @@
 								<div class="summary-tile summary-tile--history">
 									<div class="summary-tile__label">{{ __("Invoices") }}</div>
 									<div class="summary-tile__value">
-										{{ filteredHistoryInvoices.length }}
+										{{ historyCount }}
 									</div>
 									<div class="summary-tile__meta">
 										{{ __("Completed and active sales in this range") }}
@@ -234,7 +235,7 @@
 								<span>{{ __("Loading invoice history...") }}</span>
 							</div>
 
-							<div v-else-if="!filteredHistoryInvoices.length" class="empty-state">
+							<div v-else-if="!historyCount" class="empty-state">
 								<v-icon size="42" color="medium-emphasis"
 									>mdi-receipt-text-clock-outline</v-icon
 								>
@@ -512,11 +513,11 @@
 							</div>
 
 							<div
-								v-if="!loading && filteredHistoryInvoices.length && historyPageCount > 1"
+								v-if="!loading && historyCount && historyPageCount > 1"
 								class="tab-pagination"
 							>
 								<div class="tab-pagination__meta">
-									{{ paginationCaption(filteredHistoryInvoices.length, "history") }}
+									{{ paginationCaption(historyCount, "history") }}
 								</div>
 								<v-pagination
 									:model-value="tabPages.history"
@@ -662,7 +663,7 @@
 								<span>{{ __("Loading unpaid invoices...") }}</span>
 							</div>
 
-							<div v-else-if="!filteredUnpaidInvoices.length" class="empty-state">
+							<div v-else-if="!partialCount" class="empty-state">
 								<v-icon size="42" color="success">mdi-cash-check</v-icon>
 								<div class="empty-state__title">{{ __("No unpaid invoices") }}</div>
 								<div class="empty-state__subtitle">
@@ -922,11 +923,11 @@
 							</div>
 
 							<div
-								v-if="!loading && filteredUnpaidInvoices.length && partialPageCount > 1"
+								v-if="!loading && partialCount && partialPageCount > 1"
 								class="tab-pagination"
 							>
 								<div class="tab-pagination__meta">
-									{{ paginationCaption(filteredUnpaidInvoices.length, "partial") }}
+									{{ paginationCaption(partialCount, "partial") }}
 								</div>
 								<v-pagination
 									:model-value="tabPages.partial"
@@ -1194,7 +1195,7 @@
 								<span>{{ __("Loading return invoices...") }}</span>
 							</div>
 
-							<div v-else-if="!filteredReturnInvoices.length" class="empty-state">
+							<div v-else-if="!returnsCount" class="empty-state">
 								<v-icon size="42" color="error">mdi-backup-restore</v-icon>
 								<div class="empty-state__title">{{ __("No return invoices found") }}</div>
 								<div class="empty-state__subtitle">
@@ -1337,11 +1338,11 @@
 							</div>
 
 							<div
-								v-if="!loading && filteredReturnInvoices.length && returnsPageCount > 1"
+								v-if="!loading && returnsCount && returnsPageCount > 1"
 								class="tab-pagination"
 							>
 								<div class="tab-pagination__meta">
-									{{ paginationCaption(filteredReturnInvoices.length, "returns") }}
+									{{ paginationCaption(returnsCount, "returns") }}
 								</div>
 								<v-pagination
 									:model-value="tabPages.returns"
@@ -1981,6 +1982,9 @@ export default {
 		viewMode: "card",
 		loading: false,
 		loadingTab: null,
+		invoicePages: {},
+		pageSearchTimer: null,
+		pageRevision: 0,
 		loadedTabs: {
 			history: false,
 			partial: false,
@@ -2095,6 +2099,24 @@ export default {
 		],
 	}),
 	computed: {
+		allProfiles() {
+			return this.selectedSupervisorPosProfile === "All" && this.isSupervisorScope();
+		},
+		pageFilters() {
+			if (!this.invoiceManagementDialog || !this.usesInvoicePages(this.activeTab)) return null;
+			const tab = this.activeTab;
+			const prefix = tab === "returns" ? "return" : tab;
+			return {
+				tab,
+				pos_profile: this.posProfile.name,
+				company: this.posProfile.company,
+				search: (this[prefix + "Search"] || "").trim(),
+				status: this[prefix + "Status"] || "All",
+				from_date: this.normalizeDate(this[prefix + "DateFrom"]),
+				to_date: this.normalizeDate(this[prefix + "DateTo"]),
+				customer: tab === "partial" ? null : this.invoiceManagementCustomer || null,
+			};
+		},
 		currentInvoiceDoctype() {
 			return this.posProfile?.create_pos_invoice_instead_of_sales_invoice
 				? "POS Invoice"
@@ -2170,6 +2192,11 @@ export default {
 					})),
 			];
 		},
+		partialCount() {
+			return this.usesInvoicePages("partial")
+				? this.invoicePages.partial?.count || 0
+				: this.filteredUnpaidInvoices.length;
+		},
 		filteredUnpaidInvoices() {
 			return this.sortInvoicesByLatest(
 				this.filterCollection(
@@ -2180,6 +2207,11 @@ export default {
 					this.partialDateTo,
 				),
 			);
+		},
+		historyCount() {
+			return this.usesInvoicePages("history")
+				? this.invoicePages.history?.count || 0
+				: this.filteredHistoryInvoices.length;
 		},
 		filteredHistoryInvoices() {
 			const visibleInvoices = this.historyInvoices.filter((invoice) => !invoice.is_return);
@@ -2218,6 +2250,11 @@ export default {
 				),
 			);
 		},
+		returnsCount() {
+			return this.usesInvoicePages("returns")
+				? this.invoicePages.returns?.count || 0
+				: this.filteredReturnInvoices.length;
+		},
 		filteredReturnInvoices() {
 			return this.sortInvoicesByLatest(
 				this.filterCollection(
@@ -2230,6 +2267,16 @@ export default {
 			);
 		},
 		filteredUnpaidSummary() {
+			if (this.usesInvoicePages("partial")) {
+				return (
+					this.invoicePages.partial?.summary || {
+						count: 0,
+						total_paid: 0,
+						total_outstanding: 0,
+						overdue_count: 0,
+					}
+				);
+			}
 			return this.filteredUnpaidInvoices.reduce(
 				(accumulator, invoice) => {
 					accumulator.count += 1;
@@ -2242,6 +2289,16 @@ export default {
 			);
 		},
 		historyTotals() {
+			if (this.usesInvoicePages("history")) {
+				return (
+					this.invoicePages.history?.totals || {
+						gross: 0,
+						paid: 0,
+						change_return: 0,
+						outstanding: 0,
+					}
+				);
+			}
 			return this.filteredHistoryInvoices.reduce(
 				(accumulator, invoice) => {
 					accumulator.gross += Number(invoice.grand_total || 0);
@@ -2254,6 +2311,9 @@ export default {
 			);
 		},
 		unpaidStatusCounts() {
+			if (this.usesInvoicePages("partial")) {
+				return this.invoicePages.partial?.statuses || { all: 0, partial: 0, unpaid: 0, overdue: 0 };
+			}
 			return this.unpaidInvoices.reduce(
 				(accumulator, invoice) => {
 					accumulator.all += 1;
@@ -2267,28 +2327,31 @@ export default {
 			);
 		},
 		paginatedHistoryInvoices() {
+			if (this.usesInvoicePages("history")) return this.invoicePages.history?.rows || [];
 			return this.paginateCollection(this.filteredHistoryInvoices, "history");
 		},
 		paginatedUnpaidInvoices() {
+			if (this.usesInvoicePages("partial")) return this.invoicePages.partial?.rows || [];
 			return this.paginateCollection(this.filteredUnpaidInvoices, "partial");
 		},
 		paginatedDraftInvoices() {
 			return this.paginateCollection(this.filteredDraftInvoices, "drafts");
 		},
 		paginatedReturnInvoices() {
+			if (this.usesInvoicePages("returns")) return this.invoicePages.returns?.rows || [];
 			return this.paginateCollection(this.filteredReturnInvoices, "returns");
 		},
 		historyPageCount() {
-			return this.pageCount(this.filteredHistoryInvoices.length);
+			return this.pageCount(this.historyCount);
 		},
 		partialPageCount() {
-			return this.pageCount(this.filteredUnpaidInvoices.length);
+			return this.pageCount(this.partialCount);
 		},
 		draftsPageCount() {
 			return this.pageCount(this.filteredDraftInvoices.length);
 		},
 		returnsPageCount() {
-			return this.pageCount(this.filteredReturnInvoices.length);
+			return this.pageCount(this.returnsCount);
 		},
 		editPaymentTotal() {
 			return (this.editInvoiceDoc?.payments || []).reduce(
@@ -2361,22 +2424,53 @@ export default {
 				this.initializeSupervisorProfileScope();
 				this.loadSupervisorPosProfiles();
 				this.refreshAll();
-			} else this.resetPagination();
+			} else {
+				this.invalidateInvoicePages();
+				this.resetPagination();
+			}
+		},
+		historyShowRepairCandidatesOnly() {
+			if (this.allProfiles && this.activeTab === "history") this.refreshAll();
+		},
+		pageFilters(value, previous) {
+			if (
+				!value ||
+				value.tab !== previous?.tab ||
+				value.pos_profile !== previous.pos_profile ||
+				value.company !== previous.company
+			)
+				return;
+			this.invalidateInvoicePages();
+			this.resetTabPage(value.tab);
+			this.loadedTabs[value.tab] = false;
+			delete this.invoicePages[value.tab];
+			this.loading = true;
+			this.pageSearchTimer = setTimeout(
+				() => {
+					this.pageSearchTimer = null;
+					this.ensureActiveTabLoaded();
+				},
+				value.search !== previous.search ? 250 : 0,
+			);
 		},
 		activeTab() {
+			if (this.pageSearchTimer) {
+				this.invalidateInvoicePages();
+				this.loading = Boolean(this.loadingTab);
+			}
 			this.ensureActiveTabLoaded();
 		},
 		filteredHistoryInvoices() {
-			this.resetTabPage("history");
+			if (!this.usesInvoicePages("history")) this.resetTabPage("history");
 		},
 		filteredUnpaidInvoices() {
-			this.resetTabPage("partial");
+			if (!this.usesInvoicePages("partial")) this.resetTabPage("partial");
 		},
 		filteredDraftInvoices() {
 			this.resetTabPage("drafts");
 		},
 		filteredReturnInvoices() {
-			this.resetTabPage("returns");
+			if (!this.usesInvoicePages("returns")) this.resetTabPage("returns");
 		},
 		selectedSupervisorPosProfile(value, previousValue) {
 			if (
@@ -2414,9 +2508,43 @@ export default {
 		},
 	},
 	beforeUnmount() {
+		this.invalidateInvoicePages();
 		this.clearScheduledEditPreview();
 	},
 	methods: {
+		usesInvoicePages(tab) {
+			return (
+				this.allProfiles &&
+				tab !== "drafts" &&
+				!(tab === "history" && this.historyShowRepairCandidatesOnly)
+			);
+		},
+		invalidateInvoicePages() {
+			clearTimeout(this.pageSearchTimer);
+			this.pageSearchTimer = null;
+			this.pageRevision++;
+		},
+		async loadInvoicePage(tab) {
+			const revision = this.pageRevision;
+			this.loading = true;
+			try {
+				const { message } = await frappe.call({
+					method: "posawesome.posawesome.api.invoice_pages.list_invoice_page",
+					args: { ...this.pageFilters, page: this.tabPages[tab] },
+				});
+				if (revision !== this.pageRevision) return;
+				this.invoicePages[tab] = message;
+				this.tabPages[tab] = message.page;
+				if (tab === "history") await this.refreshRepairCandidates(message.rows, revision);
+			} catch (error) {
+				if (revision !== this.pageRevision) return;
+				console.error("Error loading invoice page:", error);
+				delete this.invoicePages[tab];
+				this.toastStore.show({ title: __("Unable to fetch invoice history"), color: "error" });
+			} finally {
+				this.loading = Boolean(this.pageSearchTimer);
+			}
+		},
 		resetLoadedTabs() {
 			this.loadedTabs = {
 				history: false,
@@ -2467,6 +2595,11 @@ export default {
 			if (!this.tabPages || !Object.prototype.hasOwnProperty.call(this.tabPages, tab)) return;
 			const page = Number(value) || 1;
 			this.tabPages[tab] = page > 0 ? page : 1;
+			if (this.usesInvoicePages(tab)) {
+				this.invalidateInvoicePages();
+				this.loadedTabs[tab] = false;
+				this.ensureActiveTabLoaded();
+			}
 		},
 		pageCount(totalItems) {
 			const perPage = Number(this.pageSize) || TAB_PAGE_SIZE;
@@ -2639,7 +2772,7 @@ export default {
 					Number(invoice?.outstanding_amount || 0) < 0,
 			);
 		},
-		async refreshRepairCandidates(invoices = this.historyInvoices) {
+		async refreshRepairCandidates(invoices = this.historyInvoices, revision = this.pageRevision) {
 			const candidateInvoices = Array.isArray(invoices)
 				? invoices.filter((invoice) => this.matchesRepairCandidatePattern(invoice))
 				: [];
@@ -2673,6 +2806,7 @@ export default {
 						return message || {};
 					}),
 				);
+				if (revision !== this.pageRevision) return;
 				this.repairCandidateInvoiceNames = responses.flatMap((message) =>
 					Array.isArray(message?.matched)
 						? message.matched.map((entry) => entry?.invoice).filter(Boolean)
@@ -2688,6 +2822,7 @@ export default {
 				);
 				this.repairCandidateScopeReady = true;
 			} catch (error) {
+				if (revision !== this.pageRevision) return;
 				console.error("Error refreshing repair candidates:", error);
 				this.repairCandidateInvoiceNames = [];
 				this.repairedChangeAllocationInvoiceNames = [];
@@ -3044,13 +3179,15 @@ export default {
 			}
 		},
 		async refreshAll() {
+			this.invalidateInvoicePages();
+			this.invoicePages = {};
 			this.resetPagination();
 			this.resetLoadedTabs();
 			await this.refreshActiveTab();
 		},
 		async ensureActiveTabLoaded() {
 			const tab = this.activeTab || "history";
-			if (this.loadedTabs?.[tab] || this.loadingTab) return;
+			if (this.loadedTabs?.[tab] || this.loadingTab || this.pageSearchTimer) return;
 			await this.refreshActiveTab();
 		},
 		async refreshActiveTab() {
@@ -3058,12 +3195,20 @@ export default {
 			const tab = this.activeTab || "history";
 			if (this.loadingTab) return;
 			this.loadingTab = tab;
+			const scope = this.loadedTabs;
+			const revision = this.pageRevision;
 			try {
+				if (this.pageFilters) {
+					await this.loadInvoicePage(tab);
+					if (revision === this.pageRevision) scope[tab] = true;
+					return;
+				}
 				if (tab === "drafts") await this.loadDrafts();
 				else if (tab === "partial") await this.loadUnpaidInvoices();
 				else await this.loadHistory();
 
-				if (tab === "history" || tab === "returns") {
+				if (scope !== this.loadedTabs) return;
+				if (!this.allProfiles && (tab === "history" || tab === "returns")) {
 					this.loadedTabs.history = true;
 					this.loadedTabs.returns = true;
 				} else {
@@ -3109,9 +3254,12 @@ export default {
 			}
 			this.loading = true;
 			try {
-				const filters = this.buildInvoiceFilters(
-					this.invoiceManagementCustomer ? { customer: this.invoiceManagementCustomer } : {},
-				);
+				const filters = this.buildInvoiceFilters({
+					...(this.invoiceManagementCustomer ? { customer: this.invoiceManagementCustomer } : {}),
+					...(this.allProfiles && this.historyShowRepairCandidatesOnly
+						? { is_return: 0, change_amount: [">", 0], outstanding_amount: ["<", 0] }
+						: {}),
+				});
 				const doctypes =
 					typeof this.historyInvoiceDoctypes === "function"
 						? this.historyInvoiceDoctypes()
