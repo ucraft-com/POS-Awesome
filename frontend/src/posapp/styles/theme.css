@@ -426,9 +426,7 @@ body[data-page-route="posapp"] {
 	background-color: var(--pos-input-bg) !important;
 }
 
-.posapp .v-field--variant-outlined .v-field__outline,
-.posapp .v-field--variant-solo .v-field__outline,
-.posapp .v-field--variant-filled .v-field__outline {
+.posapp .v-field:is(.v-field--variant-outlined, .v-field--variant-solo, .v-field--variant-filled):not(.v-field--focused, .v-field--error) .v-field__outline {
 	color: var(--pos-border) !important;
 }
 
@@ -442,8 +440,7 @@ body[data-page-route="posapp"] {
 .posapp .v-btn:focus-visible,
 .posapp [role="button"]:focus-visible,
 .posapp button:focus-visible,
-.posapp input:focus-visible,
-.posapp [tabindex]:focus-visible {
+.posapp [tabindex]:not(input, textarea, select):focus-visible {
 	outline: 3px solid var(--pos-focus-ring);
 	outline-offset: 3px;
 	box-shadow: 0 0 0 5px var(--pos-focus-halo);
@@ -473,8 +470,53 @@ body[data-page-route="posapp"] {
 		background-color 140ms ease;
 }
 
-.posapp .v-field--focused {
-	box-shadow: 0 0 0 3px var(--pos-focus-halo);
+/* Inner editors share the focus indicator of their enclosing control. Scope
+   teleported dialogs to POS routes so Desk forms keep their own theme. */
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	:is(.v-field, .counter-grid-entry-editor, .date-range-filter__field)
+	:is(input, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"]) {
+	background-color: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+/* Preserve the floating label notch on outlined fields. Other variants
+   get a single inset ring that stays visible inside scrolling tables. */
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	.v-field.v-field--focused:not(.v-field--disabled) {
+	--pos-field-focus: var(--pos-focus-ring);
+	box-shadow: none !important;
+}
+
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	.v-field.v-field--focused.v-field--error:not(.v-field--disabled) {
+	--pos-field-focus: rgb(var(--v-theme-error));
+}
+
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	.v-field.v-field--focused:not(.v-field--disabled, .v-field--variant-outlined)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	border: 2px solid var(--pos-field-focus);
+	border-radius: inherit;
+}
+
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	.v-field.v-field--focused:not(.v-field--disabled) .v-field__outline {
+	color: var(--pos-field-focus) !important;
+}
+
+/* Standalone controls own their keyboard and pointer focus. */
+:is(.posapp, body:is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container)
+	:is(input, select, textarea):focus:not(.v-field *, .v-selection-control *, .counter-grid-entry-input, .date-range-filter__field *) {
+	outline: 2px solid var(--pos-focus-ring) !important;
+	outline-offset: 1px;
+	box-shadow: none !important;
 }
 
 .posapp .v-card:not(.counter-grid-summary-card),

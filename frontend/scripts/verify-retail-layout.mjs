@@ -14,6 +14,32 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const name = `.retail-check-${randomUUID()}`;
 const htmlPath = path.join(root, `${name}.html`);
 const vuePath = path.join(root, `${name}.vue`);
+async function checkDiscountFocus(page, template) {
+	const kind = template === 'Classic' ? 'invoice' : template.endsWith('Retail') ? 'retail' : 'counter';
+	for (const percent of [1, 0]) {
+		await page.evaluate(value => window.__retailCheck.setProfile({ posa_use_percentage_discount: value }), percent);
+		const input = page.locator('input[name="pos-' + kind + '-additional-discount' + (percent ? '-percent' : '') + '"]');
+		await input.click({ timeout: 5000 });
+		await input.waitFor();
+		const field = input.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " v-field ")]');
+		await field.locator('input:focus').waitFor({ timeout: 3000 });
+		const state = await field.evaluate(el => {
+			const editor = getComputedStyle(el.querySelector('input'));
+			const ring = getComputedStyle(el, '::after');
+			const outline = getComputedStyle(el.querySelector('.v-field__outline'));
+			return {
+				inner: [editor.outlineStyle, editor.boxShadow, editor.borderTopWidth],
+				outer: getComputedStyle(el.closest('.v-input')).boxShadow,
+				focus: el.classList.contains('v-field--variant-outlined')
+					? outline.getPropertyValue('--v-field-border-width').trim()
+					: ring.borderTopWidth,
+			};
+		});
+		assert.deepEqual(state, {inner: ['none', 'none', '0px'], outer: 'none', focus: '2px'}, template);
+		await input.blur();
+	}
+}
+
 const output = path.join(tmpdir(), "posawesome-pr3167-layout");
 let server;
 let browser;
@@ -73,7 +99,7 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 <div class="pos-main-container" :style="{direction}" :class="{'pos-main-container--retail':retail}">
 <v-row class="dynamic-main-row" :class="{'retail-main-row':retail}">
 <v-col class="dynamic-col--selector" cols="8"><div class="items-selector-shell"><v-card class="selection-card"><div class="dynamic-padding"><v-card class="selector-header-card"><ItemHeader variant="retail" :pos-profile="profile" v-model:search-input="search" v-model:qty-input="qty"/><Filters v-model="group" v-model:items-view="view" :items-group="['ALL','Food','Clothing']" :total-count="2" active-price-list="Standard Selling"/></v-card><v-card class="selector-results-card"><div class="sample-products"><ItemCard v-for="item in catalog" :key="item.item_code" variant="retail" :item="item" :pos-profile="profile" :cart-qty="items.find(row=>row.item_code===item.item_code)?.qty||0" :get-item-rate-info="()=>({})" :currency-symbol="()=>'$'" :format-currency="money" :format-number="float" :rate-precision="()=>2" @click="plus(items.find(row=>row.item_code===item.item_code))"/></div></v-card></div></v-card></div></v-col>
-<v-col class="dynamic-col--invoice" cols="4"><div class="invoice-shell" :class="{'invoice-shell--retail':retail}"><v-card class="invoice-main-card"><div class="dynamic-padding"><div class="retail-sale-head"><div class="retail-sale-head__copy"><span class="retail-eyebrow">Current sale</span><strong class="retail-sale-head__number">New sale</strong></div><span class="retail-badge retail-badge--info">Saved as Sales Invoice</span></div><CardLayout class="invoice-sections" user="cashier" :profile="profile.name" :compact="retail" :enabled="['customer','posting','items']"><template #customer><v-card class="invoice-section-card"><CustomerSection :compact="retail" :pos_profile="profile" v-model="invoiceType"/></v-card></template><template #posting><v-card class="invoice-section-card"><Posting :compact="retail" :pos_profile="profile" v-model:posting_date_display="postingDate" :customer_balance="0" :format-currency="money"/></v-card></template><template #items><v-card class="invoice-section-card invoice-items-card"><div class="items-table-wrapper" :class="{'items-table-wrapper--retail':retail}"><Cart :presentation="retail?'retail':'classic'" :headers="items_headers" :pos_profile="profile" :format-currency="money" :format-float="float" :currency-symbol="()=>'$'" :is-number="()=>true" :is-negative="v=>v&lt;0" :add-one="plus" :subtract-one="minus" :remove-item="remove" :set-formated-qty="(item,field,v,force,value)=>{item[field]=Number(value);item.amount=item.qty*item.rate;}" :set-formated-currency="(item,field,v,force,event)=>item[field]=Number(event.target.value)" :calc-prices="item=>item.amount=item.qty*item.rate" :calc-uom="(item,uom)=>item.uom=uom" :set-serial-no="()=>{}" :set-batch-qty="()=>{}" :validate-due-date="()=>{}" :toggle-offer="()=>{}" :change-price-list-rate="()=>{}"/></div></v-card></template></CardLayout></div></v-card><Summary layout-user="cashier" :presentation="retail?'retail':'classic'" :pos_profile="profile" :total_qty="3" v-model:additional_discount="discount" :total_items_discount_amount="0" :gross-total="total" :subtotal="total-discount" display-currency="USD" :format-float="float" :format-currency="money" :currency-symbol="()=>'$'" :is-number="()=>true" @show-payment="paid++"/><span hidden data-posting-date>{{postingDate}}</span><span hidden data-paid>{{paid}}</span></div></v-col>
+<v-col class="dynamic-col--invoice" cols="4"><div class="invoice-shell" :class="{'invoice-shell--retail':retail}"><v-card class="invoice-main-card"><div class="dynamic-padding"><div class="retail-sale-head"><div class="retail-sale-head__copy"><span class="retail-eyebrow">Current sale</span><strong class="retail-sale-head__number">New sale</strong></div><span class="retail-badge retail-badge--info">Saved as Sales Invoice</span></div><CardLayout class="invoice-sections" user="cashier" :profile="profile.name" :compact="retail" :enabled="['customer','posting','items']"><template #customer><v-card class="invoice-section-card"><CustomerSection :compact="retail" :pos_profile="profile" v-model="invoiceType"/></v-card></template><template #posting><v-card class="invoice-section-card"><Posting :compact="retail" :pos_profile="profile" v-model:posting_date_display="postingDate" :customer_balance="0" :format-currency="money"/></v-card></template><template #items><v-card class="invoice-section-card invoice-items-card"><div class="items-table-wrapper" :class="{'items-table-wrapper--retail':retail}"><Cart :presentation="retail?'retail':'classic'" :headers="items_headers" :pos_profile="profile" :format-currency="money" :format-float="float" :currency-symbol="()=>'$'" :is-number="()=>true" :is-negative="v=>v&lt;0" :add-one="plus" :subtract-one="minus" :remove-item="remove" :set-formated-qty="(item,field,v,force,value)=>{item[field]=Number(value);item.amount=item.qty*item.rate;}" :set-formated-currency="(item,field,v,force,event)=>item[field]=Number(event.target.value)" :calc-prices="item=>item.amount=item.qty*item.rate" :calc-uom="(item,uom)=>item.uom=uom" :set-serial-no="()=>{}" :set-batch-qty="()=>{}" :validate-due-date="()=>{}" :toggle-offer="()=>{}" :change-price-list-rate="()=>{}"/></div></v-card></template></CardLayout></div></v-card><Summary layout-user="cashier" :presentation="retail?'retail':profile.posa_ui_template==='POS Awesome Counter Grid'?'counter-grid':'classic'" :pos_profile="profile" :total_qty="3" v-model:additional_discount="discount" :total_items_discount_amount="0" :gross-total="total" :subtotal="total-discount" display-currency="USD" :format-float="float" :format-currency="money" :currency-symbol="()=>'$'" :is-number="()=>true" @show-payment="paid++"/><span hidden data-posting-date>{{postingDate}}</span><span hidden data-paid>{{paid}}</span></div></v-col>
 </v-row></div></v-main></v-app></template>
 <style scoped>${invoiceShellStyles}
 .dynamic-main-row{margin:0}.sample-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px}.sample-products .retail-card{height:168px}.invoice-shell{min-width:0}body{margin:0}</style>`);
@@ -113,10 +139,14 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 		};
 		await verifyPalette(width < 1100);
 		if (width === 1440 || dark) {
+			await page.locator('.v-application').first().evaluate(el => el.classList.add('posapp'));
 			for (const template of ['Classic', 'POS Awesome Counter Grid', 'POS Awesome Retail']) {
 				await page.evaluate(value => window.__retailCheck.setProfile({ posa_ui_template: value }), template);
 				await verifyPalette(template === 'Classic');
+				await checkDiscountFocus(page, template);
 			}
+			await page.locator('.v-application').first().evaluate(el => el.classList.remove('posapp'));
+			console.log('PASS amount and percentage focus across Classic, Counter Grid and Retail');
 		}
 		const overflow = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, expected: innerWidth }));
 		if (overflow.actual > overflow.expected + 1) console.log(await page.evaluate(() => [...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right})).slice(0,15)));

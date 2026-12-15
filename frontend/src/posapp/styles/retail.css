@@ -222,14 +222,6 @@ body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp
 	background: var(--pos-table-row-hover) !important;
 }
 
-/* -------------------------------------------------------------- inputs */
-body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-field--focused .v-field__outline,
-body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-field--focused .v-field__outline * {
-	--v-field-border-opacity: 1;
-	color: var(--pos-brand-orange) !important;
-	border-color: var(--pos-brand-orange) !important;
-}
-
 /* --------------------------------------------------------------- focus */
 body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-btn:focus-visible {
 	outline: 2px solid var(--pos-brand-orange);
@@ -332,7 +324,6 @@ body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp
 body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-field--variant-solo.v-field--focused {
 	border-color: var(--pos-brand-orange);
 	background: var(--pos-surface) !important;
-	box-shadow: 0 0 0 3px rgba(247, 143, 30, 0.16) !important;
 }
 
 /* discount field sitting on the ink sale panel */
