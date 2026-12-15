@@ -4621,7 +4621,11 @@ def get_dashboard_data(
             current_profile_doc.get("posa_allow_company_dashboard_scope"), True
         )
 
-    default_scope = DEFAULT_DASHBOARD_SCOPE
+    site = frappe.get_cached_doc("POS Settings")
+    global_enabled = _to_bool_setting(site.get("posa_enable_awesome_dashboard_global"), True)
+    default_scope = (
+        SCOPE_CURRENT if site.get("posa_dashboard_default_scope") == "Current Profile" else DEFAULT_DASHBOARD_SCOPE
+    )
     allow_all_profiles = _user_can_view_all_profiles(user) and profile_scope_enabled
     requested_scope = _normalize_scope(scope, default_scope, allow_all_profiles)
     profile_filter = cstr(profile_filter).strip()
@@ -4696,7 +4700,9 @@ def get_dashboard_data(
 
     single_profile = selected_profiles[0] if len(selected_profiles) == 1 else None
     profile_threshold = single_profile.get("posa_low_stock_alert_threshold") if single_profile else None
-    threshold_fallback = profile_threshold or DEFAULT_LOW_STOCK_THRESHOLD
+    threshold_fallback = (
+        profile_threshold or site.get("posa_dashboard_low_stock_alert_threshold") or DEFAULT_LOW_STOCK_THRESHOLD
+    )
     threshold = _coerce_threshold(low_stock_threshold, threshold_fallback)
 
     warehouses = [
@@ -4717,12 +4723,11 @@ def get_dashboard_data(
     current_today = getdate(nowdate())
     month_start, report_to_date, selected_report_month = _resolve_report_month(report_month, current_today)
     fast_moving_days = max(1, (report_to_date - month_start).days + 1)
-    global_enabled = True
-    # Keep dashboard operational whenever scoped profiles are available.
-    # Global flag is kept in payload for backward compatibility.
-    enabled = bool(selected_profiles)
+    enabled = global_enabled and bool(selected_profiles)
     disabled_reason = None
-    if not selected_profiles:
+    if not global_enabled:
+        disabled_reason = "site_disabled"
+    elif not selected_profiles:
         disabled_reason = "profile_disabled" if selected_profiles_before_override else "no_profiles_in_scope"
     profile_label = single_profile.get("name") if single_profile else None
     warehouse_label = warehouses[0] if len(warehouses) == 1 else _("Multiple Warehouses")

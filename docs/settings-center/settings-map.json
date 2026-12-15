@@ -2340,11 +2340,12 @@
       "risk": "business_policy",
       "ui_section": "Returns & Orders controls",
       "logical_group": "return_validity",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/invoice_processing/utils.py",
-        "posawesome/posawesome/settings/runtime.py"
+        "posawesome/posawesome/settings/runtime.py",
+        "posawesome/posawesome/settings/site.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2374,7 +2375,7 @@
       "risk": "business_policy",
       "ui_section": "Returns & Orders controls",
       "logical_group": "return_validity",
-      "consumer_file_count": 5,
+      "consumer_file_count": 6,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/invoice_processing/utils.py",
@@ -2719,11 +2720,12 @@
       "risk": "business_policy",
       "ui_section": "Returns & Orders controls",
       "logical_group": "return_validity",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/invoice_processing/utils.py",
-        "posawesome/posawesome/settings/runtime.py"
+        "posawesome/posawesome/settings/runtime.py",
+        "posawesome/posawesome/settings/site.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2753,7 +2755,7 @@
       "risk": "business_policy",
       "ui_section": "Returns & Orders controls",
       "logical_group": "return_validity",
-      "consumer_file_count": 5,
+      "consumer_file_count": 6,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/invoice_processing/utils.py",
@@ -4279,7 +4281,7 @@
       "risk": "business_policy",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 31,
+      "consumer_file_count": 32,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/closing/PaymentReconciliation.vue",
         "frontend/src/posapp/components/pos/invoice/DeliveryCharges.vue",
@@ -6914,8 +6916,11 @@
       "risk": "business_policy",
       "ui_section": "Reports & Dashboard controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 2,
+      "consumer_examples": [
+        "posawesome/posawesome/api/dashboard.py",
+        "posawesome/posawesome/settings/site.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -6944,8 +6949,12 @@
       "risk": "business_policy",
       "ui_section": "Reports & Dashboard controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 3,
+      "consumer_examples": [
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
+        "posawesome/posawesome/api/dashboard.py",
+        "posawesome/posawesome/settings/site.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -6974,8 +6983,11 @@
       "risk": "business_policy",
       "ui_section": "Reports & Dashboard controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 2,
+      "consumer_examples": [
+        "posawesome/posawesome/api/dashboard.py",
+        "posawesome/posawesome/settings/site.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -7037,10 +7049,11 @@
       "risk": "business_policy",
       "ui_section": "Reports & Dashboard controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "posawesome/posawesome/api/dashboard.py",
-        "posawesome/posawesome/settings/runtime.py"
+        "posawesome/posawesome/settings/runtime.py",
+        "posawesome/posawesome/settings/site.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },

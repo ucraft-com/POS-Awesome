@@ -458,6 +458,9 @@ const disabledReasonText = computed(() => {
 		return __("Awesome Dashboard is visible only to POS supervisors.");
 	}
 	const reason = dashboardData.value.disabled_reason;
+	if (reason === "site_disabled") {
+		return __("Awesome Dashboard is disabled in site settings.");
+	}
 	if (reason === "profile_disabled") {
 		return __("Awesome Dashboard is disabled for the selected POS Profile.");
 	}
@@ -1441,7 +1444,7 @@ async function loadDashboard() {
 	try {
 		const response = await fetchDashboardData({
 			pos_profile: profileName.value || undefined,
-			scope: dashboardScope.value,
+			scope: scopeInitialized.value ? dashboardScope.value : undefined,
 			profile_filter:
 				dashboardScope.value === "specific" ? selectedProfileFilter.value || undefined : undefined,
 			report_month: selectedReportMonth.value || undefined,

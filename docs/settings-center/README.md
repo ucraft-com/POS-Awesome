@@ -24,6 +24,10 @@ Under **Printing & Displays**, the same review can include permission to print t
 
 **Profile lists** use the same review and save as the other controls. The six editors cover source and expense accounts, permitted currencies and their uses, selling price lists, sales persons and print rules. Each list stays on the profile. The server preserves matching child IDs and rejects duplicate keys, unknown columns and unauthorized choices. Sites with extra or restricted columns use the original form. Clearing a list can broaden access or restore defaults. Review that change carefully. Save currency mode changes before changing price lists.
 
+### Site-wide policies
+
+System Managers with POS Settings read, write and field access can review five site defaults. The dedicated save endpoint rejects profile drafts and checks the current revision before saving the singleton through ERPNext. Profile return validity has priority. The dashboard now honors the global switch, the default scope within existing permissions and the fallback stock threshold. Check existing global values before deployment, especially if the dashboard was previously disabled there. Missing dashboard defaults are seeded without replacing saved zeroes.
+
 ## Migration preflight
 
 For all groups, run `bench --site SITE execute posawesome.posawesome.settings.preflight.profile_report` as Administrator. Empty issue dictionaries indicate compatible profile values.

@@ -62,11 +62,12 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Review changes across categories before saving. Use the original form for read-only settings.",
+								"Review site changes separately from profile changes. Save or discard one before editing the other.",
 							))
 				}}
 			</div>
 			<div v-if="dirty" class="draft-bar">
+				<span v-if="siteDraft">{{ __("Site changes · all companies") }}</span>
 				<strong>{{ edits.length }} {{ __("unsaved changes") }}</strong>
 				<button :disabled="saving" @click="discard">{{ __("Discard") }}</button>
 				<span v-if="creditConflict" role="alert">{{
@@ -84,7 +85,14 @@
 			</div>
 			<dialog ref="review" class="review-panel" @cancel="saving && $event.preventDefault()">
 				<h2>{{ __("Review changes") }}</h2>
-				<p>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
+				<p v-if="siteDraft" role="alert">
+					{{
+						__(
+							"These site defaults apply across all companies. Profile return settings take precedence.",
+						)
+					}}
+				</p>
+				<p v-else>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
 				<div v-for="row in edits" :key="row.id" class="difference">
 					<strong
 						>{{ __(snapshot.categories[row.category] || row.category) }} · {{ row.label }}</strong
@@ -181,7 +189,7 @@
 									:fixed="row.fixed_rows"
 									:rows="(draft[row.field] ?? row.value) as SettingRow[]"
 									:label="row.label"
-									:disabled="saving"
+									:disabled="locked(row)"
 									@update="updateDraft(row, $event)"
 								/>
 								<label
@@ -193,7 +201,7 @@
 										type="checkbox"
 										:aria-label="row.label"
 										:checked="Boolean(Number(draft[row.field] ?? row.value))"
-										:disabled="saving"
+										:disabled="locked(row)"
 										@change="
 											updateDraft(
 												row,
@@ -221,7 +229,7 @@
 									required
 									:aria-label="row.label"
 									:value="draft[row.field] ?? row.value"
-									:disabled="saving"
+									:disabled="locked(row)"
 									@input="
 										updateDraft(row, ($event.target as HTMLInputElement).valueAsNumber)
 									"
@@ -231,7 +239,7 @@
 									type="text"
 									maxlength="140"
 									:aria-label="row.label"
-									:disabled="saving"
+									:disabled="locked(row)"
 									:value="draft[row.field] ?? row.value ?? ''"
 									@input="updateDraft(row, ($event.target as HTMLInputElement).value)"
 								/>
@@ -240,7 +248,7 @@
 										row.read_only === false && (row.type === 'Select' || row.choices)
 									"
 									:aria-label="row.label"
-									:disabled="saving"
+									:disabled="locked(row)"
 									:value="draft[row.field] ?? row.value ?? ''"
 									@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
 								>
@@ -313,6 +321,10 @@ const draft = ref<Record<string, SettingDraft>>({});
 const edits = computed(
 	() => snapshot.value?.settings.filter((row) => row.read_only === false && row.field in draft.value) || [],
 );
+const siteDraft = computed(() => edits.value[0]?.scope === "app");
+function locked(row: SettingEntry) {
+	return saving.value || (dirty.value && siteDraft.value !== (row.scope === "app"));
+}
 const dirty = computed(() => edits.value.length > 0);
 const saving = ref(false);
 const saveError = ref("");
@@ -347,6 +359,8 @@ const validationError = computed(() => {
 		if (row.type === "Data" && /[<>]/.test(String(value)))
 			return "Remove angle brackets from text fields.";
 		if (typeof value !== "number") continue;
+		if (row.field === "site__posa_dashboard_low_stock_alert_threshold" && (value < 1 || value > 9999))
+			return "Enter a site threshold from 1 to 9999.";
 		if (
 			row.minimum != null &&
 			row.maximum != null &&

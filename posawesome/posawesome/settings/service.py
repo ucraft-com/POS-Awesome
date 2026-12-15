@@ -31,6 +31,7 @@ from posawesome.posawesome.settings.runtime import (
     compatible_field,
     stored_switches,
 )
+from posawesome.posawesome.settings.site import expose_site_controls
 from posawesome.posawesome.settings.tables import (
     PAYMENT_CURRENCY,
     TABLES,
@@ -384,11 +385,22 @@ def read_configuration(profile):
         )
         if overrides:
             entries.append(overrides)
+    expose_site_controls(documents.get("POS Settings"), entries)
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]
     revision = hashlib.sha256(
-        frappe.as_json([profile.name, profile.company, profile.modified, entries]).encode()
+        frappe.as_json(
+            [
+                profile.name,
+                profile.company,
+                profile.modified,
+                entries,
+                getattr(documents.get("POS Settings"), "modified", None)
+                if any(row["source_doctype"] == "POS Settings" and not row["read_only"] for row in entries)
+                else None,
+            ]
+        ).encode()
     ).hexdigest()
     return {
         "schema_version": registry["schema_version"],

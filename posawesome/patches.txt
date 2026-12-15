@@ -50,3 +50,4 @@ posawesome.patches.remove_printer_profile_feature
 posawesome.patches.add_item_exchange_report_to_workspace
 posawesome.patches.ensure_payment_currency_fields
 posawesome.patches.ensure_profile_controls
+posawesome.patches.ensure_site_controls

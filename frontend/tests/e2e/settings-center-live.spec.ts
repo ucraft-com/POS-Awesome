@@ -24,7 +24,7 @@ for (const width of [1440, 390]) {
 		const writes: string[] = [];
 		page.on("request", (request) => {
 			if (
-				/save_layout_settings|create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
+				/save_site_settings|save_layout_settings|create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
 					request.url(),
 				)
 			)
@@ -56,6 +56,23 @@ for (const width of [1440, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({ overflow: false, overlap: false });
+		await page
+			.getByRole("searchbox")
+			.fill("site__posa_enable_return_validity");
+		const siteFlag = page.locator(".edit-flag input");
+		if (await siteFlag.count()) {
+			await siteFlag.click();
+			await page.getByRole("searchbox").fill("posa_input_qty");
+			await expect(page.locator(".edit-flag input")).toBeDisabled();
+			await page.getByRole("button", { name: "Review changes" }).click();
+			await expect(page.getByRole("dialog")).toContainText(
+				"all companies",
+			);
+			await page.getByRole("button", { name: "Back to editing" }).click();
+			await page
+				.getByRole("button", { name: "Discard", exact: true })
+				.click();
+		}
 		for (const field of [
 			"posa_display_item_code",
 			"posa_enable_cash_movement",
@@ -86,7 +103,7 @@ for (const width of [1440, 390]) {
 			"posa_show_custom_name_marker_on_print",
 		]) {
 			await page.getByRole("searchbox").fill(field);
-			await page.locator(".edit-flag input").click();
+			await page.locator(".edit-flag input:enabled").click();
 		}
 		await page
 			.getByRole("searchbox")

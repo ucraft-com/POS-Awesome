@@ -66,7 +66,9 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
         changes = frappe.parse_json(changes)
     if not isinstance(changes, dict) or not changes:
         frappe.throw(_("Select at least one profile change."))
-    allowed = {row["field"]: row for row in current["settings"] if not row["read_only"]}
+    allowed = {
+        row["field"]: row for row in current["settings"] if not row["read_only"] and row["scope"] == "setup"
+    }
     audit = []
     for name, value in changes.items():
         entry = allowed.get(name)
@@ -150,4 +152,42 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
         apply_rows(profile, changes)
         profile.save()
         profile.add_comment("Comment", text=_("Settings Center") + "<br>" + "<br>".join(audit))
+    return get_settings(profile.name, profile.company)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_site_settings(pos_profile: str, company: str, revision: str, changes):
+    """Review and save only the permitted POS Settings controls across companies."""
+    from posawesome.posawesome.settings.site import PREFIX, can_manage, valid_site_value
+
+    require_settings_reader()
+    if not company or not pos_profile:
+        frappe.throw(_("Select a company and selling setup."))
+    profile = get_authorized_pos_profile(pos_profile, company=company)
+    doc = frappe.get_doc("POS Settings")
+    if not can_manage(doc):
+        frappe.throw(_("Site settings require System Manager access."), frappe.PermissionError)
+    doc.check_permission("read")
+    current = read_configuration(profile)
+    if revision != current["revision"]:
+        frappe.throw(_("Settings changed. Refresh settings and review your changes again."))
+    changes = frappe.parse_json(changes) if isinstance(changes, str) else changes
+    allowed = {
+        row["field"]
+        for row in current["settings"]
+        if row["source_doctype"] == "POS Settings" and not row["read_only"]
+    }
+    if not isinstance(changes, dict) or not changes or not changes.keys() <= allowed:
+        frappe.throw(_("Choose editable site settings only."))
+    audit = []
+    for key, value in changes.items():
+        name = key.removeprefix(PREFIX)
+        if not valid_site_value(name, value):
+            frappe.throw(_("Invalid site setting value."))
+        if doc.get(name) != value:
+            audit.append(escape(f"{name}: {doc.get(name)} → {value}"))
+            doc.set(name, value)
+    if audit:
+        doc.save()
+        doc.add_comment("Comment", text=_("Settings Center · all companies") + "<br>" + "<br>".join(audit))
     return get_settings(profile.name, profile.company)

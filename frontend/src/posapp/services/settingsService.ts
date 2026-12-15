@@ -46,7 +46,9 @@ export interface SettingsSnapshot {
 export const settingsService = {
 	save: (snapshot: SettingsSnapshot, changes: Record<string, SettingDraft>) =>
 		api.call<SettingsSnapshot>(
-			"posawesome.posawesome.api.settings.save_layout_settings",
+			Object.keys(changes).every((key) => key.startsWith("site__"))
+				? "posawesome.posawesome.api.settings.save_site_settings"
+				: "posawesome.posawesome.api.settings.save_layout_settings",
 			{
 				pos_profile: snapshot.profile.name,
 				company: snapshot.profile.company,

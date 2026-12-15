@@ -83,6 +83,7 @@ after_migrate = ["posawesome.posawesome.settings.storage.backfill_layout"]
 after_sync = [
     "posawesome.patches.ensure_payment_currency_fields.execute",
     "posawesome.patches.ensure_profile_controls.execute",
+    "posawesome.patches.ensure_site_controls.execute",
     "posawesome.posawesome.settings.storage.backfill_layout",
 ]
 

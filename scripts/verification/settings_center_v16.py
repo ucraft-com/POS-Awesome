@@ -6,7 +6,12 @@ from unittest.mock import patch
 import frappe
 
 from posawesome.posawesome.api.offline_sync.bootstrap import sync_bootstrap_config
-from posawesome.posawesome.api.settings import get_settings, get_settings_context, save_layout_settings
+from posawesome.posawesome.api.settings import (
+    get_settings,
+    get_settings_context,
+    save_layout_settings,
+    save_site_settings,
+)
 from posawesome.posawesome.api.shifts import update_opening_shift_data
 from posawesome.posawesome.settings.runtime import (
     CATALOG_FIELDS,
@@ -96,7 +101,9 @@ def verify_backfill(doc):
     policy = "posa_block_sale_beyond_available_qty"
     frappe.db.set_value(DOCTYPE, name, policy, int(not doc.get(policy)))
     assert doc.name in backfill_layout()["conflict"]
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(policy) == doc.get(policy)
@@ -109,7 +116,9 @@ def verify_backfill(doc):
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, [credit, partial]) == (1, 0)
     frappe.db.set_value(DOCTYPE, name, credit, 0)
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(credit) == 1
@@ -121,7 +130,9 @@ def verify_backfill(doc):
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, feature) == 1
     frappe.db.set_value(DOCTYPE, name, feature, 0)
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(feature) == 1
@@ -133,7 +144,9 @@ def verify_backfill(doc):
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, margin) == 12.375
     frappe.db.set_value(DOCTYPE, name, margin, 0)
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(margin) == 12.375
@@ -145,7 +158,9 @@ def verify_backfill(doc):
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, days) == 0
     frappe.db.set_value(DOCTYPE, name, days, 10)
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(days) == 0
@@ -162,7 +177,9 @@ def verify_backfill(doc):
     assert doc.name in backfill_layout()["unchanged"]
     assert frappe.db.get_value(DOCTYPE, name, [age, credit_policy]) == (0, 0)
     frappe.db.set_value(DOCTYPE, name, credit_policy, 1)
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].get(credit_policy) == 0
@@ -180,7 +197,9 @@ def verify_backfill(doc):
     opening = {}
     update_opening_shift_data(opening, doc.name)
     assert opening["pos_profile"].posa_open_print_in_new_tab == 0
-    assert get_settings(doc.name, doc.company)["read_only"]
+    assert all(
+        row["read_only"] for row in get_settings(doc.name, doc.company)["settings"] if row["scope"] == "setup"
+    )
     frappe.db.rollback()
     # Simulate schema drift and an unmigrated site in this rollback-only transaction.
     key = "posa_input_qty"
@@ -210,6 +229,43 @@ def run(site="pos.localhost"):
         doc = frappe.get_doc("POS Profile", profile["name"])
         verify_profile_lifecycle(doc)
         storage_name = verify_backfill(doc)
+        first = get_settings(doc.name, doc.company)
+        args = (doc.name, doc.company, first["revision"])
+        site_change = {
+            "site__posa_return_validity_days": 9,
+            "site__posa_enable_return_validity": 1,
+            "site__posa_enable_awesome_dashboard_global": 0,
+            "site__posa_dashboard_default_scope": "Current Profile",
+            "site__posa_dashboard_low_stock_alert_threshold": 17,
+        }
+        for method, bad in (
+            (save_layout_settings, site_change),
+            (save_site_settings, {"posa_return_validity_days": 2}),
+            (save_site_settings, {"site__invoice_type": "POS Invoice"}),
+            (save_site_settings, {"site__posa_dashboard_low_stock_alert_threshold": 0}),
+            (save_site_settings, {"site__posa_enable_return_validity": True}),
+        ):
+            try:
+                method(*args, bad)
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invalid site draft accepted")
+        site_result = save_site_settings(*args, site_change)
+        assert all(
+            frappe.db.get_single_value("POS Settings", key.removeprefix("site__"), cache=False) == value
+            for key, value in site_change.items()
+        )
+        assert site_result["revision"] != first["revision"]
+        assert frappe.db.get_value("POS Profile", doc.name, "modified") == doc.modified
+        try:
+            save_site_settings(*args, site_change)
+        except frappe.ValidationError:
+            pass
+        else:
+            raise AssertionError("Stale global write accepted")
+        frappe.db.rollback()
+        frappe.clear_document_cache("POS Settings", "POS Settings")
         if not frappe.db.exists("Sales Person", {"is_group": 0, "enabled": 1}):
             frappe.get_doc(
                 {
@@ -228,6 +284,9 @@ def run(site="pos.localhost"):
         assert actual
         for row in actual:
             assert row["type"] != "Password"
+            if row["source_doctype"] == "POS Settings":
+                assert row["read_only"] == (row["field"] not in site_change)
+                continue
             if row["field"] in TABLES or row["field"] == PAYMENT_OVERRIDES:
                 assert row["type"] == "Table"
                 continue
@@ -264,7 +323,7 @@ def run(site="pos.localhost"):
         if doc.create_pos_invoice_instead_of_sales_invoice:
             flags.remove("posa_allow_item_exchange")
         global_days = frappe.db.get_single_value("POS Settings", "posa_return_validity_days")
-        assert all(row["read_only"] for row in actual if row["source_doctype"] == "POS Settings")
+        assert site_change.keys() <= {row["field"] for row in actual if not row["read_only"]}
         assert set(flags) <= {row["field"] for row in actual if not row["read_only"]}
         change = {name: int(not doc.get(name)) for name in flags}
         change.update(dict.fromkeys(INTEGER_FIELDS, 123))
@@ -522,6 +581,7 @@ def run(site="pos.localhost"):
                         "checkout and offline layout precedence and legacy fallback",
                         "stale revision rejected",
                         "invalid changes rejected",
+                        "site policy isolation and rollback",
                         "six profile lists, row identity and clearing",
                         "payment currency overrides preserve native method rows",
                         "invoice type and simulated shift lock",
