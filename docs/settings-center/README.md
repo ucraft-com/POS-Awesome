@@ -6,6 +6,8 @@ Status: design and reviewed layout editing are in [draft PR #3168](https://githu
 
 In **POS Awesome** Home, select **POS Awesome Settings** beside **POS Awesome App**. The direct v16 route is `/desk/posapp/settings`. Choose a company and selling setup. Sales & Pricing opens with price lists and rates first. Overview lists categories and search spans all authorized scopes.
 
+Each editable switch sits beside the setting name and shows **On** or **Off**. A highlighted row with a **Changed** badge marks an unsaved edit. Toggle it back to remove that edit, or choose **Review changes** to check all pending values before saving. A plain status badge without a switch indicates a read-only value.
+
 **POS Awesome Profile Settings** is the read-only storage record. Its **Open Settings Center** button opens the associated selling setup. After upgrading, run site migration and rebuild POS Awesome assets. The one-time workspace patch adds the missing shortcut and layout block while retaining existing cards and custom links.
 
 ## Current implementation
@@ -135,7 +137,7 @@ yarn build
 POSA_SETTINGS_E2E=1 yarn playwright test tests/e2e/settings-center-live.spec.ts --workers=1
 ```
 
-[Live desktop](screenshots/live-desktop.png) and [live mobile](screenshots/live-mobile.png) screenshots use the disposable fixture site. Two live Playwright checks passed with no opening/invoice writes; 32 focused frontend tests, four backend projection tests, the production build, affected-file lint and the Chrome 109 CSS audit passed.
+[Live desktop](screenshots/live-desktop.png) and [live mobile](screenshots/live-mobile.png) show the disposable v16 site. Five Playwright checks passed, including the workspace and profile shortcuts and editing at 1440, 768 and 390 pixels. The tests check switch proximity, verify that only the selected switch changes, and discard drafts without saving.
 
 The native v16 acceptance check verifies exact scalar values, a stable projection revision, save and rollback, stale revision and invalid field rejection, company mismatch rejection and Guest/cashier denial. It creates one disposable cashier User and rolls back its fixture writes. The local fixture exposed 181 current fields; installed versions and permissions determine the count on other sites.
 

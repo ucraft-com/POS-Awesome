@@ -178,6 +178,7 @@ it("reviews credit and partial payment together without changing either implicit
 	const credit = wrapper.get('[aria-label="posa_allow_credit_sale"]');
 	const partial = wrapper.get('[aria-label="posa_allow_partial_payment"]');
 	await credit.setValue(true);
+	expect(wrapper.get(".draft-bar strong").text()).toBe("1 unsaved change");
 	expect((partial.element as HTMLInputElement).checked).toBe(false);
 	expect(
 		wrapper.get(".draft-bar .review").attributes("disabled"),

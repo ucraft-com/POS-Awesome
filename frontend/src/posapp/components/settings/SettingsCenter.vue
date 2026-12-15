@@ -72,7 +72,10 @@
 			</div>
 			<div v-if="dirty" class="draft-bar">
 				<span v-if="siteDraft">{{ __("Site changes · all companies") }}</span>
-				<strong>{{ edits.length }} {{ __("unsaved changes") }}</strong>
+				<strong
+					>{{ edits.length }}
+					{{ edits.length === 1 ? __("unsaved change") : __("unsaved changes") }}</strong
+				>
 				<button :disabled="saving" @click="discard">{{ __("Discard") }}</button>
 				<span v-if="creditConflict" role="alert">{{
 					__(
@@ -225,9 +228,39 @@
 						<p class="settings-count">{{ visible.length }} {{ __("settings") }}</p>
 						<section v-for="(rows, section) in sections" :key="section" class="settings-group">
 							<h3>{{ __(String(section)) }}</h3>
-							<article v-for="row in rows" :key="row.id" class="settings-row">
+							<article
+								v-for="row in rows"
+								:key="row.id"
+								class="settings-row"
+								:class="{ 'check-row': row.type === 'Check', changed: row.field in draft }"
+							>
 								<div>
-									<h4>{{ row.label }}</h4>
+									<div class="setting-heading">
+										<label
+											v-if="row.read_only === false && row.type === 'Check'"
+											class="edit-flag"
+										>
+											<input
+												type="checkbox"
+												:aria-label="row.label"
+												:checked="Boolean(Number(draft[row.field] ?? row.value))"
+												:disabled="locked(row)"
+												@change="
+													updateDraft(
+														row,
+														Number(($event.target as HTMLInputElement).checked),
+													)
+												"
+											/>
+											<span>{{
+												__(Number(draft[row.field] ?? row.value) ? "On" : "Off")
+											}}</span></label
+										>
+										<span v-else-if="row.type === 'Check'" class="flag-value">{{
+											__(settingValue(row))
+										}}</span>
+										<h4>{{ row.label }}</h4>
+									</div>
 									<p v-if="row.description" class="settings-description">
 										{{ plainDescription(row.description) }}
 									</p>
@@ -236,10 +269,25 @@
 									</p>
 									<div class="settings-meta">
 										<span :data-scope="row.scope">{{ scopeLabel(row.scope) }}</span
-										><span>{{ row.source_doctype }}</span>
+										><span>{{ row.source_doctype }}</span
+										><a
+											v-if="settingsOwnerLink(row)"
+											:href="settingsOwnerLink(row)!"
+											target="_blank"
+											rel="noopener"
+											>{{
+												row.status === "rule_library"
+													? __("Manage rules")
+													: __("Open original form")
+											}}
+											↗</a
+										>
+										<span v-if="row.field in draft" class="change-marker">{{
+											__("Changed")
+										}}</span>
 									</div>
 								</div>
-								<div class="settings-value">
+								<div v-if="row.type !== 'Check'" class="settings-value">
 									<SettingsList
 										v-if="row.read_only === false && row.columns"
 										:columns="row.columns"
@@ -249,24 +297,7 @@
 										:disabled="locked(row)"
 										@update="updateDraft(row, $event)"
 									/>
-									<label
-										v-else-if="row.read_only === false && row.type === 'Check'"
-										class="edit-flag"
-									>
-										{{ __(Number(draft[row.field] ?? row.value) ? "On" : "Off") }}
-										<input
-											type="checkbox"
-											:aria-label="row.label"
-											:checked="Boolean(Number(draft[row.field] ?? row.value))"
-											:disabled="locked(row)"
-											@change="
-												updateDraft(
-													row,
-													Number(($event.target as HTMLInputElement).checked),
-												)
-											"
-										/>
-									</label>
+
 									<input
 										v-else-if="
 											row.read_only === false &&
@@ -328,19 +359,7 @@
 										v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'"
 										>{{ settingValue(row) }}</pre
 									>
-									<span v-else>{{ __(settingValue(row)) }}</span
-									><a
-										v-if="settingsOwnerLink(row)"
-										:href="settingsOwnerLink(row)!"
-										target="_blank"
-										rel="noopener"
-										>{{
-											row.status === "rule_library"
-												? __("Manage rules")
-												: __("Open original form")
-										}}
-										↗</a
-									>
+									<span v-else>{{ __(settingValue(row)) }}</span>
 								</div>
 							</article>
 						</section>
@@ -682,7 +701,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.edit-flag,
 .draft-bar,
 .difference {
 	display: flex;
@@ -691,20 +709,54 @@ onBeforeUnmount(() => {
 	gap: 10px;
 	flex-wrap: wrap;
 }
+
+.setting-heading,
+.edit-flag {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+}
+.edit-flag {
+	margin: 0;
+	gap: 8px;
+	flex: none;
+	min-height: 44px;
+	min-width: 82px;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.flag-value,
+.change-marker {
+	border-radius: 6px;
+	padding: 3px 9px;
+	font-weight: 600;
+}
+.flag-value {
+	min-width: 52px;
+	text-align: center;
+	background: #e9eef4;
+	color: #35465c;
+}
+.change-marker {
+	background: #ffebcb;
+	color: #804406;
+}
 .edit-number {
 	width: 10rem;
 }
 .settings-center .edit-flag input {
-	--checkbox-size: 36px;
+	--checkbox-size: 44px;
+	margin: 0;
 	--checkbox-right-margin: 0px;
 	appearance: none;
 	position: relative;
-	width: 36px;
-	height: 21px;
+	width: 44px;
+	height: 26px;
 	padding: 0;
 	border: 0;
 	border-radius: 20px;
-	background: #b6c1ce;
+	background: #647183;
 	cursor: pointer;
 	flex: none;
 }
@@ -712,18 +764,18 @@ onBeforeUnmount(() => {
 	content: "";
 	position: absolute;
 	top: 3px;
-	left: 3px;
-	width: 15px;
-	height: 15px;
+	inset-inline-start: 3px;
+	width: 20px;
+	height: 20px;
 	background: white;
 	border-radius: 50%;
 	box-shadow: 0 1px 2px #0003;
 }
 .settings-center .edit-flag input:checked {
-	background: #e87f0b;
+	background: #c75d00;
 }
 .edit-flag input:checked::before {
-	left: 18px;
+	inset-inline-start: 21px;
 }
 .edit-flag input:disabled {
 	opacity: 0.5;
@@ -775,6 +827,8 @@ onBeforeUnmount(() => {
 	color: var(--pos-text-primary, #17212c);
 	background: var(--pos-bg-primary, #f6f7f9);
 	min-height: 100dvh;
+	font-size: 16px;
+	line-height: 1.45;
 	width: 100%;
 	min-width: 0;
 }
@@ -802,19 +856,19 @@ onBeforeUnmount(() => {
 	margin-inline-start: auto;
 }
 .eyebrow {
-	font-size: 12px;
+	font-size: 14px;
 	margin: 0;
-	color: #647183;
+	color: var(--pos-text-secondary, #556579);
 }
 h1 {
-	font-size: 21px;
+	font-size: 26px;
 	font-weight: 750;
 	letter-spacing: -0.4px;
 	margin: 0;
 }
 .settings-center a {
 	color: var(--pos-primary, #216797);
-	font-size: 12px;
+	font-size: 14px;
 }
 .settings-context {
 	display: flex;
@@ -833,13 +887,14 @@ h1 {
 	max-width: 270px;
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 .settings-center select,
 .settings-center input,
 .settings-center button {
 	font: inherit;
+	font-size: 16px;
 	min-width: 0;
 	max-width: 100%;
 	padding: 9px 12px;
@@ -849,7 +904,7 @@ h1 {
 	color: inherit;
 }
 .settings-context label select {
-	font-size: 13px;
+	font-size: 16px;
 	letter-spacing: 0;
 	text-transform: none;
 	width: 100%;
@@ -869,7 +924,7 @@ h1 {
 	background: #edf5fa;
 	color: #365d76;
 	border-radius: 8px;
-	font-size: 13px;
+	font-size: 16px;
 }
 .settings-error {
 	background: #ffebee;
@@ -877,7 +932,7 @@ h1 {
 }
 .settings-body {
 	display: grid;
-	grid-template-columns: 225px minmax(0, 1fr);
+	grid-template-columns: 248px minmax(0, 1fr);
 	gap: 0;
 	max-width: 1600px;
 	margin: auto;
@@ -892,14 +947,14 @@ h1 {
 	align-self: start;
 }
 .nav-label {
-	font-size: 10px;
+	font-size: 13px;
 	letter-spacing: 1.2px;
 	text-transform: uppercase;
 	color: #637183;
 	padding: 0 12px 9px;
 }
 .settings-sidebar button span {
-	font-size: 10px;
+	font-size: 13px;
 	color: #637183;
 }
 .settings-sidebar button {
@@ -909,7 +964,7 @@ h1 {
 	gap: 6px;
 	font-weight: 550;
 	text-align: start;
-	font-size: 12px;
+	font-size: 16px;
 	border: 0;
 	background: transparent;
 }
@@ -941,7 +996,7 @@ h1 {
 }
 .settings-filters input {
 	padding-inline-start: 38px;
-	font-size: 14px;
+	font-size: 16px;
 	width: 100%;
 }
 .settings-mobile-category {
@@ -956,7 +1011,7 @@ h1 {
 .overview-grid button {
 	text-align: start;
 	padding: 18px;
-	font-size: 14px;
+	font-size: 16px;
 	font-weight: 600;
 }
 .overview-grid button:hover {
@@ -974,7 +1029,7 @@ h1 {
 	background: #fff0de;
 	color: #8e520d;
 	padding: 4px 8px;
-	font-size: 11px;
+	font-size: 14px;
 	font-weight: 650;
 	border-radius: 5px;
 	overflow-wrap: anywhere;
@@ -985,8 +1040,8 @@ h1 {
 	margin: 0 0 3px;
 }
 .settings-count {
-	color: #647183;
-	font-size: 12px;
+	color: var(--pos-text-secondary, #556579);
+	font-size: 14px;
 }
 .settings-group {
 	background: var(--pos-surface, #fff);
@@ -998,41 +1053,57 @@ h1 {
 .settings-group h3 {
 	font-weight: 700;
 	background: var(--pos-surface-container, #fcfcfd);
-	font-size: 13px;
+	font-size: 19px;
 	padding: 15px 18px;
 	margin: 0;
 	border-bottom: 1px solid #e5e9ee;
 }
 .settings-row {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
+	grid-template-columns: minmax(0, 1fr) minmax(0, min(40%, 290px));
 	gap: 20px;
 	padding: 16px 18px;
 	border-bottom: 1px solid #edf0f3;
 	align-items: center;
 }
+.settings-row.check-row {
+	display: block;
+}
+.settings-row:hover,
+.settings-row:focus-within {
+	background: #f58b160b;
+}
+.settings-row.changed {
+	background: #f58b1617;
+	border-inline-start: 4px solid #f58b16;
+	padding-inline-start: 14px;
+}
 .settings-row:last-child {
-	border: 0;
+	border-bottom: 0;
 }
 .settings-row h4 {
 	font-weight: 650;
-	font-size: 13px;
-	margin: 0 0 5px;
+	font-size: 18px;
+	line-height: 1.4;
+	margin: 0;
+	min-width: 0;
 	overflow-wrap: anywhere;
 }
 .settings-description {
-	font-size: 12px;
-	margin: 0 0 8px;
-	color: #647183;
+	font-size: 16px;
+	margin: 5px 0;
+	color: var(--pos-text-secondary, #556579);
 	overflow-wrap: anywhere;
 }
 .settings-meta {
+	margin-top: 6px;
+	overflow-wrap: anywhere;
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 7px;
-	font-size: 10px;
-	color: #647183;
+	font-size: 13px;
+	color: var(--pos-text-secondary, #556579);
 }
 .settings-meta span:first-child {
 	background: #fff0de;
@@ -1062,11 +1133,11 @@ h1 {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	font-size: 13px;
+	font-size: 16px;
 	overflow-wrap: anywhere;
 }
 .settings-value pre {
-	font: 11px/1.5 monospace;
+	font: 14px/1.5 monospace;
 	max-height: 200px;
 	overflow: auto;
 	text-align: start;
@@ -1079,7 +1150,7 @@ h1 {
 	outline: 3px solid #8ac6ff;
 	outline-offset: 2px;
 }
-@media (min-width: 701px) and (min-height: 650px) {
+@media (min-width: 981px) and (min-height: 650px) {
 	.settings-center {
 		display: flex;
 		flex-direction: column;
@@ -1104,7 +1175,7 @@ h1 {
 		padding-bottom: 10px;
 	}
 }
-@media (max-width: 700px) {
+@media (max-width: 980px) {
 	.settings-header,
 	.settings-context {
 		padding: 14px;
@@ -1134,7 +1205,7 @@ h1 {
 		padding: 12px 14px;
 	}
 	.settings-row {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 110px);
+		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
 		padding: 13px;
 	}
@@ -1142,7 +1213,16 @@ h1 {
 		max-width: 110px;
 	}
 	.settings-value {
-		font-size: 12px;
+		text-align: start;
+	}
+	.settings-row.changed {
+		padding-inline-start: 9px;
+	}
+	.settings-header {
+		flex-wrap: wrap;
+	}
+	.settings-context label {
+		min-width: 0;
 	}
 }
 </style>

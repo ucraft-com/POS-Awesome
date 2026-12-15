@@ -82,7 +82,7 @@ fieldset {
 	border-radius: 6px;
 }
 legend {
-	font-size: 12px;
+	font-size: 15px;
 	padding: 0 4px;
 }
 label {

@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 		expect(response.ok()).toBe(true);
 	}
 });
-for (const width of [1440, 390]) {
+for (const width of [1440, 768, 390]) {
 	test(`settings center loads actual values without opening a shift at ${width}px`, async ({
 		page,
 	}) => {
@@ -39,23 +39,76 @@ for (const width of [1440, 390]) {
 		});
 		await expect(page.locator(".settings-error")).toHaveCount(0);
 		await expect(page.locator(".settings-sidebar")).toBeVisible({
-			visible: width > 700,
+			visible: width > 980,
 		});
+		const switches = page.locator(".edit-flag input:enabled");
+		await expect(switches.nth(1)).toBeVisible();
 		const geometry = await page.evaluate(() => ({
-			overflow: document.documentElement.scrollWidth > innerWidth,
-			overlap: [...document.querySelectorAll(".settings-row")].some(
-				(row) => {
-					const label = row.children[0].getBoundingClientRect();
-					const value = row.children[1].getBoundingClientRect();
+			overflow:
+				document.documentElement.scrollWidth > innerWidth ||
+				[...document.querySelectorAll(".settings-row")].some(
+					(row) => row.scrollWidth > row.clientWidth + 1,
+				),
+			overlap: [...document.querySelectorAll(".settings-value")].some(
+				(value) => {
+					const a =
+						value.previousElementSibling!.getBoundingClientRect();
+					const b = value.getBoundingClientRect();
 					return (
-						Math.min(label.right, value.right) -
-							Math.max(label.left, value.left) >
-						1
+						Math.min(a.right, b.right) - Math.max(a.left, b.left) >
+							1 &&
+						Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >
+							1
+					);
+				},
+			),
+			misplaced: [...document.querySelectorAll(".edit-flag")].some(
+				(control) => {
+					const heading = control.parentElement!.querySelector("h4")!;
+					const name = heading.getBoundingClientRect();
+					const flag = control.getBoundingClientRect();
+					const gap = Math.max(
+						name.left - flag.right,
+						flag.left - name.right,
+					);
+					return (
+						parseFloat(getComputedStyle(heading).fontSize) < 17 ||
+						gap < 0 ||
+						gap > 16 ||
+						name.bottom <= flag.top ||
+						flag.bottom <= name.top
 					);
 				},
 			),
 		}));
-		expect(geometry).toEqual({ overflow: false, overlap: false });
+		expect(geometry).toEqual({
+			overflow: false,
+			overlap: false,
+			misplaced: false,
+		});
+		const states = () =>
+			switches.evaluateAll((inputs) =>
+				inputs.map((input) => (input as HTMLInputElement).checked),
+			);
+		const before = await states();
+		await switches.nth(1).click();
+		expect(await states()).toEqual(
+			before.map((state, i) => (i === 1 ? !state : state)),
+		);
+		const changedRow = page.locator(".settings-row.changed");
+		await expect(changedRow.locator(".change-marker")).toBeVisible();
+		await expect(changedRow.locator("input")).toHaveAttribute(
+			"aria-label",
+			await changedRow.locator("h4").innerText(),
+		);
+		await changedRow.evaluate((row) =>
+			row.scrollIntoView({ block: "center" }),
+		);
+		await page.screenshot({
+			path: test.info().outputPath(`changed-${width}.png`),
+		});
+		await switches.nth(1).click();
+		await expect(changedRow).toHaveCount(0);
 		await page.getByLabel("Settings scope").selectOption("personal");
 		await expect(
 			page.getByRole("combobox", { name: "Theme", exact: true }),
@@ -329,7 +382,7 @@ test("Workspace opens Settings Center and the storage form keeps its profile", a
 	);
 	await expect(center.locator(".edit-flag input").first()).toHaveCSS(
 		"width",
-		"36px",
+		"44px",
 	);
 	await center.screenshot({ path: info.outputPath("center.png") });
 	const result = await page.request.get(
