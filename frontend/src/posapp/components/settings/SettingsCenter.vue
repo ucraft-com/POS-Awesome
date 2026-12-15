@@ -321,6 +321,7 @@ const error = ref("");
 const profiles = ref<SettingsProfile[]>([]);
 const company = ref("");
 const profileName = ref("");
+let requestedProfile = new URLSearchParams(window.location.search).get("profile");
 const scope = ref("all");
 const category = ref("sales");
 const query = ref("");
@@ -525,6 +526,13 @@ async function loadContext() {
 		const result = await settingsService.context();
 		if (id !== request || !online.value) return;
 		profiles.value = result.profiles;
+		if (requestedProfile) {
+			const target = profiles.value.find((profile) => profile.name === requestedProfile);
+			if (!target) throw new Error(__("This selling setup is unavailable or access was denied."));
+			company.value = target.company;
+			profileName.value = target.name;
+			requestedProfile = null;
+		}
 		if (!companies.value.includes(company.value)) company.value = companies.value[0] || "";
 		if (!companyProfiles.value.some((p) => p.name === profileName.value))
 			profileName.value = companyProfiles.value[0]?.name || "";

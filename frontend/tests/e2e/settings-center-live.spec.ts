@@ -251,3 +251,58 @@ for (const width of [1440, 390]) {
 		expect(writes).toEqual([]);
 	});
 }
+
+test("profile shortcut preserves the selling setup and toggles only migrated controls", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1520, height: 980 });
+	const response = await page.request.get(
+		"/api/method/posawesome.posawesome.api.settings.get_settings_context",
+	);
+	const profile = (await response.json()).message.profiles[0].name;
+	await page.goto("/desk/pos-profile/" + encodeURIComponent(profile));
+	const menu = page
+		.locator("button:visible")
+		.filter({ hasText: "POS Awesome" })
+		.first();
+	await menu.click();
+	await page
+		.getByText("Hide migrated settings", { exact: true })
+		.filter({ visible: true })
+		.first()
+		.click();
+	await page.waitForFunction(
+		() => (window as any).cur_frm?.posa_collapsed_controls?.length > 0,
+	);
+	expect(
+		await page.evaluate(() =>
+			(window as any).cur_frm.posa_collapsed_controls.every(
+				(wrapper: any) => wrapper.is(":hidden"),
+			),
+		),
+	).toBe(true);
+	await menu.click();
+	await page
+		.getByText("Show migrated settings", { exact: true })
+		.filter({ visible: true })
+		.first()
+		.click();
+	expect(
+		await page.evaluate(
+			() =>
+				(window as any).cur_frm.posa_collapsed_controls.length === 0 &&
+				!(window as any).cur_frm.is_dirty(),
+		),
+	).toBe(true);
+	await menu.click();
+	const opened = page.context().waitForEvent("page");
+	await page
+		.getByText("Settings Center", { exact: true })
+		.filter({ visible: true })
+		.first()
+		.click();
+	const center = await opened;
+	await expect(
+		center.getByLabel("Selling setup", { exact: true }),
+	).toHaveValue(profile, { timeout: 30000 });
+});

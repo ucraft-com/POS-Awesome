@@ -24,6 +24,10 @@ Under **Printing & Displays**, the same review can include permission to print t
 
 **Profile lists** use the same review and save as the other controls. The six editors cover source and expense accounts, permitted currencies and their uses, selling price lists, sales persons and print rules. Each list stays on the profile. The server preserves matching child IDs and rejects duplicate keys, unknown columns and unauthorized choices. Sites with extra or restricted columns use the original form. Clearing a list can broaden access or restore defaults. Review that change carefully. Save currency mode changes before changing price lists.
 
+### From a saved POS Profile
+
+Open **POS Awesome → Settings Center** to load that exact selling setup. Unknown or unauthorized profile links show an error. **Hide migrated settings** temporarily removes editable, mirrored optional controls from the current form. **Show migrated settings** or refresh restores them. The toggle makes no schema changes and keeps required fields, tables, ERPNext controls, and unmirrored settings available. Save unsaved edits before switching views.
+
 ### Personal and browser preferences
 
 My preferences uses the authenticated Frappe user for language and Desk theme. The server never accepts a target username. A separate review can restore invoice cards, view-specific action buttons and invoice or item-table column order and widths for this user and selling setup in this browser. A switched cashier's layout is separate. Use Customize in POS for drag-and-drop editing.
@@ -104,7 +108,7 @@ python -m unittest posawesome.posawesome.settings.test_service posawesome.posawe
 # Bench environment Python, from its sites directory, disposable pos.localhost site:
 python /workspace/POS-Awesome-V15/scripts/verification/settings_center_v16.py
 # Frontend:
-yarn test:unit tests/settingsCenter.spec.ts tests/loaderPathNormalization.spec.ts tests/routerLoading.spec.ts
+yarn test:unit tests/settingsCenter.spec.ts tests/settingsPreferences.spec.ts tests/loaderPathNormalization.spec.ts tests/routerLoading.spec.ts
 yarn build
 # With a disposable manager session supplied using existing smoke authentication variables:
 POSA_SETTINGS_E2E=1 yarn playwright test tests/e2e/settings-center-live.spec.ts --workers=1

@@ -276,6 +276,34 @@ def run(site="pos.localhost"):
             for key, value in site_change.items()
         )
         assert site_result["revision"] != first["revision"]
+        from posawesome.posawesome.api import dashboard
+        from posawesome.posawesome.api.invoice_processing.utils import _get_return_validity_settings
+
+        assert _get_return_validity_settings() == (1, 9)
+        with (
+            patch.object(
+                dashboard,
+                "_get_authorized_dashboard_profile",
+                return_value=(doc.as_dict(), frappe.session.user),
+            ),
+            patch.object(
+                dashboard,
+                "_get_company_profiles",
+                return_value=[
+                    dict(
+                        name=doc.name,
+                        company=doc.company,
+                        warehouse=doc.warehouse,
+                        posa_enable_awesome_dashboard=1,
+                        posa_low_stock_alert_threshold=0,
+                    )
+                ],
+            ),
+        ):
+            report = dashboard.get_dashboard_data(pos_profile=doc.name)
+            assert report["enabled"] is False and report["disabled_reason"] == "site_disabled"
+            assert report["scope"] == "current"
+            assert report["inventory_insights"]["low_stock_threshold"] == 17
         assert frappe.db.get_value("POS Profile", doc.name, "modified") == doc.modified
         try:
             save_site_settings(*args, site_change)

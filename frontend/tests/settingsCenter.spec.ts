@@ -190,3 +190,22 @@ it("reviews credit and partial payment together without changing either implicit
 	expect(wrapper.get(".draft-bar").text()).toContain("2 unsaved changes");
 	expect(service.save).not.toHaveBeenCalled();
 });
+
+it("opens a requested authorized profile and rejects an unknown target without fallback", async () => {
+	try {
+		window.history.replaceState(null, "", "?profile=Counter%20B");
+		service.read.mockResolvedValueOnce(snapshot("Counter B"));
+		wrapper = mount(SettingsCenter);
+		await flushPromises();
+		expect(service.read).toHaveBeenCalledWith(profiles[1]);
+		wrapper.unmount();
+		service.read.mockClear();
+		window.history.replaceState(null, "", "?profile=Unknown");
+		wrapper = mount(SettingsCenter);
+		await flushPromises();
+		expect(service.read).not.toHaveBeenCalled();
+		expect(wrapper.text()).toContain("access was denied");
+	} finally {
+		window.history.replaceState(null, "", "/");
+	}
+});

@@ -90,6 +90,60 @@ const set_pos_profile_queries = (frm) => {
 	});
 };
 
+// Compact only the current form, never change metadata, dependencies or stored values.
+const reset_pos_settings_view = (frm) => {
+    for (const wrapper of frm.posa_collapsed_controls || []) {
+        wrapper.removeClass("d-none");
+    }
+    frm.posa_collapsed_controls = [];
+};
+
+const add_pos_settings_actions = (frm) => {
+    reset_pos_settings_view(frm);
+    if (frm.is_new() || frm.doc.disabled) return;
+    const name = frm.doc.name;
+    const group = __("POS Awesome");
+    frm.add_custom_button(__("Settings Center"), () => {
+        if (frm.is_dirty()) {
+            frappe.msgprint(__("Save your POS Profile changes before opening Settings Center."));
+            return;
+        }
+        window.open("/desk/posapp/settings?profile=" + encodeURIComponent(name), "_blank", "noopener");
+    }, group);
+    const hide = __("Hide migrated settings");
+    const show = __("Show migrated settings");
+    const collapse = async () => {
+        if (frm.is_dirty()) {
+            frappe.msgprint(__("Save changes before hiding settings."));
+            return;
+        }
+        const result = await frappe.call({
+            method: "posawesome.posawesome.api.settings.get_settings",
+            args: { pos_profile: name, company: frm.doc.company },
+        });
+        if (frm.doc.name !== name || frm.is_dirty() || frm.posa_collapsed_controls.length) return;
+        for (const row of result.message?.settings || []) {
+            if (row.source_doctype !== "POS Awesome Profile Settings" || row.read_only !== false) continue;
+            const field = frm.fields_dict[row.field];
+            if (!field || field.df.reqd || field.df.mandatory_depends_on || field.df.hidden ||
+                !field.$wrapper || field.$wrapper.hasClass("d-none")) continue;
+            field.$wrapper.addClass("d-none");
+            frm.posa_collapsed_controls.push(field.$wrapper);
+        }
+        if (!frm.posa_collapsed_controls.length) {
+            frappe.show_alert(__("No migrated settings to hide."));
+            return;
+        }
+        frm.remove_custom_button(hide, group);
+        frm.add_custom_button(show, () => {
+            reset_pos_settings_view(frm);
+            frm.remove_custom_button(show, group);
+            frm.add_custom_button(hide, collapse, group);
+        }, group);
+    };
+    frm.add_custom_button(hide, collapse, group);
+};
+
 frappe.ui.form.on("POS Profile", {
 	setup: function (frm) {
 		set_pos_profile_queries(frm);
@@ -104,6 +158,7 @@ frappe.ui.form.on("POS Profile", {
 		});
 	},
 	refresh: function (frm) {
+		add_pos_settings_actions(frm);
 		set_pos_profile_queries(frm);
 	},
 });

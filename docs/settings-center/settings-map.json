@@ -217,7 +217,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 113,
+      "consumer_file_count": 114,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
         "frontend/src/posapp/components/navbar/CacheUsageMeter.vue",
