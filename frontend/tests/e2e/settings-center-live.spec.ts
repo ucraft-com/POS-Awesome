@@ -306,3 +306,55 @@ test("profile shortcut preserves the selling setup and toggles only migrated con
 		center.getByLabel("Selling setup", { exact: true }),
 	).toHaveValue(profile, { timeout: 30000 });
 });
+
+test("Workspace opens Settings Center and the storage form keeps its profile", async ({
+	page,
+}, info) => {
+	await page.setViewportSize({ width: 1440, height: 960 });
+	await gotoAuthenticatedPos(page, "/desk/pos-awesome");
+	const shortcut = page
+		.getByText("POS Awesome Settings", { exact: true })
+		.filter({ visible: true });
+	await expect(shortcut).toHaveCount(1, { timeout: 20000 });
+	await page.screenshot({ path: info.outputPath("workspace.png") });
+	const opened = page.context().waitForEvent("page");
+	await shortcut.click();
+	const center = await opened;
+	await expect(center.locator(".settings-row").first()).toBeVisible({
+		timeout: 30000,
+	});
+	await expect(center.getByLabel("Settings scope")).toHaveValue("setup");
+	await expect(center.locator(".settings-group h3").first()).toHaveText(
+		"Price lists & rates",
+	);
+	await expect(center.locator(".edit-flag input").first()).toHaveCSS(
+		"width",
+		"36px",
+	);
+	await center.screenshot({ path: info.outputPath("center.png") });
+	const result = await page.request.get(
+		"/api/resource/POS Awesome Profile Settings",
+		{
+			params: {
+				fields: JSON.stringify(["name", "pos_profile"]),
+				limit_page_length: 1,
+			},
+		},
+	);
+	const [record] = (await result.json()).data;
+	await page.goto(
+		"/desk/pos-awesome-profile-settings/" + encodeURIComponent(record.name),
+	);
+	const linked = page.context().waitForEvent("page");
+	await page
+		.getByRole("button", { name: "Open Settings Center", exact: true })
+		.click({ timeout: 20000 });
+	const selected = await linked;
+	await expect(selected.getByLabel("Selling setup")).toHaveValue(
+		record.pos_profile,
+		{ timeout: 30000 },
+	);
+	await expect(selected.locator(".settings-row").first()).toBeVisible({
+		timeout: 30000,
+	});
+});

@@ -2,6 +2,12 @@
 
 Status: design and reviewed layout editing are in [draft PR #3168](https://github.com/defendicon/POS-Awesome-V15/pull/3168). Up to 132 settings now have typed per-profile storage in compatibility mode. The available controls depend on installed fields, permissions and profile configuration.
 
+## Open Settings Center
+
+In **POS Awesome** Home, select **POS Awesome Settings** beside **POS Awesome App**. The direct v16 route is `/desk/posapp/settings`. Choose a company and selling setup. Sales & Pricing opens with price lists and rates first. Overview lists categories and search spans all authorized scopes.
+
+**POS Awesome Profile Settings** is the read-only storage record. Its **Open Settings Center** button opens the associated selling setup. After upgrading, run site migration and rebuild POS Awesome assets. The one-time workspace patch adds the missing shortcut and layout block while retaining existing cards and custom links.
+
 ## Current implementation
 
 The app now exposes `/app/posapp/settings` from a Workspace shortcut and the POS navigation menu. The Vue route uses a separate lightweight layout, so configuration does not start checkout, require an opening shift or initialize its cart/sync workflows. Both legacy `/app/posapp` and Frappe v16 `/desk/<shell>/posapp` router bases preserve the settings subroute.

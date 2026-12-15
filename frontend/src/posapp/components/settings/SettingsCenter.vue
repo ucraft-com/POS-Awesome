@@ -1,6 +1,7 @@
 <template>
 	<div class="settings-center">
 		<header class="settings-header">
+			<span class="settings-logo" aria-hidden="true">P</span>
 			<div>
 				<p class="eyebrow">{{ __("POS Awesome / Administration") }}</p>
 				<h1>{{ __("Settings Center") }}</h1>
@@ -147,18 +148,30 @@
 			</dialog>
 			<div class="settings-body">
 				<nav class="settings-sidebar" :aria-label="__('Settings categories')">
+					<strong class="nav-label">{{ __("Configuration") }}</strong>
 					<button
-						v-for="(label, key) in snapshot.categories"
+						v-for="(label, key) in navigation"
 						:key="key"
 						type="button"
-						:aria-current="category === key ? 'page' : undefined"
+						:aria-current="!query && category === key ? 'page' : undefined"
 						@click="chooseCategory(String(key))"
 					>
 						{{ __(label) }}
+						<span v-if="key !== 'overview'" aria-hidden="true">{{ counts[key] || 0 }}</span>
 					</button>
 				</nav>
-				<main class="settings-main">
+				<main ref="mainPanel" class="settings-main">
 					<div class="settings-filters">
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<circle cx="10" cy="10" r="7" />
+							<path d="m15 15 6 6" />
+						</svg>
 						<input
 							v-model="query"
 							type="search"
@@ -168,137 +181,173 @@
 							v-model="category"
 							class="settings-mobile-category"
 							:aria-label="__('Settings category')"
-							@change="query = ''"
+							@change="chooseCategory(category)"
 						>
-							<option v-for="(label, key) in snapshot.categories" :key="key" :value="key">
+							<option v-for="(label, key) in navigation" :key="key" :value="key">
 								{{ __(label) }}
 							</option>
 						</select>
 					</div>
-					<h2>
-						{{ query ? __("Search results") : __(snapshot.categories[category] || "Settings") }}
-					</h2>
-					<p class="settings-count">{{ visible.length }} {{ __("settings") }}</p>
-					<section v-for="(rows, section) in sections" :key="section" class="settings-group">
-						<h3>{{ __(String(section)) }}</h3>
-						<article v-for="row in rows" :key="row.id" class="settings-row">
-							<div>
-								<h4>{{ row.label }}</h4>
-								<p v-if="row.description" class="settings-description">
-									{{ plainDescription(row.description) }}
-								</p>
-								<p v-if="row.active_when" class="settings-description">
-									{{ __("Active when enabled") }} · {{ row.active_when }}
-								</p>
-								<div class="settings-meta">
-									<span>{{ scopeLabel(row.scope) }}</span
-									><span>{{ row.source_doctype }}</span>
+					<template v-if="category === 'overview' && !query">
+						<h2>{{ __("Configure your POS") }}</h2>
+						<p class="settings-count">
+							{{ __("Choose a category or search across all settings.") }}
+						</p>
+						<div class="overview-grid">
+							<button
+								v-for="(label, key) in snapshot.categories"
+								:key="key"
+								@click="chooseCategory(String(key))"
+							>
+								{{ __(label) }} ↗
+							</button>
+						</div>
+					</template>
+					<template v-else>
+						<div class="page-heading">
+							<h2>
+								{{
+									query
+										? __("Search results")
+										: __(snapshot.categories[category] || "Settings")
+								}}
+							</h2>
+							<span>{{
+								query
+									? __("All scopes")
+									: scope === "setup"
+										? profileName
+										: scope === "all"
+											? __("All scopes")
+											: scopeLabel(scope)
+							}}</span>
+						</div>
+						<p class="settings-count">{{ visible.length }} {{ __("settings") }}</p>
+						<section v-for="(rows, section) in sections" :key="section" class="settings-group">
+							<h3>{{ __(String(section)) }}</h3>
+							<article v-for="row in rows" :key="row.id" class="settings-row">
+								<div>
+									<h4>{{ row.label }}</h4>
+									<p v-if="row.description" class="settings-description">
+										{{ plainDescription(row.description) }}
+									</p>
+									<p v-if="row.active_when" class="settings-description">
+										{{ __("Active when enabled") }} · {{ row.active_when }}
+									</p>
+									<div class="settings-meta">
+										<span :data-scope="row.scope">{{ scopeLabel(row.scope) }}</span
+										><span>{{ row.source_doctype }}</span>
+									</div>
 								</div>
-							</div>
-							<div class="settings-value">
-								<SettingsList
-									v-if="row.read_only === false && row.columns"
-									:columns="row.columns"
-									:fixed="row.fixed_rows"
-									:rows="(draft[row.field] ?? row.value) as SettingRow[]"
-									:label="row.label"
-									:disabled="locked(row)"
-									@update="updateDraft(row, $event)"
-								/>
-								<label
-									v-else-if="row.read_only === false && row.type === 'Check'"
-									class="edit-flag"
-								>
-									{{ __(Number(draft[row.field] ?? row.value) ? "On" : "Off") }}
-									<input
-										type="checkbox"
-										:aria-label="row.label"
-										:checked="Boolean(Number(draft[row.field] ?? row.value))"
+								<div class="settings-value">
+									<SettingsList
+										v-if="row.read_only === false && row.columns"
+										:columns="row.columns"
+										:fixed="row.fixed_rows"
+										:rows="(draft[row.field] ?? row.value) as SettingRow[]"
+										:label="row.label"
 										:disabled="locked(row)"
-										@change="
+										@update="updateDraft(row, $event)"
+									/>
+									<label
+										v-else-if="row.read_only === false && row.type === 'Check'"
+										class="edit-flag"
+									>
+										{{ __(Number(draft[row.field] ?? row.value) ? "On" : "Off") }}
+										<input
+											type="checkbox"
+											:aria-label="row.label"
+											:checked="Boolean(Number(draft[row.field] ?? row.value))"
+											:disabled="locked(row)"
+											@change="
+												updateDraft(
+													row,
+													Number(($event.target as HTMLInputElement).checked),
+												)
+											"
+										/>
+									</label>
+									<input
+										v-else-if="
+											row.read_only === false &&
+											['Int', 'Percent', 'Float', 'Currency'].includes(row.type)
+										"
+										class="edit-number"
+										type="number"
+										:min="row.minimum ?? 0"
+										:max="
+											row.type === 'Int'
+												? (row.maximum ?? 2147483647)
+												: row.field === 'posa_max_discount_allowed'
+													? 100
+													: undefined
+										"
+										:step="row.type === 'Int' ? 1 : 'any'"
+										required
+										:aria-label="row.label"
+										:value="draft[row.field] ?? row.value"
+										:disabled="locked(row)"
+										@input="
 											updateDraft(
 												row,
-												Number(($event.target as HTMLInputElement).checked),
+												($event.target as HTMLInputElement).valueAsNumber,
 											)
 										"
 									/>
-								</label>
-								<input
-									v-else-if="
-										row.read_only === false &&
-										['Int', 'Percent', 'Float', 'Currency'].includes(row.type)
-									"
-									class="edit-number"
-									type="number"
-									:min="row.minimum ?? 0"
-									:max="
-										row.type === 'Int'
-											? (row.maximum ?? 2147483647)
-											: row.field === 'posa_max_discount_allowed'
-												? 100
-												: undefined
-									"
-									:step="row.type === 'Int' ? 1 : 'any'"
-									required
-									:aria-label="row.label"
-									:value="draft[row.field] ?? row.value"
-									:disabled="locked(row)"
-									@input="
-										updateDraft(row, ($event.target as HTMLInputElement).valueAsNumber)
-									"
-								/>
-								<input
-									v-else-if="row.read_only === false && row.type === 'Data'"
-									type="text"
-									maxlength="140"
-									:aria-label="row.label"
-									:disabled="locked(row)"
-									:value="draft[row.field] ?? row.value ?? ''"
-									@input="updateDraft(row, ($event.target as HTMLInputElement).value)"
-								/>
-								<select
-									v-else-if="
-										row.read_only === false && (row.type === 'Select' || row.choices)
-									"
-									:aria-label="row.label"
-									:disabled="locked(row)"
-									:value="draft[row.field] ?? row.value ?? ''"
-									@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
-								>
-									<option v-if="row.choices" value="">{{ __("Not set") }}</option>
-									<option v-else-if="!row.value" disabled value="">
-										{{ __("Not set") }}
-									</option>
-									<option
-										v-for="choice in row.choices ?? row.options?.split(/\r?\n/)"
-										:key="choice"
-										:value="choice"
+									<input
+										v-else-if="row.read_only === false && row.type === 'Data'"
+										type="text"
+										maxlength="140"
+										:aria-label="row.label"
+										:disabled="locked(row)"
+										:value="draft[row.field] ?? row.value ?? ''"
+										@input="updateDraft(row, ($event.target as HTMLInputElement).value)"
+									/>
+									<select
+										v-else-if="
+											row.read_only === false && (row.type === 'Select' || row.choices)
+										"
+										:aria-label="row.label"
+										:disabled="locked(row)"
+										:value="draft[row.field] ?? row.value ?? ''"
+										@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
 									>
-										{{ row.choices ? choice : __(choice) }}
-									</option>
-								</select>
-								<pre v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'">{{
-									settingValue(row)
-								}}</pre>
-								<span v-else>{{ __(settingValue(row)) }}</span
-								><a
-									v-if="settingsOwnerLink(row)"
-									:href="settingsOwnerLink(row)!"
-									target="_blank"
-									rel="noopener"
-									>{{
-										row.status === "rule_library"
-											? __("Manage rules")
-											: __("Open original form")
-									}}
-									↗</a
-								>
-							</div>
-						</article>
-					</section>
-					<p v-if="!visible.length" class="settings-notice">
-						{{ __("No settings in this scope. Try another category or search.") }}
-					</p>
+										<option v-if="row.choices" value="">{{ __("Not set") }}</option>
+										<option v-else-if="!row.value" disabled value="">
+											{{ __("Not set") }}
+										</option>
+										<option
+											v-for="choice in row.choices ?? row.options?.split(/\r?\n/)"
+											:key="choice"
+											:value="choice"
+										>
+											{{ row.choices ? choice : __(choice) }}
+										</option>
+									</select>
+									<pre
+										v-else-if="row.type === 'Table' || row.type === 'Table MultiSelect'"
+										>{{ settingValue(row) }}</pre
+									>
+									<span v-else>{{ __(settingValue(row)) }}</span
+									><a
+										v-if="settingsOwnerLink(row)"
+										:href="settingsOwnerLink(row)!"
+										target="_blank"
+										rel="noopener"
+										>{{
+											row.status === "rule_library"
+												? __("Manage rules")
+												: __("Open original form")
+										}}
+										↗</a
+									>
+								</div>
+							</article>
+						</section>
+						<p v-if="!visible.length" class="settings-notice">
+							{{ __("No settings in this scope. Try another category or search.") }}
+						</p>
+					</template>
 				</main>
 			</div>
 		</template>
@@ -308,7 +357,7 @@
 <script setup lang="ts">
 import { preferenceGroup } from "../../services/settingsPreferences";
 import SettingsList from "./SettingsList.vue";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
 	settingsService,
 	settingValue,
@@ -327,7 +376,7 @@ const profiles = ref<SettingsProfile[]>([]);
 const company = ref("");
 const profileName = ref("");
 let requestedProfile = new URLSearchParams(window.location.search).get("profile");
-const scope = ref("all");
+const scope = ref("setup");
 const category = ref("sales");
 const query = ref("");
 const snapshot = ref<SettingsSnapshot | null>(null);
@@ -471,11 +520,27 @@ async function save() {
 }
 const companies = computed(() => [...new Set(profiles.value.map((p) => p.company))]);
 const companyProfiles = computed(() => profiles.value.filter((p) => p.company === company.value));
+const mainPanel = ref<HTMLElement | null>(null);
+watch([category, query, scope], () => {
+	if (mainPanel.value) mainPanel.value.scrollTop = 0;
+});
+const navigation = computed<Record<string, string>>(() => ({
+	overview: "Overview",
+	...snapshot.value?.categories,
+}));
+const counts = computed(() => {
+	const totals: Record<string, number> = {};
+	for (const row of snapshot.value?.settings ?? []) {
+		if (scope.value === "all" || scope.value === row.scope)
+			totals[row.category] = (totals[row.category] ?? 0) + 1;
+	}
+	return totals;
+});
 const visible = computed(() => {
 	const search = query.value.trim().toLowerCase();
 	return (snapshot.value?.settings || []).filter(
 		(row) =>
-			(scope.value === "all" || scope.value === row.scope) &&
+			(search || scope.value === "all" || scope.value === row.scope) &&
 			(search
 				? [
 						row.label,
@@ -489,18 +554,26 @@ const visible = computed(() => {
 				: row.category === category.value),
 	);
 });
-const sections = computed(() =>
-	visible.value.reduce<Record<string, SettingEntry[]>>((groups, row) => {
+const salesOrder = ["Price lists & rates", "Discounts", "Cost protection", "Invoice options"];
+const sections = computed(() => {
+	const ordered =
+		category.value === "sales" && !query.value
+			? [...visible.value].sort(
+					(a, b) => salesOrder.indexOf(a.ui_section) - salesOrder.indexOf(b.ui_section),
+				)
+			: visible.value;
+	return ordered.reduce<Record<string, SettingEntry[]>>((groups, row) => {
 		(groups[row.ui_section] ||= []).push(row);
 		return groups;
-	}, {}),
-);
+	}, {});
+});
 function changeScope() {
 	const match = snapshot.value?.settings.find((row) => row.scope === scope.value);
 	if (match) chooseCategory(match.category);
 }
 function chooseCategory(key: string) {
 	if (
+		key !== "overview" &&
 		scope.value !== "all" &&
 		!snapshot.value?.settings.some((row) => row.category === key && row.scope === scope.value)
 	)
@@ -569,7 +642,7 @@ async function loadSettings() {
 		const result = await settingsService.read(selected);
 		if (id === request && online.value) {
 			snapshot.value = result;
-			if (!(category.value in result.categories))
+			if (!(category.value in navigation.value))
 				category.value = Object.keys(result.categories)[0] || "sales";
 		}
 	} catch (err) {
@@ -621,18 +694,46 @@ onBeforeUnmount(() => {
 .edit-number {
 	width: 10rem;
 }
-.edit-flag input {
-	appearance: auto;
-	width: 20px;
-	height: 20px;
-	accent-color: #d97200;
+.settings-center .edit-flag input {
+	--checkbox-size: 36px;
+	--checkbox-right-margin: 0px;
+	appearance: none;
+	position: relative;
+	width: 36px;
+	height: 21px;
+	padding: 0;
+	border: 0;
+	border-radius: 20px;
+	background: #b6c1ce;
 	cursor: pointer;
+	flex: none;
+}
+.edit-flag input::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 15px;
+	height: 15px;
+	background: white;
+	border-radius: 50%;
+	box-shadow: 0 1px 2px #0003;
+}
+.settings-center .edit-flag input:checked {
+	background: #e87f0b;
+}
+.edit-flag input:checked::before {
+	left: 18px;
+}
+.edit-flag input:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 .draft-bar {
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	background: var(--pos-bg-secondary, white);
+	background: var(--pos-surface, white);
 	padding: 12px 20px;
 	border-bottom: 1px solid #ccc;
 }
@@ -652,7 +753,7 @@ onBeforeUnmount(() => {
 	border: 0;
 	border-radius: 14px;
 	color: inherit;
-	background: var(--pos-bg-secondary, white);
+	background: var(--pos-surface, white);
 	overflow-wrap: anywhere;
 }
 .review-panel::backdrop {
@@ -679,12 +780,26 @@ onBeforeUnmount(() => {
 }
 .settings-header {
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
 	gap: 12px;
-	padding: 20px 24px;
-	background: var(--pos-bg-secondary, #fff);
+	padding: 15px 24px;
+	background: var(--pos-surface, #fff);
 	border-bottom: 1px solid #ddd;
+}
+.settings-logo {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: #f58b16;
+	color: #17212c;
+	font-size: 20px;
+	font-weight: 800;
+}
+.settings-header a {
+	margin-inline-start: auto;
 }
 .eyebrow {
 	font-size: 12px;
@@ -692,7 +807,9 @@ onBeforeUnmount(() => {
 	color: #647183;
 }
 h1 {
-	font-size: 24px;
+	font-size: 21px;
+	font-weight: 750;
+	letter-spacing: -0.4px;
 	margin: 0;
 }
 .settings-center a {
@@ -703,7 +820,9 @@ h1 {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 14px;
-	padding: 16px 24px;
+	padding: 12px 24px;
+	background: var(--pos-surface, white);
+	border-bottom: 1px solid #e0e4e8;
 	align-items: end;
 }
 .settings-context label {
@@ -711,7 +830,9 @@ h1 {
 	flex-direction: column;
 	gap: 5px;
 	flex: 1 1 170px;
-	max-width: 300px;
+	max-width: 270px;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
 	font-size: 12px;
 	font-weight: 600;
 }
@@ -724,8 +845,15 @@ h1 {
 	padding: 9px 12px;
 	border: 1px solid #d8dfe5;
 	border-radius: 8px;
-	background: var(--pos-bg-secondary, #fff);
+	background: var(--pos-surface, #fff);
 	color: inherit;
+}
+.settings-context label select {
+	font-size: 13px;
+	letter-spacing: 0;
+	text-transform: none;
+	width: 100%;
+	appearance: auto;
 }
 .settings-center button {
 	cursor: pointer;
@@ -755,19 +883,41 @@ h1 {
 	margin: auto;
 }
 .settings-sidebar {
-	padding: 12px;
+	padding: 20px 14px;
+	background: var(--pos-surface, #fafbfc);
+	border-inline-end: 1px solid #e0e4e8;
 	display: flex;
 	flex-direction: column;
 	gap: 3px;
 	align-self: start;
 }
+.nav-label {
+	font-size: 10px;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+	color: #637183;
+	padding: 0 12px 9px;
+}
+.settings-sidebar button span {
+	font-size: 10px;
+	color: #637183;
+}
 .settings-sidebar button {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 6px;
+	font-weight: 550;
 	text-align: start;
 	font-size: 12px;
 	border: 0;
 	background: transparent;
 }
+.settings-sidebar button:hover {
+	background: #f58b1617;
+}
 .settings-sidebar [aria-current="page"] {
+	box-shadow: inset 3px 0 #f58b16;
 	background: #fff0de;
 	color: #8e520d;
 	font-weight: 700;
@@ -777,31 +927,77 @@ h1 {
 	padding: 12px 24px 32px;
 }
 .settings-filters {
+	position: relative;
 	display: flex;
 	gap: 10px;
 }
+.settings-filters svg {
+	position: absolute;
+	inset-inline-start: 12px;
+	top: 11px;
+	width: 18px;
+	color: #637183;
+	pointer-events: none;
+}
 .settings-filters input {
+	padding-inline-start: 38px;
+	font-size: 14px;
 	width: 100%;
 }
 .settings-mobile-category {
 	display: none;
 }
+.overview-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+	gap: 12px;
+	margin-top: 16px;
+}
+.overview-grid button {
+	text-align: start;
+	padding: 18px;
+	font-size: 14px;
+	font-weight: 600;
+}
+.overview-grid button:hover {
+	border-color: #e87f0b;
+}
+.page-heading {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin-top: 10px;
+}
+.page-heading span {
+	background: #fff0de;
+	color: #8e520d;
+	padding: 4px 8px;
+	font-size: 11px;
+	font-weight: 650;
+	border-radius: 5px;
+	overflow-wrap: anywhere;
+}
 .settings-main h2 {
+	font-weight: 700;
 	font-size: 23px;
-	margin: 20px 0 3px;
+	margin: 0 0 3px;
 }
 .settings-count {
 	color: #647183;
 	font-size: 12px;
 }
 .settings-group {
-	background: var(--pos-bg-secondary, #fff);
+	background: var(--pos-surface, #fff);
 	border: 1px solid #dfe4e8;
 	border-radius: 12px;
 	overflow: hidden;
 	margin-top: 15px;
 }
 .settings-group h3 {
+	font-weight: 700;
+	background: var(--pos-surface-container, #fcfcfd);
 	font-size: 13px;
 	padding: 15px 18px;
 	margin: 0;
@@ -819,6 +1015,7 @@ h1 {
 	border: 0;
 }
 .settings-row h4 {
+	font-weight: 650;
 	font-size: 13px;
 	margin: 0 0 5px;
 	overflow-wrap: anywhere;
@@ -830,6 +1027,7 @@ h1 {
 	overflow-wrap: anywhere;
 }
 .settings-meta {
+	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 7px;
@@ -841,6 +1039,22 @@ h1 {
 	color: #8e520d;
 	padding: 2px 6px;
 	border-radius: 4px;
+}
+.settings-meta [data-scope="app"] {
+	background: #efeafd;
+	color: #6949a1;
+}
+.settings-meta [data-scope="company"] {
+	background: #e5f2fb;
+	color: #265f87;
+}
+.settings-meta [data-scope="personal"] {
+	background: #ebefff;
+	color: #5163a0;
+}
+.settings-meta :is([data-scope="terminal"], [data-scope="device"]) {
+	background: #e4f4eb;
+	color: #247849;
 }
 .settings-value {
 	min-width: 0;
@@ -864,6 +1078,31 @@ h1 {
 .settings-center :focus-visible {
 	outline: 3px solid #8ac6ff;
 	outline-offset: 2px;
+}
+@media (min-width: 701px) and (min-height: 650px) {
+	.settings-center {
+		display: flex;
+		flex-direction: column;
+		height: 100dvh;
+	}
+	.settings-body {
+		width: 100%;
+		flex: 1;
+		min-height: 0;
+		grid-template-rows: minmax(0, 1fr);
+	}
+	.settings-sidebar,
+	.settings-main {
+		overflow: auto;
+		align-self: stretch;
+	}
+	.settings-filters {
+		position: sticky;
+		top: 0;
+		background: var(--pos-bg-primary, #f6f7f9);
+		z-index: 1;
+		padding-bottom: 10px;
+	}
 }
 @media (max-width: 700px) {
 	.settings-header,

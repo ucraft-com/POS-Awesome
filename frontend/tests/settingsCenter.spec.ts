@@ -209,3 +209,26 @@ it("opens a requested authorized profile and rejects an unknown target without f
 		window.history.replaceState(null, "", "/");
 	}
 });
+
+it("opens selling setup first, supports the overview and searches other scopes", async () => {
+	const data = snapshot();
+	data.settings.push({
+		...row,
+		field: "site_option",
+		id: "app.site_option",
+		label: "Site option",
+		scope: "app",
+	});
+	service.read.mockResolvedValueOnce(data);
+	wrapper = mount(SettingsCenter);
+	await flushPromises();
+	expect(wrapper.text()).not.toContain("Site option");
+	await wrapper.get(".settings-sidebar button").trigger("click");
+	expect(wrapper.text()).toContain("Configure your POS");
+	await wrapper.get(".overview-grid button").trigger("click");
+	expect(wrapper.text()).toContain("Rate permission");
+	await wrapper
+		.get('[aria-label="Search all settings"]')
+		.setValue("site_option");
+	expect(wrapper.text()).toContain("Site option");
+});

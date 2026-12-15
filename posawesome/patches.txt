@@ -51,3 +51,4 @@ posawesome.patches.add_item_exchange_report_to_workspace
 posawesome.patches.ensure_payment_currency_fields
 posawesome.patches.ensure_profile_controls
 posawesome.patches.ensure_site_controls
+posawesome.patches.add_settings_center_to_workspace
