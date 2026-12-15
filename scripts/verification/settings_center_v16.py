@@ -9,9 +9,11 @@ from posawesome.posawesome.api.offline_sync.bootstrap import sync_bootstrap_conf
 from posawesome.posawesome.api.settings import (
     get_settings,
     get_settings_context,
+    get_terminal_printer,
     save_layout_settings,
     save_my_settings,
     save_site_settings,
+    save_terminal_settings,
 )
 from posawesome.posawesome.api.shifts import update_opening_shift_data
 from posawesome.posawesome.settings.runtime import (
@@ -219,6 +221,27 @@ def verify_backfill(doc):
     return name
 
 
+def verify_terminal(doc):
+    args = doc.name, doc.company
+    with patch("posawesome.posawesome.settings.terminal.binding_for", return_value="a" * 64):
+        first = get_settings(*args)
+        changes = {"device__label": "Front", "device__enabled": 1, "device__printer": "Printer One"}
+        saved = save_terminal_settings(*args, first["revision"], changes)
+        assert get_terminal_printer(*args) == "Printer One"
+        assert saved["device"]["label"] == "Front"
+        with patch("posawesome.posawesome.settings.terminal.binding_for", return_value="b" * 64):
+            assert not get_terminal_printer(*args)
+        try:
+            save_terminal_settings(*args, first["revision"], {"device__enabled": 0})
+        except frappe.ValidationError:
+            pass
+        else:
+            raise AssertionError("Stale registration accepted")
+        save_terminal_settings(*args, saved["revision"], {"device__enabled": 0})
+        assert not get_terminal_printer(*args)
+    frappe.db.rollback()
+
+
 def run(site="pos.localhost"):
     frappe.init(site=site, sites_path=".")
     frappe.connect()
@@ -230,6 +253,7 @@ def run(site="pos.localhost"):
         doc = frappe.get_doc("POS Profile", profile["name"])
         verify_profile_lifecycle(doc)
         storage_name = verify_backfill(doc)
+        verify_terminal(doc)
         first = get_settings(doc.name, doc.company)
         args = (doc.name, doc.company, first["revision"])
         for bad in (
@@ -624,6 +648,7 @@ def run(site="pos.localhost"):
                         "exact existing values",
                         "idempotent layout migration and conflict preservation",
                         "disabled profile lifecycle and isolation",
+                        "terminal isolation and disable",
                         "dual save and rollback",
                         "checkout and offline layout precedence and legacy fallback",
                         "stale revision rejected",

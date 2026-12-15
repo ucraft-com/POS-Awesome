@@ -155,7 +155,7 @@ def build(snapshot):
         if field in {"posa_qz_printer_name", "posa_raw_print_width", "posa_auto_open_customer_display"}:
             row["terminal_override"] = True
             row["migration"] = (
-                "Preserve profile default; add explicit terminal override only after terminal identity is defined"
+                "Preserve profile default. Verified terminal override applies only to the online QZ printer name."
             )
             row["target_storage"] += " + optional Terminal Settings override"
         if group in {"payments", "cash", "giftcards"}:
@@ -293,7 +293,7 @@ def build(snapshot):
                 "depends_on": "",
                 "read_only": False,
                 "target_storage": "Existing scoped preference adapter",
-                "migration": "Preserve current keys and isolation; terminal identity/storage remains a design gate",
+                "migration": "Preserve current keys and isolation",
                 "edit_capability": "own_preferences"
                 if scope == "personal"
                 else "approved_terminal_preference",
@@ -312,10 +312,17 @@ def build(snapshot):
             )
         elif row["id"] == "Preference.selected_printer":
             row.update(
-                status="new capability proposed",
-                source_kind="New terminal override proposal",
-                target_storage="Proposed Terminal Settings override",
-                migration="Keep existing setup printer default; add override only with approved terminal identity",
+                status="available with verified client certificate",
+                source_doctype="POS Awesome Terminal",
+                source_kind="Verified terminal preference",
+                source_files=[
+                    "posawesome/posawesome/settings/terminal.py",
+                    "frontend/src/posapp/services/qzTray.ts",
+                ],
+                description="Register a terminal name, printer and enabled state for this company and setup.",
+                edit_capability="system_manager_with_profile_write",
+                target_storage="POS Awesome Terminal",
+                migration="Keep profile and browser defaults. Look up enabled registrations for automatic online QZ jobs.",
             )
         elif row["id"] == "Preference.language":
             row.update(
@@ -417,7 +424,7 @@ def build(snapshot):
         )
     rows.sort(key=lambda row: (list(CATEGORIES).index(row["category"]), row["scope"], row["id"]))
     return {
-        "design_status": "Proposal; no production registry or migration is installed",
+        "design_status": "Design inventory including implemented settings and proposed capabilities",
         "base_revision": "35f9f121",
         "categories": CATEGORIES,
         "policy_overlaps_requiring_consumer_trace": overlaps,

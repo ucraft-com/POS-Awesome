@@ -40,6 +40,12 @@ export interface SettingEntry {
 	owner?: { doctype: string; name: string };
 }
 export interface SettingsSnapshot {
+	device?: {
+		reference: string;
+		label: string;
+		printer: string;
+		enabled: number;
+	} | null;
 	account?: {
 		user: string;
 		theme: string;
@@ -68,7 +74,9 @@ export const settingsService = {
 			? "save_site_settings"
 			: keys.every((key) => key.startsWith("my__"))
 				? "save_my_settings"
-				: "save_layout_settings";
+				: keys.every((key) => key.startsWith("device__"))
+					? "save_terminal_settings"
+					: "save_layout_settings";
 		const result = await api.call<SettingsSnapshot>(
 			"posawesome.posawesome.api.settings." + endpoint,
 			{

@@ -14,6 +14,7 @@ source_link = "https://github.com/defendicon/POS-Awesome-V15"
 # and many `from erpnext...` imports). Declare the hard dependency so bench
 # installs/loads ERPNext first and refuses to install without it.
 required_apps = ["erpnext"]
+extend_bootinfo = ["posawesome.posawesome.settings.terminal.extend_bootinfo"]
 
 # Includes in <head>
 # ------------------
@@ -215,7 +216,7 @@ override_doctype_class = {
 extend_doctype_class = {
     "Sales Invoice": [
         "posawesome.posawesome.overrides.multi_currency_payments.MultiCurrencyPOSPaymentsMixin",
-        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin"
+        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin",
     ],
 }
 

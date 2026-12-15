@@ -10,10 +10,12 @@ from posawesome.posawesome.settings.runtime import (
     OFFLINE_FIELDS,
     PAYMENT_FIELDS,
     PRINT_FLAGS,
+    PROFILE_FLAGS,
     RETURN_FIELDS,
     SALES_FIELDS,
     STOCK_FIELDS,
     compatible_field,
+    stored_switches,
     valid_value,
 )
 
@@ -96,3 +98,34 @@ def _report(fields):
     names = frappe.get_all("POS Profile", pluck="name", order_by="name asc")
     profiles = [inspect_layout(frappe.get_doc("POS Profile", name), fields) for name in names]
     return {"profiles": profiles, "profiles_with_issues": sum(bool(row["issues"]) for row in profiles)}
+
+
+def retirement_report():
+    """Compare linked storage with every profile without returning setting values."""
+    if frappe.session.user != "Administrator":
+        raise frappe.PermissionError
+    profiles = []
+    for name in frappe.get_all("POS Profile", pluck="name", order_by="name asc"):
+        profile = frappe.get_doc("POS Profile", name)
+        native = inspect_layout(profile, PROFILE_FLAGS)
+        linked = stored_switches(profile)
+        issues = native["issues"]
+        for key, value in native["values"].items():
+            if key not in linked:
+                issues[key] = "linked_group_unavailable"
+            elif linked[key] != value:
+                issues[key] = "different_value"
+        profiles.append(
+            {"profile": name, "company": profile.company, "disabled": profile.disabled, "issues": issues}
+        )
+    return {
+        "fields_per_profile": len(PROFILE_FLAGS),
+        "profiles": profiles,
+        "profiles_with_issues": sum(bool(row["issues"]) for row in profiles),
+        "drop_allowed": False,
+        "dependencies": [
+            "POS Profile metadata validation",
+            "profile synchronization",
+            "legacy checkout fallback",
+        ],
+    }

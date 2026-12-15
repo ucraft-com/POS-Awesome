@@ -37,6 +37,7 @@
 					<option value="setup">{{ __("Selling setup") }}</option>
 					<option value="company">{{ __("Company") }}</option>
 					<option value="personal">{{ __("My preferences") }}</option>
+					<option v-if="snapshot?.device" value="device">{{ __("Registered terminal") }}</option>
 					<option value="terminal">{{ __("This browser") }}</option>
 					<option value="app">{{ __("App / site") }}</option>
 				</select></label
@@ -93,6 +94,10 @@
 							"These site defaults apply across all companies. Profile return settings take precedence.",
 						)
 					}}
+				</p>
+				<p v-else-if="edits[0]?.scope === 'device'">
+					{{ __("Verified terminal") }} · {{ snapshot.device?.reference }} ·
+					{{ snapshot.profile.company }} / {{ snapshot.profile.name }}
 				</p>
 				<p v-else-if="edits[0]?.localKey">
 					{{ __("Only this browser") }} · {{ edits[0]?.ui_section }}
@@ -429,6 +434,7 @@ async function save() {
 	saving.value = true;
 	saveError.value = "";
 	try {
+		const device = edits.value[0]?.scope === "device";
 		const local = !!edits.value[0]?.localKey;
 		const personal = edits.value[0]?.scope === "personal";
 		const theme = draft.value.my__theme;
@@ -436,6 +442,10 @@ async function save() {
 		if (id !== request) return;
 		snapshot.value = result;
 		discard();
+		if (device) {
+			notice.value = __("Terminal settings saved. No print job was sent.");
+			return;
+		}
 		if (local || personal) {
 			notice.value = local
 				? __("Browser settings saved. Reload POS after the current sale.")
@@ -504,6 +514,7 @@ function scopeLabel(key: string) {
 			{
 				personal: "My preferences",
 				terminal: "This browser",
+				device: "Registered terminal",
 				setup: "Selling setup",
 				app: "App / site",
 				company: "Company",

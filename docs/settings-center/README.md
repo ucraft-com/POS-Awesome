@@ -34,6 +34,21 @@ My preferences uses the authenticated Frappe user for language and Desk theme. T
 
 This browser manages the existing shared item selector flags and saved QZ printer name. Each storage key has its own review. A changed value in another tab requires a refresh. Clearing a printer restores the existing print-path fallback on reload. Saving does not connect QZ, send a print job, change certificates, or grant terminal access. Settings are specific to the browser origin and are not a trusted device registration.
 
+#### Optional registered terminal
+
+After migration, a System Manager with profile write access can select **Registered terminal** on a verified client. Enter a name and the exact QZ printer, enable the override and review the change. Disable it to restore the previous selection rules. Each registration covers one site, company, POS Profile and certificate public key. Rotating the key requires a new registration. Revoking a lost device's certificate at the TLS terminator prevents further use. This preference grants no POS permissions.
+
+Provision a separate client certificate per register. Use a non-exportable hardware key where hardware identity is required. A copied software key gives the same identity. The server relies on the TLS terminator for certificate chain, validity and revocation checks. The QZ signing certificate serves a different purpose.
+
+- With a trusted WSGI TLS server, provide server variables `SSL_CLIENT_VERIFY=SUCCESS` and `SSL_CLIENT_CERT` containing the verified PEM certificate.
+- With a reverse proxy, restrict backend access to the proxy, configure a private random secret of at least 32 characters in site configuration as `posa_terminal_proxy_token`, and overwrite all three headers on every request. Set `X-Posa-Proxy-Token` from that secret, `X-Posa-Client-Verify` from the TLS verification result and `X-Posa-Client-Cert` from the URL-escaped verified PEM. Strip incoming client copies and exclude these headers from logs. Never put the secret in frontend configuration.
+- Reload Desk after provisioning. Automatic online QZ jobs on verified clients resolve the enabled printer before profile and browser defaults. Explicit printer choices win. An online lookup error stops automatic selection. Offline receipts use the existing local path. A client without verified TLS keeps its existing preferences and skips this lookup.
+
+#### Legacy field audit
+
+Run `bench --site SITE execute posawesome.posawesome.settings.preflight.retirement_report` as Administrator. This compares the 132 scalar fields on every profile, including disabled profiles, against the groups usable by checkout. It reports field names and issue codes without returning setting values. Investigate missing groups, incompatible metadata or differing values before changing storage. Even a clean comparison leaves field removal blocked while native validation, profile synchronization and older clients use these fields. Six profile lists and ERPNext payment rows remain native.
+
+
 ### Site-wide policies
 
 System Managers with POS Settings read, write and field access can review five site defaults. The dedicated save endpoint rejects profile drafts and checks the current revision before saving the singleton through ERPNext. Profile return validity has priority. The dashboard now honors the global switch, the default scope within existing permissions and the fallback stock threshold. Check existing global values before deployment, especially if the dashboard was previously disabled there. Missing dashboard defaults are seeded without replacing saved zeroes.
@@ -127,7 +142,7 @@ Open [the interactive screen](prototype.html) in a browser. It works locally wit
 
 ## What the map covers
 
-The inventory contains **238 entries across 17 categories**. This includes eight operations and eight preference/adaptor entries, including two proposed capabilities. It is not a claim that 238 new settings are implemented.
+The inventory contains **238 entries across 17 categories**. This includes eight operations and eight preference/adaptor entries, including the optional registered printer and proposed custom keyboard shortcuts.
 
 | Proposed scope | Entries | Meaning |
 | --- | ---: | --- |
@@ -185,7 +200,7 @@ A dedicated screen does not mean one global document containing every value.
 | `POS Awesome Settings` / existing global owners | Genuine site-wide app policies only; retain current owner until its migration is explicitly implemented |
 | Company / Accounts / Selling / Stock / POS Settings | Native global and company values keep their existing documents, validation and permissions |
 | Existing preference services | Preserve existing browser/user/profile key scopes; native language remains `User.language` |
-| Optional Terminal Settings | Future trusted terminal-specific overrides, with existing profile printer settings as fallback |
+| Optional Terminal Settings | Verified client certificate registration and online QZ overrides with profile and browser fallback |
 
 The target-storage column is a proposal, not a declaration that these DocTypes already exist. Start with a UI/service adapter over current storage before relocating fields. Keep typed business fields and shared validation; avoid a free-form JSON settings bag that bypasses permissions or invoices' business rules.
 
@@ -209,7 +224,7 @@ Financial and transaction-affecting changes apply to the next sale/relevant oper
 
 ## Explicit design gates
 
-- **Terminal identity:** today's printer default is profile-owned. A trusted terminal registration/identity and precedence rule must exist before adding a per-terminal override. Do not turn a random browser key into an authorization boundary.
+- **Terminal identity** requires a trusted TLS deployment and unique keys. See Optional registered terminal above.
 - **Custom keyboard shortcuts:** proposed new capability. Existing shortcut handlers are present; editable bindings/storage and collision validation are not yet implemented.
 - **Native version differences:** inventory installed fields and native validation on the supported v16 range before enabling editors.
 - **Duplicate policies:** document effective precedence and acceptance cases before merging controls.

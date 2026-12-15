@@ -258,7 +258,7 @@ Defaults below are declarations, not merchant values. Blank/undefined is not an 
 | `POS Profile.print_receipt_on_order_complete` | Print Receipt on Order Complete | Check | setup | POS Profile |
 | `POS Profile.select_print_heading` | Print Heading | Link | setup | POS Profile |
 | `POS Profile.tc_name` | Terms and Conditions | Link | setup | POS Profile |
-| `Preference.selected_printer` | Printer for this terminal | Data | terminal | Proposed Terminal Settings override |
+| `Preference.selected_printer` | Printer for this terminal | Data | terminal | POS Awesome Terminal |
 
 ## Staff & Shifts
 

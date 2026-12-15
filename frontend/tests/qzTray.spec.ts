@@ -19,10 +19,12 @@ const qzMock = vi.hoisted(() => {
 		setCertificatePromise: vi.fn(),
 		setSignatureAlgorithm: vi.fn(),
 		setSignaturePromise: vi.fn(),
-		createConfig: vi.fn((printer: string, options: Record<string, any>) => ({
-			printer,
-			options,
-		})),
+		createConfig: vi.fn(
+			(printer: string, options: Record<string, any>) => ({
+				printer,
+				options,
+			}),
+		),
 		print: vi.fn(async () => undefined),
 		setActive(value: boolean) {
 			websocketActive = value;
@@ -74,6 +76,39 @@ describe("qzTray service", () => {
 		};
 	});
 
+	it("resolves the verified terminal only for automatic online jobs", async () => {
+		const { prepareQzPrinter } = await import(
+			"../src/posapp/services/qzTray"
+		);
+		qzMock.setActive(true);
+		const profile = {
+			name: "Till",
+			company: "AC",
+			posa_qz_printer_name: "Default",
+		};
+		qzMock.posProfile.value = profile;
+		const rpc = (globalThis as any).frappe;
+		expect(await prepareQzPrinter()).toBe("Default");
+		rpc.boot = { posa_terminal_printing: true };
+		expect(await prepareQzPrinter("Manual")).toBe("Manual");
+		expect(await prepareQzPrinter(undefined, profile, true)).toBe(
+			"Default",
+		);
+		expect(rpc.call).not.toHaveBeenCalled();
+		rpc.call
+			.mockResolvedValueOnce({ message: "Registered" })
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error());
+		expect(await prepareQzPrinter(undefined, profile)).toBe("Registered");
+		expect(rpc.call).toHaveBeenCalledWith(
+			expect.objectContaining({
+				args: { pos_profile: "Till", company: "AC" },
+			}),
+		);
+		expect(await prepareQzPrinter()).toBe("Default");
+		await expect(prepareQzPrinter()).rejects.toThrow(/verify/);
+	});
+
 	it("keeps QZ disconnected until the user manually reconnects", async () => {
 		const qzTray = await import("../src/posapp/services/qzTray");
 		qzMock.setActive(true);
@@ -107,7 +142,9 @@ describe("qzTray service", () => {
 
 	it("fails a print connection quickly when QZ does not respond", async () => {
 		vi.useFakeTimers();
-		qzMock.connect.mockImplementationOnce(() => new Promise(() => undefined));
+		qzMock.connect.mockImplementationOnce(
+			() => new Promise(() => undefined),
+		);
 
 		try {
 			const qzTray = await import("../src/posapp/services/qzTray");
@@ -116,7 +153,9 @@ describe("qzTray service", () => {
 				"QZ Tray is not available",
 			);
 
-			await vi.advanceTimersByTimeAsync(qzTray.QZ_PRINT_CONNECT_TIMEOUT_MS);
+			await vi.advanceTimersByTimeAsync(
+				qzTray.QZ_PRINT_CONNECT_TIMEOUT_MS,
+			);
 
 			await rejection;
 			expect(qzMock.print).not.toHaveBeenCalled();
@@ -149,7 +188,9 @@ describe("qzTray service", () => {
 
 		expect(
 			confirmDocumentPrintFallback(
-				new qzTray.QzPrinterUnavailableError("QZ Tray is not available."),
+				new qzTray.QzPrinterUnavailableError(
+					"QZ Tray is not available.",
+				),
 			),
 		).toBe(true);
 		expect(confirmSpy).not.toHaveBeenCalled();

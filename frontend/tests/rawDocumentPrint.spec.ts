@@ -3,7 +3,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/posapp/services/qzTray", () => ({
-	prepareQzPrinter: vi.fn(async (printerName?: string) => printerName),
+	prepareQzPrinter: vi.fn(
+		async (printerName?: string, profile?: any) =>
+			printerName || profile?.posa_qz_printer_name,
+	),
 	sendRawToQz: vi.fn(),
 }));
 

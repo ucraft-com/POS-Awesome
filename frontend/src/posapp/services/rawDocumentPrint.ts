@@ -382,7 +382,9 @@ export async function printRawDocumentViaQz(options: RawDocumentPrintOptions) {
 
 	// Check the local printer before making a document API request so fallback is immediate.
 	const printerName = await prepareQzPrinter(
-		options.printerName || options.profile?.posa_qz_printer_name,
+		options.printerName,
+		options.profile,
+		options.localOnly,
 	);
 
 	const doc = await loadDocument(options);

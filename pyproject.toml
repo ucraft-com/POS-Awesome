@@ -14,6 +14,7 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # Core dependencies
+    "cryptography",
 ]
 
 [build-system]

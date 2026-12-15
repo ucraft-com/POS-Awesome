@@ -49,3 +49,19 @@ class TestLayoutPreflight(unittest.TestCase):
         with self.assertRaises(PermissionError):
             preflight.layout_report()
         api.get_all.assert_not_called()
+
+    @patch.object(preflight, "PROFILE_FLAGS", {"flag", "other", "absent"})
+    @patch.object(preflight, "stored_switches", return_value={"flag": 0, "other": 1})
+    @patch.object(preflight, "frappe")
+    def test_retirement_checks_zero_and_disabled_profiles(self, api, stored):
+        api.session.user = "Administrator"
+        api.get_all.return_value = ["B"]
+        api.get_doc.return_value = self.profile("B", 0)
+        report = preflight.retirement_report()
+        self.assertFalse(report["drop_allowed"])
+        self.assertEqual(report["profiles_with_issues"], 1)
+        self.assertEqual(
+            report["profiles"][0]["issues"],
+            {"other": "different_value", "absent": "linked_group_unavailable"},
+        )
+        self.assertNotIn("values", report["profiles"][0])

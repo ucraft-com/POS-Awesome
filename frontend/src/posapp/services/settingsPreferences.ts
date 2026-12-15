@@ -68,6 +68,37 @@ export async function withPreferences(
 		options: "Automatic\nLight\nDark",
 	});
 	const profile = snapshot.profile.name;
+	const device = snapshot.device;
+	if (device) {
+		const context = {
+			scope: "device",
+			category: "device",
+			source_doctype: "POS Awesome Terminal",
+			ui_section: profile + " · " + device.reference,
+		};
+		add("device__label", "Terminal name", device.label, "Data", {
+			...context,
+			description:
+				"Give this verified device a name before saving its registration.",
+		});
+		add("device__printer", "Terminal QZ printer", device.printer, "Data", {
+			...context,
+			description:
+				"Enter the exact QZ printer name. Leave empty to use existing printer preferences.",
+		});
+		add(
+			"device__enabled",
+			"Use terminal printer",
+			device.enabled,
+			"Check",
+			{
+				...context,
+				description:
+					"Applies online on this verified device for this company and selling setup. Disable to return to the usual printer.",
+			},
+		);
+	}
+
 	const layoutKeys: [string, string][] = [
 		[invoiceCardLayoutKey(account.user, profile), "Invoice cards"],
 		...["classic", "counter-grid", "retail"].map(
@@ -164,10 +195,12 @@ export async function withPreferences(
 			...snapshot.categories,
 			personal: "My preferences",
 			terminal: "This browser",
+			...(device ? { device: "Registered terminal" } : {}),
 		},
 		settings: [
 			...snapshot.settings.filter(
-				(row) => !["personal", "terminal"].includes(row.scope),
+				(row) =>
+					!["personal", "terminal", "device"].includes(row.scope),
 			),
 			...rows,
 		],

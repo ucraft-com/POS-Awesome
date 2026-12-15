@@ -67,3 +67,19 @@ it("leaves invalid selector data untouched", async () => {
 	expect(data.settings.some((r) => r.field.startsWith("item__"))).toBe(false);
 	expect(localStorage.getItem(SETTINGS_KEY)).toBe("broken");
 });
+it("isolates verified terminal settings from browser preferences", async () => {
+	const data = await withPreferences({
+		...snapshot,
+		device: { reference: "abc", label: "Till", printer: "QZ", enabled: 1 },
+	});
+	const rows = (await withPreferences(data)).settings.filter(
+		(row) => row.scope === "device",
+	);
+	expect(rows.map((row) => row.value)).toEqual(["Till", "QZ", 1]);
+	expect(rows.every((row) => !row.localKey)).toBe(true);
+	expect(
+		(await withPreferences(snapshot)).settings.some(
+			(row) => row.scope === "device",
+		),
+	).toBe(false);
+});

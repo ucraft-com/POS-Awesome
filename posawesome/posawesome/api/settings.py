@@ -206,3 +206,30 @@ def save_my_settings(pos_profile: str, company: str, revision: str, changes):
         frappe.throw(_("Settings changed. Refresh settings and review your changes again."))
     save_account(current["account"], frappe.parse_json(changes) if isinstance(changes, str) else changes)
     return get_settings(profile.name, profile.company)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_terminal_settings(pos_profile: str, company: str, revision: str, changes):
+    from posawesome.posawesome.settings.terminal import save_terminal
+
+    require_settings_reader()
+    if not company or not pos_profile:
+        frappe.throw(_("Select a company and selling setup."))
+    profile = get_authorized_pos_profile(pos_profile, company=company)
+    profile.check_permission("write")
+    current = read_configuration(profile)
+    if revision != current["revision"]:
+        frappe.throw(_("Settings changed. Refresh settings and review your changes again."))
+    save_terminal(
+        profile, current.get("device"), frappe.parse_json(changes) if isinstance(changes, str) else changes
+    )
+    return get_settings(profile.name, profile.company)
+
+
+@frappe.whitelist(methods=["POST"])
+def get_terminal_printer(pos_profile: str, company: str):
+    from posawesome.posawesome.settings.terminal import opening_printer
+
+    if not company or not pos_profile:
+        return None
+    return opening_printer(get_authorized_pos_profile(pos_profile, company=company))
