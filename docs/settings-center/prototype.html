@@ -122,7 +122,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 179,
+      "consumer_file_count": 180,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
@@ -227,7 +227,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 114,
+      "consumer_file_count": 115,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
         "frontend/src/posapp/components/navbar/CacheUsageMeter.vue",
@@ -566,36 +566,6 @@
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
-      "id": "Preference.keyboard_shortcuts",
-      "field": "keyboard_shortcuts",
-      "label": "Keyboard shortcuts",
-      "type": "Table",
-      "category": "layout",
-      "scope": "personal",
-      "source_doctype": "Browser / user preferences",
-      "source_kind": "New preference proposal",
-      "source_files": [
-        "frontend/src/posapp/components/pos/invoice/invoiceShortcuts.ts"
-      ],
-      "declared_default": null,
-      "default_declared": false,
-      "options": "",
-      "description": "Manage through the existing preference service. Existing browser/user/profile keys must be audited before changing their scope.",
-      "depends_on": "",
-      "read_only": false,
-      "target_storage": "Proposed scoped shortcut adapter",
-      "migration": "No existing custom-binding storage assumed; define collision rules and adapter first",
-      "edit_capability": "own_preferences",
-      "apply_policy": "after_save",
-      "risk": "presentation",
-      "status": "new capability proposed",
-      "ui_section": "Layout & Appearance controls",
-      "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
-      "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
-    },
-    {
       "id": "Preference.selector_view",
       "field": "selector_view",
       "label": "Catalog view preference",
@@ -687,8 +657,10 @@
       "status": "proposed",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -718,8 +690,10 @@
       "status": "proposed",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -749,8 +723,10 @@
       "status": "proposed",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -1062,6 +1038,37 @@
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
+      "id": "Preference.keyboard_shortcuts",
+      "field": "keyboard_shortcuts",
+      "label": "Keyboard shortcuts",
+      "type": "Table",
+      "category": "layout",
+      "scope": "terminal",
+      "source_doctype": "Browser",
+      "source_kind": "Browser preference",
+      "source_files": [
+        "frontend/src/posapp/components/pos/invoice/invoiceShortcuts.ts",
+        "frontend/src/posapp/utils/registerShortcuts.ts"
+      ],
+      "declared_default": null,
+      "default_declared": false,
+      "options": "",
+      "description": "Swap F2, F6, F7, F9 and F12 between checkout actions in this browser.",
+      "depends_on": "",
+      "read_only": false,
+      "target_storage": "Browser localStorage (posa.register.shortcuts.v1)",
+      "migration": "Use default bindings until the first save. Reject duplicate keys and reserve F4 and F8.",
+      "edit_capability": "approved_terminal_preference",
+      "apply_policy": "after_save",
+      "risk": "presentation",
+      "status": "available in Settings Center",
+      "ui_section": "Layout & Appearance controls",
+      "logical_group": "",
+      "consumer_file_count": 0,
+      "consumer_examples": [],
+      "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
+    },
+    {
       "id": "POS Settings.invoice_fields",
       "field": "invoice_fields",
       "label": "POS Additional Fields",
@@ -1257,7 +1264,7 @@
       "status": "proposed",
       "ui_section": "Price lists & rates",
       "logical_group": "",
-      "consumer_file_count": 46,
+      "consumer_file_count": 47,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/invoice/invoiceWatchers.ts",
@@ -1360,8 +1367,10 @@
       "status": "proposed",
       "ui_section": "Discounts",
       "logical_group": "discount_editing",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -1391,8 +1400,10 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "rate_editing",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -1422,7 +1433,7 @@
       "status": "proposed",
       "ui_section": "Discounts",
       "logical_group": "",
-      "consumer_file_count": 6,
+      "consumer_file_count": 7,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
@@ -1529,10 +1540,11 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
-        "frontend/src/posapp/composables/pos/invoice/useInvoiceCurrency.ts"
+        "frontend/src/posapp/composables/pos/invoice/useInvoiceCurrency.ts",
+        "posawesome/posawesome/settings/native.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -1563,7 +1575,7 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "",
-      "consumer_file_count": 6,
+      "consumer_file_count": 7,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
         "frontend/src/posapp/components/pos/invoice_utils/pricing.ts",
@@ -2246,7 +2258,7 @@
       "status": "proposed",
       "ui_section": "Price lists & rates",
       "logical_group": "",
-      "consumer_file_count": 46,
+      "consumer_file_count": 47,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/invoice/invoiceWatchers.ts",
@@ -2282,9 +2294,10 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "",
-      "consumer_file_count": 1,
+      "consumer_file_count": 2,
       "consumer_examples": [
-        "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts"
+        "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
+        "posawesome/posawesome/settings/native.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -2315,7 +2328,7 @@
       "status": "proposed",
       "ui_section": "Invoice options",
       "logical_group": "",
-      "consumer_file_count": 5,
+      "consumer_file_count": 6,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/invoice_utils/document.ts",
         "frontend/src/posapp/components/pos/payments/InvoiceTotals.vue",
@@ -2801,7 +2814,7 @@
       "status": "proposed",
       "ui_section": "Customers & Credit controls",
       "logical_group": "",
-      "consumer_file_count": 170,
+      "consumer_file_count": 171,
       "consumer_examples": [
         "frontend/src/posapp/App.vue",
         "frontend/src/posapp/components/Navbar.vue",
@@ -3078,7 +3091,7 @@
       "status": "proposed",
       "ui_section": "Payments & Currency controls",
       "logical_group": "partial_payment",
-      "consumer_file_count": 5,
+      "consumer_file_count": 6,
       "consumer_examples": [
         "frontend/src/posapp/components/settings/SettingsCenter.vue",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
@@ -3114,7 +3127,7 @@
       "status": "proposed",
       "ui_section": "Payments & Currency controls",
       "logical_group": "",
-      "consumer_file_count": 90,
+      "consumer_file_count": 91,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/pos/Invoice.vue",
@@ -3634,8 +3647,10 @@
       "status": "proposed",
       "ui_section": "Payments & Currency controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -4291,7 +4306,7 @@
       "risk": "business_policy",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 32,
+      "consumer_file_count": 33,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/closing/PaymentReconciliation.vue",
         "frontend/src/posapp/components/pos/invoice/DeliveryCharges.vue",
@@ -4695,8 +4710,10 @@
       "status": "proposed",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "unavailable_item_visibility",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -5108,7 +5125,7 @@
       "status": "proposed",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 10,
+      "consumer_file_count": 12,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/flows/Returns.vue",
@@ -5144,8 +5161,10 @@
       "status": "proposed",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -5175,7 +5194,7 @@
       "status": "proposed",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 70,
+      "consumer_file_count": 71,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
@@ -6056,7 +6075,7 @@
       "status": "proposed",
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 4,
+      "consumer_file_count": 5,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/composables/core/useLastInvoicePrinting.ts",
@@ -6535,7 +6554,7 @@
       "status": "proposed",
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 16,
+      "consumer_file_count": 17,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Invoice.vue",
         "frontend/src/posapp/components/pos/Payments.vue",
@@ -6571,8 +6590,10 @@
       "status": "proposed",
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -6602,8 +6623,10 @@
       "status": "proposed",
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -6633,8 +6656,10 @@
       "status": "proposed",
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -6791,10 +6816,11 @@
       "risk": "business_policy",
       "ui_section": "Staff & Shifts controls",
       "logical_group": "",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/composables/pos/invoice/useInvoiceDetails.ts",
         "posawesome/posawesome/api/utils.py",
+        "posawesome/posawesome/settings/service.py",
         "posawesome/posawesome/settings/tables.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
@@ -7353,7 +7379,7 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 19,
+      "consumer_file_count": 20,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
@@ -7662,10 +7688,11 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 2,
+      "consumer_file_count": 3,
       "consumer_examples": [
         "posawesome/posawesome/api/payments.py",
-        "posawesome/posawesome/overrides/multi_currency_payments.py"
+        "posawesome/posawesome/overrides/multi_currency_payments.py",
+        "posawesome/posawesome/settings/native.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7696,7 +7723,7 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 19,
+      "consumer_file_count": 20,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/components/pos/invoice_utils/item_updates.ts",
@@ -7732,7 +7759,7 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 16,
+      "consumer_file_count": 17,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/cash/CashMovementForm.vue",
         "frontend/src/posapp/components/pos/cash/CashMovementView.vue",
@@ -7768,11 +7795,12 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
         "frontend/src/posapp/types/models.ts",
-        "posawesome/posawesome/api/submitted_invoice_edits.py"
+        "posawesome/posawesome/api/submitted_invoice_edits.py",
+        "posawesome/posawesome/settings/native.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -7803,8 +7831,10 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -7834,8 +7864,10 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 0,
-      "consumer_examples": [],
+      "consumer_file_count": 1,
+      "consumer_examples": [
+        "posawesome/posawesome/settings/native.py"
+      ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
     {
@@ -7865,11 +7897,12 @@
       "status": "proposed",
       "ui_section": "Accounting & Taxes controls",
       "logical_group": "",
-      "consumer_file_count": 3,
+      "consumer_file_count": 4,
       "consumer_examples": [
         "frontend/src/posapp/components/pos/Payments.vue",
         "frontend/src/posapp/composables/pos/payments/usePaymentSubmission.ts",
-        "posawesome/posawesome/api/invoice_processing/creation.py"
+        "posawesome/posawesome/api/invoice_processing/creation.py",
+        "posawesome/posawesome/settings/native.py"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -8277,10 +8310,10 @@
   "counts": {
     "entries": 238,
     "by_scope": {
-      "personal": 8,
+      "personal": 7,
       "setup": 182,
+      "terminal": 9,
       "app": 31,
-      "terminal": 8,
       "company": 9
     },
     "fixture_profile_custom_fields": 138,

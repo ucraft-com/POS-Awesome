@@ -2,7 +2,7 @@
 
 Generated design inventory. No site values are read and no migration is run.
 
-Counts: `{"entries": 238, "by_scope": {"personal": 8, "setup": 182, "app": 31, "terminal": 8, "company": 9}, "fixture_profile_custom_fields": 138, "fixture_profile_inputs": 123, "profile_custom_inputs_including_patches": 138}`
+Counts: `{"entries": 238, "by_scope": {"personal": 7, "setup": 182, "terminal": 9, "app": 31, "company": 9}, "fixture_profile_custom_fields": 138, "fixture_profile_inputs": 123, "profile_custom_inputs_including_patches": 138}`
 
 Defaults below are declarations, not merchant values. Blank/undefined is not an instruction to reset a live value.
 
@@ -30,7 +30,6 @@ Defaults below are declarations, not merchant values. Blank/undefined is not an 
 | `Preference.action_buttons` | Sale action button arrangement | Table | personal | Existing scoped preference adapter |
 | `Preference.invoice_cards` | Invoice card arrangement | Table | personal | Existing scoped preference adapter |
 | `Preference.item_columns` | Item table columns and widths | Table | personal | Existing scoped preference adapter |
-| `Preference.keyboard_shortcuts` | Keyboard shortcuts | Table | personal | Proposed scoped shortcut adapter |
 | `Preference.selector_view` | Catalog view preference | Select | personal | Existing scoped preference adapter |
 | `Preference.theme` | Theme | Select | personal | Existing scoped preference adapter |
 | `POS Profile.action_on_new_invoice` | Action on New Invoice | Select | setup | POS Profile |
@@ -45,6 +44,7 @@ Defaults below are declarations, not merchant values. Blank/undefined is not an 
 | `POS Profile.posa_focus_cart_qty_after_item_add` | Focus Cart Qty After Item Add | Check | setup | POS Awesome Profile Settings |
 | `POS Profile.posa_input_qty` | Use QTY Input | Check | setup | POS Awesome Profile Settings |
 | `POS Profile.posa_new_line` | Allow add New Items on New Line | Check | setup | POS Awesome Profile Settings |
+| `Preference.keyboard_shortcuts` | Keyboard shortcuts | Table | terminal | Browser localStorage (posa.register.shortcuts.v1) |
 
 ## Sales & Pricing
 

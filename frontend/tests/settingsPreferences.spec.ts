@@ -83,3 +83,28 @@ it("isolates verified terminal settings from browser preferences", async () => {
 		),
 	).toBe(false);
 });
+
+it("reviews browser function keys together without assigning reserved or duplicate keys", async () => {
+	const { boundKey, shortcutAction, shortcutStorage } = await import(
+		"../src/posapp/utils/registerShortcuts"
+	);
+	const data = await withPreferences(snapshot);
+	await expect(saveBrowser(data, { shortcut__F2: "F9" })).rejects.toThrow(
+		/different/,
+	);
+	await expect(saveBrowser(data, { shortcut__F2: "F8" })).rejects.toThrow(
+		/Invalid/,
+	);
+	expect(localStorage.getItem(shortcutStorage)).toBeNull();
+	const swapped = await saveBrowser(data, {
+		shortcut__F2: "F9",
+		shortcut__F9: "F2",
+	});
+	expect(boundKey("F9")).toBe("F2");
+	expect(shortcutAction("F9")).toBe("F2");
+	expect(shortcutAction("F8")).toBe("F8");
+	await expect(saveBrowser(data, { shortcut__F2: "F2" })).rejects.toThrow(
+		/changed/,
+	);
+	await saveBrowser(swapped, { shortcut__F2: "F2", shortcut__F9: "F9" });
+});

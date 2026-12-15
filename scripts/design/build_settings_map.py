@@ -305,10 +305,15 @@ def build(snapshot):
     for row in rows:
         if row["id"] == "Preference.keyboard_shortcuts":
             row.update(
-                status="new capability proposed",
-                source_kind="New preference proposal",
-                target_storage="Proposed scoped shortcut adapter",
-                migration="No existing custom-binding storage assumed; define collision rules and adapter first",
+                status="available in Settings Center",
+                scope="terminal",
+                source_kind="Browser preference",
+                source_doctype="Browser",
+                source_files=row["source_files"] + ["frontend/src/posapp/utils/registerShortcuts.ts"],
+                target_storage="Browser localStorage (posa.register.shortcuts.v1)",
+                edit_capability="approved_terminal_preference",
+                description="Swap F2, F6, F7, F9 and F12 between checkout actions in this browser.",
+                migration="Use default bindings until the first save. Reject duplicate keys and reserve F4 and F8.",
             )
         elif row["id"] == "Preference.selected_printer":
             row.update(

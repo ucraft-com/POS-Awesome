@@ -148,7 +148,7 @@
 				:loading="paymentLoading"
 				@click="$emit('show-payment')"
 			>
-				<span>{{ exchangeActive ? __("Complete Exchange") : __("Pay") }} <kbd v-if="isRetail" class="retail-key-hint">F9</kbd></span>
+				<span>{{ exchangeActive ? __("Complete Exchange") : __("Pay") }} <kbd v-if="isRetail" class="retail-key-hint">{{ boundKey('F9') }}</kbd></span>
 				<span v-if="isRetail" class="retail-pay__amount">{{ payLabel }}</span>
 			</v-btn>
 		</template>
@@ -292,6 +292,7 @@
 </template>
 
 <script setup>
+import { boundKey } from "../../../utils/registerShortcuts";
 import { computed } from "vue";
 import CustomizableButtonLayout from "../../ui/CustomizableButtonLayout.vue";
 import { parseBooleanSetting } from "../../../utils/stock";

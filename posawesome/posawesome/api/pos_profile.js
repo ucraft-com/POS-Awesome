@@ -100,6 +100,8 @@ const reset_pos_settings_view = (frm) => {
 
 const add_pos_settings_actions = (frm) => {
     reset_pos_settings_view(frm);
+    const token = (frm.posa_settings_request || 0) + 1;
+    frm.posa_settings_request = token;
     if (!frappe.boot?.posa_manage_settings || frm.is_new() || frm.doc.disabled) return;
     const name = frm.doc.name;
     const group = __("POS Awesome");
@@ -112,16 +114,20 @@ const add_pos_settings_actions = (frm) => {
     }, group);
     const hide = __("Hide migrated settings");
     const show = __("Show migrated settings");
-    const collapse = async () => {
+    const revision = frm.doc.modified;
+    const collapse = async (automatic = false) => {
         if (frm.is_dirty()) {
             frappe.msgprint(__("Save changes before hiding settings."));
             return;
         }
         const result = await frappe.call({
+            silent: automatic,
+            freeze: false,
             method: "posawesome.posawesome.api.settings.get_settings",
             args: { pos_profile: name, company: frm.doc.company },
         });
-        if (frm.doc.name !== name || frm.is_dirty() || frm.posa_collapsed_controls.length) return;
+        if (frm.posa_settings_request !== token || frm.doc.name !== name || frm.doc.modified !== revision ||
+            frm.is_dirty() || frm.posa_collapsed_controls.length) return;
         for (const row of result.message?.settings || []) {
             if (row.source_doctype !== "POS Awesome Profile Settings" || row.read_only !== false) continue;
             const field = frm.fields_dict[row.field];
@@ -131,17 +137,19 @@ const add_pos_settings_actions = (frm) => {
             frm.posa_collapsed_controls.push(field.$wrapper);
         }
         if (!frm.posa_collapsed_controls.length) {
-            frappe.show_alert(__("No migrated settings to hide."));
+            if (!automatic) frappe.show_alert(__("No migrated settings to hide."));
             return;
         }
         frm.remove_custom_button(hide, group);
         frm.add_custom_button(show, () => {
             reset_pos_settings_view(frm);
             frm.remove_custom_button(show, group);
-            frm.add_custom_button(hide, collapse, group);
+            frm.add_custom_button(hide, () => collapse(false), group);
         }, group);
     };
-    frm.add_custom_button(hide, collapse, group);
+    frm.add_custom_button(hide, () => collapse(false), group);
+    // Keep the native form usable if the site is offline or only partially upgraded.
+    if (!frm.is_dirty()) collapse(true).catch(() => { if (frm.posa_settings_request === token) reset_pos_settings_view(frm); });
 };
 
 frappe.ui.form.on("POS Profile", {

@@ -1,4 +1,11 @@
 import {
+	shortcutKeys,
+	shortcutStorage,
+	shortcutLabels,
+	shortcutMap,
+	saveShortcuts,
+} from "../utils/registerShortcuts";
+import {
 	columnOrderStorageKey,
 	columnWidthStorageKey,
 } from "../utils/columnPreference";
@@ -162,6 +169,24 @@ export async function withPreferences(
 			description:
 				"Enter the exact printer name or clear to restore fallback selection. Profile-specific print paths may prefer their configured printer. This does not connect or print.",
 		});
+		const savedKeys = localStorage.getItem(shortcutStorage);
+		const bindings = shortcutMap(savedKeys);
+		for (const action of shortcutKeys) {
+			add(
+				"shortcut__" + action,
+				shortcutLabels[action],
+				bindings[action],
+				"Select",
+				{
+					...browser,
+					localKey: shortcutStorage,
+					originalStorage: savedKeys,
+					options: shortcutKeys.join("\n"),
+					ui_section: "Keyboard shortcuts · this browser",
+					description: "Default" + " · " + action,
+				},
+			);
+		}
 		const raw = localStorage.getItem(SETTINGS_KEY);
 		const items = parseSelector(raw);
 		for (const [key, [label, fallback]] of Object.entries(flags)) {
@@ -236,6 +261,18 @@ export async function saveBrowser(
 		if (qz.getSavedPrinterName() !== value)
 			throw new Error("Could not save the printer.");
 		qz.selectedQzPrinter.value = value;
+	} else if (key === shortcutStorage) {
+		const bindings = shortcutMap(raw);
+		for (const action of shortcutKeys) {
+			const name = "shortcut__" + action;
+			if (name in changes) {
+				const next = changes[name];
+				if (!shortcutKeys.some((value) => value === next))
+					throw new Error("Invalid shortcut.");
+				Object.assign(bindings, { [action]: next });
+			}
+		}
+		saveShortcuts(bindings);
 	} else if (key === SETTINGS_KEY) {
 		const data = parseSelector(raw);
 		for (const row of rows) {

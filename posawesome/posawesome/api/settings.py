@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
+from posawesome.posawesome.settings import native
 from posawesome.posawesome.settings.access import require_settings_reader
 from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, INVOICE_MODE, LINK_FIELDS, valid_edit
 from posawesome.posawesome.settings.service import (
@@ -31,7 +32,9 @@ def authorize_terminal_maintenance(pos_profile: str):
 
     user = require_settings_reader()
     if not pos_profile or get_active_terminal_cashier(pos_profile) != user:
-        frappe.throw(_("Sign in with your own manager account to maintain this terminal."), frappe.PermissionError)
+        frappe.throw(
+            _("Sign in with your own manager account to maintain this terminal."), frappe.PermissionError
+        )
     return True
 
 
@@ -85,7 +88,9 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
         entry = allowed.get(name)
         valid = False
         if entry:
-            if name == PAYMENT_OVERRIDES:
+            if name.startswith(native.PREFIX):
+                valid = native.valid_native(entry, value)
+            elif name == PAYMENT_OVERRIDES:
                 valid = valid_overrides(entry, value)
             elif name in TABLES:
                 valid = valid_rows(entry.get("columns"), value)
@@ -129,7 +134,11 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
             "posa_gift_card_liability_account", profile.get("posa_gift_card_liability_account")
         ):
             frappe.throw(_("Choose a liability account before enabling gift cards."))
+    if "native__selling_price_list" in changes and "posa_allow_multi_currency" in changes:
+        frappe.throw(_("Save the currency mode before changing the price list."))
     if INVOICE_MODE in changes and changes[INVOICE_MODE] != profile.get(INVOICE_MODE):
+        if changes.get("native__print_format", profile.get("print_format")):
+            frappe.throw(_("Clear the profile print format before switching invoice type."))
         if changes.get("posa_print_format_rules", profile.get("posa_print_format_rules")):
             frappe.throw(
                 _(
@@ -154,7 +163,11 @@ def save_layout_settings(pos_profile: str, company: str, revision: str, changes)
     if audit:
         # Frappe checks modified again during save and rolls the whole request back on error.
         profile.update(
-            {key: value for key, value in changes.items() if key not in TABLES and key != PAYMENT_OVERRIDES}
+            {
+                key.removeprefix(native.PREFIX): value
+                for key, value in changes.items()
+                if key not in TABLES and key != PAYMENT_OVERRIDES
+            }
         )
         if PAYMENT_OVERRIDES in changes:
             for child, row in zip(profile.get("payments"), changes[PAYMENT_OVERRIDES], strict=True):

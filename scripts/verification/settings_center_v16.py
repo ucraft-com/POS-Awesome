@@ -358,6 +358,9 @@ def run(site="pos.localhost"):
             if row["source_doctype"] == "POS Settings":
                 assert row["read_only"] == (row["field"] not in site_change)
                 continue
+            if row["field"].startswith("native__"):
+                assert row["value"] == doc.get(row["field"].removeprefix("native__"))
+                continue
             if row["field"] in TABLES or row["field"] == PAYMENT_OVERRIDES:
                 assert row["type"] == "Table"
                 continue
@@ -452,6 +455,10 @@ def run(site="pos.localhost"):
             {"posa_below_cost_action": "Allow"},
             {"posa_missing_cost_action": "Warning Only"},
             {"allow_rate_change": 1},
+            {"native__allow_rate_change": "1"},
+            {"native__company": "Other"},
+            {"native__selling_price_list": "Unknown"},
+            {"native__action_on_new_invoice": "Unknown"},
             {"posa_allowed_selling_price_lists": [{"price_list": "Unknown"}]},
             {"posa_default_payment_currency": "INVALID"},
             {"posa_cash_mode_of_payment": "Unknown payment"},
@@ -483,7 +490,13 @@ def run(site="pos.localhost"):
         for name in flags:
             assert frappe.db.get_value(DOCTYPE, storage_name, name) == doc.get(name)
             assert frappe.db.get_value("POS Profile", profile["name"], name) == doc.get(name)
-        saved = save_layout_settings(*args, json.dumps(change))
+        native_edits = {
+            "native__hide_images": int(not doc.hide_images),
+            "native__apply_discount_on": "Net Total" if doc.apply_discount_on != "Net Total" else "Grand Total",
+        }
+        saved = save_layout_settings(*args, json.dumps({**change, **native_edits}))
+        for name, value in native_edits.items():
+            assert frappe.db.get_value("POS Profile", doc.name, name.removeprefix("native__")) == value
         assert saved["revision"] != result["revision"]
         assert (
             frappe.db.get_single_value("POS Settings", "posa_return_validity_days", cache=False)
@@ -588,6 +601,7 @@ def run(site="pos.localhost"):
         assert all(row["value"] == [] for row in empty["settings"] if row["field"] in lists)
         with patch("posawesome.posawesome.settings.service.has_open_shift", return_value=True):
             locked = get_settings(profile["name"], profile["company"])
+            assert next(row for row in locked["settings"] if row["field"] == "native__warehouse")["read_only"]
             assert next(row for row in locked["settings"] if row["field"] == INVOICE_MODE)["read_only"]
             try:
                 save_lists(locked, {INVOICE_MODE: 1})
@@ -597,6 +611,7 @@ def run(site="pos.localhost"):
                 raise AssertionError("Invoice type changed during open shift")
         with patch("posawesome.posawesome.settings.service.has_open_shift", return_value=False):
             unlocked = get_settings(profile["name"], profile["company"])
+            assert not next(row for row in unlocked["settings"] if row["field"] == "native__warehouse")["read_only"]
             switch = {INVOICE_MODE: int(not doc.get(INVOICE_MODE))}
             if switch[INVOICE_MODE]:
                 switch["posa_allow_item_exchange"] = 0

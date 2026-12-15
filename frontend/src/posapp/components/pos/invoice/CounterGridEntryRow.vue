@@ -26,7 +26,7 @@
 					@input="updateValue"
 					@keydown="handleKeydown"
 				/>
-				<kbd>F2</kbd>
+				<kbd>{{ boundKey('F2') }}</kbd>
 			</label>
 			<span v-else class="counter-grid-entry-placeholder" aria-hidden="true">-</span>
 		</td>
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { boundKey } from "../../../utils/registerShortcuts";
 import { ref } from "vue";
 
 defineProps<{

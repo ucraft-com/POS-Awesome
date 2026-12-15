@@ -241,14 +241,26 @@
 											: scopeLabel(scope)
 							}}</span>
 						</div>
-						<p class="settings-count">{{ visible.length }} {{ __("settings") }}</p>
+						<div class="settings-count result-controls">
+							<span>{{ visible.length }} {{ __("settings") }}</span>
+							<button
+								type="button"
+								:aria-pressed="editableOnly"
+								@click="editableOnly = !editableOnly"
+							>
+								{{ __("Editable only") }}
+							</button>
+						</div>
 						<section v-for="(rows, section) in sections" :key="section" class="settings-group">
 							<h3>{{ __(String(section)) }}</h3>
 							<article
 								v-for="row in rows"
 								:key="row.id"
 								class="settings-row"
-								:class="{ 'check-row': row.type === 'Check', changed: row.field in draft }"
+								:class="{
+									'check-row': row.type === 'Check',
+									changed: !row.read_only && row.field in draft,
+								}"
 							>
 								<div>
 									<div class="setting-heading">
@@ -282,6 +294,12 @@
 									</p>
 									<p v-if="row.active_when" class="settings-description">
 										{{ __("Active when enabled") }} · {{ row.active_when }}
+									</p>
+									<p v-if="row.read_only" class="edit-reason">
+										<strong>{{ __("View only") }}</strong> · {{ editReason(row) }}
+									</p>
+									<p v-else-if="locked(row) && !saving" class="edit-reason">
+										{{ __("Save or discard your current group first.") }}
 									</p>
 									<div class="settings-meta">
 										<span :data-scope="row.scope">{{ scopeLabel(row.scope) }}</span
@@ -359,7 +377,9 @@
 										:value="draft[row.field] ?? row.value ?? ''"
 										@change="updateDraft(row, ($event.target as HTMLSelectElement).value)"
 									>
-										<option v-if="row.choices" value="">{{ __("Not set") }}</option>
+										<option v-if="row.choices && !row.required" value="">
+											{{ __("Not set") }}
+										</option>
 										<option v-else-if="!row.value" disabled value="">
 											{{ __("Not set") }}
 										</option>
@@ -416,6 +436,23 @@ let requestedProfile = new URLSearchParams(window.location.search).get("profile"
 const scope = ref("setup");
 const category = ref("sales");
 const query = ref("");
+const editableOnly = ref(false);
+function editReason(row: SettingEntry) {
+	if (row.reason) return row.reason;
+	if (row.status === "rule_library") return __("Open Manage rules to edit individual barcode rules.");
+	if (!row.available) return __("This field is not available on this site.");
+	if (row.field.startsWith("layout__")) return __("Using the default layout. Customize it in POS first.");
+	if (row.source_doctype === "Browser") return __("Check browser storage and refresh settings.");
+	if (row.scope === "company") return __("Shared company default. Edit it in Company.");
+	if (row.field.startsWith("site__"))
+		return __("Requires System Manager access and permission to edit this field.");
+	if (row.scope === "app") return __("This applies across the site. Use the original ERPNext form.");
+	if (row.field === "update_stock") return __("ERPNext controls this field.");
+	if (row.field === "payments") return __("Manage payment methods and their defaults in POS Profile.");
+	if (row.field === "posa_allow_item_exchange")
+		return __("Requires Sales Invoice mode and access to the returns settings.");
+	return __("Use the original POS Profile form to manage this setting.");
+}
 const snapshot = ref<SettingsSnapshot | null>(null);
 let request = 0;
 const draft = ref<Record<string, SettingDraft>>({});
@@ -448,6 +485,12 @@ const exchangeConflict = computed(
 		) !== 1,
 );
 const validationError = computed(() => {
+	if (edits.value.some((row) => row.field.startsWith("shortcut__"))) {
+		const keys = snapshot
+			.value!.settings.filter((row) => row.field.startsWith("shortcut__"))
+			.map((row) => draft.value[row.field] ?? row.value);
+		if (new Set(keys).size !== keys.length) return "Assign a different function key to each action.";
+	}
 	for (const row of edits.value) {
 		const value = draft.value[row.field];
 		if (Array.isArray(value) && row.columns) {
@@ -559,7 +602,7 @@ async function save(returnAfterSave: boolean) {
 const companies = computed(() => [...new Set(profiles.value.map((p) => p.company))]);
 const companyProfiles = computed(() => profiles.value.filter((p) => p.company === company.value));
 const mainPanel = ref<HTMLElement | null>(null);
-watch([category, query, scope], () => {
+watch([category, query, scope, editableOnly], () => {
 	if (mainPanel.value) mainPanel.value.scrollTop = 0;
 });
 const navigation = computed<Record<string, string>>(() => ({
@@ -578,6 +621,7 @@ const visible = computed(() => {
 	const search = query.value.trim().toLowerCase();
 	return (snapshot.value?.settings || []).filter(
 		(row) =>
+			(!editableOnly.value || !row.read_only) &&
 			(search || scope.value === "all" || scope.value === row.scope) &&
 			(search
 				? [
@@ -1084,6 +1128,35 @@ h1 {
 .settings-count {
 	color: var(--pos-text-secondary, #556579);
 	font-size: 14px;
+}
+.result-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.settings-center .result-controls button {
+	font-size: 14px;
+	padding: 5px 10px;
+	color: var(--pos-text-primary, #17212c);
+}
+.settings-center .result-controls button[aria-pressed="true"] {
+	background: #233649;
+	color: white;
+}
+.edit-reason {
+	font-size: 14px;
+	line-height: 1.45;
+	margin: 6px 0;
+	overflow-wrap: anywhere;
+	color: var(--pos-text-secondary, #526278);
+}
+.edit-reason strong {
+	color: #8e520d;
+	background: #fff0de;
+	padding: 2px 5px;
+	border-radius: 4px;
 }
 .settings-group {
 	display: grid;

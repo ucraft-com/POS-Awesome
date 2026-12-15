@@ -14,6 +14,15 @@ Each editable switch sits beside the setting name and shows **On** or **Off**. A
 
 **POS Awesome Profile Settings** is the read-only storage record. Its **Open Settings Center** button opens the associated selling setup. After upgrading, run site migration and rebuild POS Awesome assets. The one-time workspace patch adds the missing shortcut and layout block while retaining existing cards and custom links.
 
+## Why some settings have no editor
+
+Select **Editable only** to hide view-only rows. Turn the filter off to see the reason alongside a locked value and use **Open original form** where available. Save or discard a draft before switching between storage groups.
+
+- **ERPNext ·** identifies a native POS Profile control. A similarly named POS Awesome switch can control a different workflow. The native editor covers up to 28 fields, depending on installed metadata, permissions and available linked records. Native saves run through POS Profile validation.
+- Close all shifts for this profile before changing the invoice type, warehouse or accounting defaults. Warehouse selection also requires stock updates. A linked field needs eligible, readable choices, including the current selection.
+- Company, global accounting and other controls outside the reviewed list stay with their original forms. A custom field rule or an unresolved migration mismatch can also block editing. Settings Center access alone does not grant write access.
+- On the disposable v16 Demo Counter with an open shift, 159 of 206 server rows were editable, up from 141. Browser preferences are counted separately. Offline restart matched 132 profile controls, six lists, payment rows and the opening shift.
+
 ## Current implementation
 
 The app now exposes `/app/posapp/settings` from a Workspace shortcut and the POS navigation menu. The Vue route uses a separate lightweight layout, so configuration does not start checkout, require an opening shift or initialize its cart/sync workflows. Both legacy `/app/posapp` and Frappe v16 `/desk/<shell>/posapp` router bases preserve the settings subroute.
@@ -42,7 +51,7 @@ Under **Printing & Displays**, the same review can include permission to print t
 
 ### From a saved POS Profile
 
-Open **POS Awesome → Settings Center** to load that exact selling setup. Unknown or unauthorized profile links show an error. **Hide migrated settings** temporarily removes editable, mirrored optional controls from the current form. **Show migrated settings** or refresh restores them. The toggle makes no schema changes and keeps required fields, tables, ERPNext controls, and unmirrored settings available. Save unsaved edits before switching views.
+Open **POS Awesome → Settings Center** to load that exact selling setup. Unknown or unauthorized profile links show an error. **For authorized managers**, editable mirrored optional controls collapse automatically after a successful settings read. **Show migrated settings** restores them until refresh. The toggle makes no schema changes and keeps required fields, tables, ERPNext controls, and unmirrored settings available. Save unsaved edits before switching views.
 
 ### Personal and browser preferences
 
@@ -158,7 +167,7 @@ Open [the interactive screen](prototype.html) in a browser. It works locally wit
 
 ## What the map covers
 
-The inventory contains **238 entries across 17 categories**. This includes eight operations and eight preference/adaptor entries, including the optional registered printer and proposed custom keyboard shortcuts.
+The inventory contains **238 entries across 17 categories**. This includes eight operations and eight preference/adaptor entries, including the optional registered printer and browser keyboard shortcuts.
 
 | Proposed scope | Entries | Meaning |
 | --- | ---: | --- |
@@ -241,7 +250,7 @@ Financial and transaction-affecting changes apply to the next sale/relevant oper
 ## Explicit design gates
 
 - **Terminal identity** requires a trusted TLS deployment and unique keys. See Optional registered terminal above.
-- **Custom keyboard shortcuts:** proposed new capability. Existing shortcut handlers are present; editable bindings/storage and collision validation are not yet implemented.
+- **Keyboard shortcuts** under **This browser** apply to all profiles on this browser origin. Swap keys between actions in one review. Each of F2, F6, F7, F9 and F12 must appear exactly once. F4 switches cashiers and F8 locks the register. Both stay fixed.
 - **Native version differences:** inventory installed fields and native validation on the supported v16 range before enabling editors.
 - **Duplicate policies:** document effective precedence and acceptance cases before merging controls.
 - **Preference scope:** audit current keys. Labels such as personal preference must not silently convert a browser/profile preference into a global user value.

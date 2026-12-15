@@ -15,6 +15,7 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.offline_cashier import ACCESS_HOURS_FIELD, MAX_ACCESS_HOURS
+from posawesome.posawesome.settings import native
 from posawesome.posawesome.settings.runtime import (
     DEPENDENCIES,
     DOCTYPE,
@@ -283,7 +284,26 @@ def read_configuration(profile):
     }
     currency_choices = None
     allow_lists = not conflict and profile.has_permission("write")
+    writable = (
+        set(profile.meta.get_permitted_fieldnames(permission_type="write", with_virtual_fields=False))
+        if allow_lists
+        else set()
+    )
+    open_shift = has_open_shift(profile)
     for row in entries:
+        if not row["available"]:
+            continue
+        if row.get("owner", {}).get("doctype") == "POS Profile":
+            if conflict:
+                row["reason"] = _("Reconcile the linked settings with POS Profile before editing.")
+                continue
+            if row["field"] in native.TYPES:
+                native.expose_native(profile, row, writable, open_shift, permitted_names)
+                continue
+            if not allow_lists:
+                row["reason"] = _("You need write permission for this POS Profile.")
+            elif row["field"] in PROFILE_FLAGS and row["read_only"]:
+                row["reason"] = _("Check field permissions or site-specific rules in POS Profile.")
         if (
             allow_lists
             and row["available"]
@@ -293,6 +313,14 @@ def read_configuration(profile):
             columns = table_columns(profile, row["field"], permitted_names)
             if valid_rows(columns, row["value"]):
                 row.update(columns=columns, read_only=False)
+            else:
+                row["reason"] = _(
+                    "Check list permissions, existing rows and available choices in POS Profile."
+                )
+                if row["field"] == "posa_sales_persons" and not columns:
+                    row["reason"] = _(
+                        "Check list permissions and add an enabled, non-group Sales Person in ERPNext."
+                    )
             continue
         if row["read_only"]:
             continue
@@ -300,6 +328,7 @@ def read_configuration(profile):
         parent = DEPENDENCIES.get(key)
         if parent and parent not in labels:
             row["read_only"] = True
+            row["reason"] = _("A required setting is unavailable or restricted.")
         elif key == ACCESS_HOURS_FIELD:
             row["minimum"] = 1
             row["maximum"] = MAX_ACCESS_HOURS
@@ -315,8 +344,9 @@ def read_configuration(profile):
             row["description"] = _(
                 "Sync pending sales and close all shifts for this profile before changing invoice type. Review print formats and reload every register afterwards."
             )
-            if has_open_shift(profile):
+            if open_shift:
                 row["read_only"] = True
+                row["reason"] = _("Close all open shifts for this setup first.")
         elif key == "posa_allow_item_exchange":
             mode = "create_pos_invoice_instead_of_sales_invoice"
             if mode not in labels or "posa_allow_return" not in labels or profile.get(mode):
@@ -364,6 +394,15 @@ def read_configuration(profile):
                 currency_choices = choices
             if not choices or (row["value"] and row["value"] not in choices):
                 row["read_only"] = True
+                row["reason"] = (
+                    _("The current value is outside your allowed choices.")
+                    if choices
+                    else _("No eligible choices are available. Check linked records and permissions.")
+                )
+                if key == "posa_brand_logo" and not choices:
+                    row["reason"] = _(
+                        "Upload a public image in File and refresh settings. You need permission to read it."
+                    )
             else:
                 row["choices"] = choices
     if allow_lists:

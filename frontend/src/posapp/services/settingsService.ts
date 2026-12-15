@@ -25,6 +25,8 @@ export interface SettingEntry {
 	type: string;
 	description?: string;
 	active_when?: string;
+	reason?: string;
+	required?: boolean;
 	options?: string | null;
 	choices?: string[];
 	minimum?: number;

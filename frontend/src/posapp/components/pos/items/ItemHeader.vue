@@ -52,7 +52,7 @@
 						ref="debounce_search"
 					>
 						<template v-if="isRetail" v-slot:append-inner>
-							<kbd class="retail-key-hint" :title="__('Focus item search')">F2</kbd>
+							<kbd class="retail-key-hint" :title="__('Focus item search')">{{ boundKey('F2') }}</kbd>
 						</template>
 						<template v-else v-slot:append-inner>
 							<v-btn
@@ -218,6 +218,7 @@
 </template>
 
 <script setup>
+import { boundKey } from "../../../utils/registerShortcuts";
 import { workspaceCustomization } from "../../../composables/core/workspaceCustomization";
 import { computed, ref } from "vue";
 

@@ -45,7 +45,11 @@ for (const width of [1440, 768, 390]) {
 		await expect(back).toBeEnabled();
 		const switches = page.locator(".edit-flag input:enabled");
 		await expect(switches.nth(1)).toBeVisible();
-		const geometry = await page.evaluate(() => ({
+		// The Desk navigation drawer can occupy part of the tablet viewport.
+		const { panelWidth, ...geometry } = await page.evaluate(() => ({
+			panelWidth: document
+				.querySelector(".settings-group")!
+				.getBoundingClientRect().width,
 			columns: getComputedStyle(
 				document.querySelector(".settings-group")!,
 			).gridTemplateColumns.split(" ").length,
@@ -87,7 +91,7 @@ for (const width of [1440, 768, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({
-			columns: width === 1440 ? 2 : 1,
+			columns: panelWidth >= 720 ? 2 : 1,
 			overflow: false,
 			overlap: false,
 			misplaced: false,
@@ -97,6 +101,32 @@ for (const width of [1440, 768, 390]) {
 				inputs.map((input) => (input as HTMLInputElement).checked),
 			);
 		const before = await states();
+		if (width === 1440) {
+			const search = page.getByRole("searchbox");
+			await search.fill("native__allow_rate_change");
+			await expect(page.locator(".edit-flag input")).toBeEnabled();
+			await search.fill("native__apply_discount_on");
+			await expect(page.locator(".settings-value select")).toBeEnabled();
+			await search.fill("default_currency");
+			await expect(page.locator(".edit-reason").first()).toBeVisible();
+			const filter = page.getByRole("button", { name: "Editable only" });
+			await filter.click();
+			await expect(page.locator(".edit-reason")).toHaveCount(0);
+			await filter.click();
+			await search.fill("shortcut__");
+			const keys = page.locator(".settings-value select");
+			await expect(keys).toHaveCount(5);
+			const first = await keys.first().inputValue();
+			const second = await keys.nth(1).inputValue();
+			await keys.first().selectOption(second);
+			await expect(page.locator(".draft-bar .review")).toBeDisabled();
+			await keys.nth(1).selectOption(first);
+			await expect(page.locator(".draft-bar .review")).toBeEnabled();
+			await page
+				.getByRole("button", { name: "Discard", exact: true })
+				.click();
+			await search.fill("");
+		}
 		await switches.nth(1).click();
 		expect(await states()).toEqual(
 			before.map((state, i) => (i === 1 ? !state : state)),
@@ -332,12 +362,6 @@ test("profile shortcut preserves the selling setup and toggles only migrated con
 		.locator("button:visible")
 		.filter({ hasText: "POS Awesome" })
 		.first();
-	await menu.click();
-	await page
-		.getByText("Hide migrated settings", { exact: true })
-		.filter({ visible: true })
-		.first()
-		.click();
 	await page.waitForFunction(
 		() => (window as any).cur_frm?.posa_collapsed_controls?.length > 0,
 	);
