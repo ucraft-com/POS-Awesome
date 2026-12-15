@@ -76,12 +76,12 @@
       "status": "adapter audit required",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 9,
+      "consumer_file_count": 13,
       "consumer_examples": [
         "frontend/src/posapp/components/navbar/NavbarMenu.vue",
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
         "frontend/src/posapp/composables/core/useRtl.ts",
-        "frontend/src/posapp/format.ts",
-        "posawesome/posawesome/api/__init__.py"
+        "frontend/src/posapp/format.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },
@@ -641,7 +641,7 @@
       "status": "adapter audit required",
       "ui_section": "Layout & Appearance controls",
       "logical_group": "",
-      "consumer_file_count": 110,
+      "consumer_file_count": 114,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/navbar/AboutDialog.vue",
@@ -5165,7 +5165,7 @@
       "status": "proposed",
       "ui_section": "Stock & Barcode controls",
       "logical_group": "",
-      "consumer_file_count": 69,
+      "consumer_file_count": 70,
       "consumer_examples": [
         "frontend/src/posapp/components/OfflineInvoices.vue",
         "frontend/src/posapp/components/pos/flows/InvoiceManagement.vue",
@@ -6354,7 +6354,7 @@
       "terminal_override": true,
       "ui_section": "Printing & Displays controls",
       "logical_group": "",
-      "consumer_file_count": 6,
+      "consumer_file_count": 7,
       "consumer_examples": [
         "frontend/src/posapp/components/navbar/QzTrayDialog.vue",
         "frontend/src/posapp/services/exchangeReceiptPrint.ts",

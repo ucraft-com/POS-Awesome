@@ -1,3 +1,4 @@
+import { saveBrowser, withPreferences } from "./settingsPreferences";
 import api from "./api";
 
 export interface SettingsProfile {
@@ -14,6 +15,8 @@ export interface SettingColumn {
 	choices?: string[];
 }
 export interface SettingEntry {
+	localKey?: string;
+	originalStorage?: string | null;
 	columns?: SettingColumn[];
 	fixed_rows?: boolean;
 	id: string;
@@ -37,6 +40,12 @@ export interface SettingEntry {
 	owner?: { doctype: string; name: string };
 }
 export interface SettingsSnapshot {
+	account?: {
+		user: string;
+		theme: string;
+		language: string;
+		languages: string[];
+	};
 	profile: SettingsProfile;
 	categories: Record<string, string>;
 	settings: SettingEntry[];
@@ -44,27 +53,44 @@ export interface SettingsSnapshot {
 	read_only: boolean;
 }
 export const settingsService = {
-	save: (snapshot: SettingsSnapshot, changes: Record<string, SettingDraft>) =>
-		api.call<SettingsSnapshot>(
-			Object.keys(changes).every((key) => key.startsWith("site__"))
-				? "posawesome.posawesome.api.settings.save_site_settings"
-				: "posawesome.posawesome.api.settings.save_layout_settings",
+	save: async (
+		snapshot: SettingsSnapshot,
+		changes: Record<string, SettingDraft>,
+	) => {
+		if (
+			snapshot.settings.some(
+				(row) => row.localKey && row.field in changes,
+			)
+		)
+			return saveBrowser(snapshot, changes);
+		const keys = Object.keys(changes);
+		const endpoint = keys.every((key) => key.startsWith("site__"))
+			? "save_site_settings"
+			: keys.every((key) => key.startsWith("my__"))
+				? "save_my_settings"
+				: "save_layout_settings";
+		const result = await api.call<SettingsSnapshot>(
+			"posawesome.posawesome.api.settings." + endpoint,
 			{
 				pos_profile: snapshot.profile.name,
 				company: snapshot.profile.company,
 				revision: snapshot.revision,
 				changes: JSON.stringify(changes),
 			},
-		),
+		);
+		return withPreferences(result);
+	},
 	context: () =>
 		api.call<{ profiles: SettingsProfile[] }>(
 			"posawesome.posawesome.api.settings.get_settings_context",
 		),
 	read: (profile: SettingsProfile) =>
-		api.call<SettingsSnapshot>(
-			"posawesome.posawesome.api.settings.get_settings",
-			{ pos_profile: profile.name, company: profile.company },
-		),
+		api
+			.call<SettingsSnapshot>(
+				"posawesome.posawesome.api.settings.get_settings",
+				{ pos_profile: profile.name, company: profile.company },
+			)
+			.then(withPreferences),
 };
 
 export function settingsOwnerLink(row: SettingEntry): string | null {

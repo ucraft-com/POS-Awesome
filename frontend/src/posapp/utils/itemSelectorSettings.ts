@@ -1,4 +1,4 @@
-const SETTINGS_KEY = "posawesome_item_selector_settings";
+export const SETTINGS_KEY = "posawesome_item_selector_settings";
 
 /**
  * Interface for item selector settings.

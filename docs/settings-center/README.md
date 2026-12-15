@@ -16,13 +16,19 @@ Under **Catalog & Performance**, managers can review Fast Counter, positive-stoc
 
 Cash Management, Purchasing & Delivery, Staff, Gift Cards, Reports, General, precision, receipt printing and customer display add another 39 controls. Each group has an independent migration marker. Existing account selections are filtered by company, account type, permissions and the profile’s configured lists. Cash deposits need different source and destination accounts. Gift cards require a liability account when enabled. Upload logos through File and select a readable public image in the center. Printer names are stored as text. Saving does not contact QZ or print a receipt.
 
-The POST endpoint accepts only installed, editable fields with the expected types, dependencies and allowed values. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Personal/terminal preference editors and maintenance operations remain in their existing UI until their adapters are implemented.
+The POST endpoint accepts only installed, editable fields with the expected types, dependencies and allowed values. It rechecks authorization and the snapshot revision, saves the original POS Profile through Frappe and adds a timeline comment in the same transaction. The Settings Center does not clear offline data or push new values into active carts. Native prices, taxes, warehouses and payments keep their original owners. Maintenance actions stay separate from configuration saves.
 
 Under **Printing & Displays**, the same review can include permission to print the last invoice, print drafts, select a payment print format, open printing in a new tab and show the custom name marker. Review lists each category and its old/new values. Printing changes take effect on the next full profile load. Idle refresh continues to update only the eight layout switches. Managers can edit print rules by customer group. Available formats match the current invoice type.
 
 **Invoice type and legacy switches** cover Use Cashback, Use Customer Credit, Hide Expected Amount and Create POS Invoice instead of Sales Invoice. Invoice type is read-only while this profile has an open submitted shift. Sync pending invoices on all registers first. Clear incompatible print rules and disable exchanges before switching to POS Invoice. Reload each register and verify the new invoice formats. The server cannot inspect unsynced browser queues on other devices.
 
 **Profile lists** use the same review and save as the other controls. The six editors cover source and expense accounts, permitted currencies and their uses, selling price lists, sales persons and print rules. Each list stays on the profile. The server preserves matching child IDs and rejects duplicate keys, unknown columns and unauthorized choices. Sites with extra or restricted columns use the original form. Clearing a list can broaden access or restore defaults. Review that change carefully. Save currency mode changes before changing price lists.
+
+### Personal and browser preferences
+
+My preferences uses the authenticated Frappe user for language and Desk theme. The server never accepts a target username. A separate review can restore invoice cards, view-specific action buttons and invoice or item-table column order and widths for this user and selling setup in this browser. A switched cashier's layout is separate. Use Customize in POS for drag-and-drop editing.
+
+This browser manages the existing shared item selector flags and saved QZ printer name. Each storage key has its own review. A changed value in another tab requires a refresh. Clearing a printer restores the existing print-path fallback on reload. Saving does not connect QZ, send a print job, change certificates, or grant terminal access. Settings are specific to the browser origin and are not a trusted device registration.
 
 ### Site-wide policies
 

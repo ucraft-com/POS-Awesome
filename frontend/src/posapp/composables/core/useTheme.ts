@@ -89,7 +89,7 @@ export function useTheme() {
 	};
 
 	// Set theme and update all systems
-	const setTheme = (newTheme: ThemeMode) => {
+	const setTheme = (newTheme: ThemeMode, sync = true) => {
 		const resolvedTheme =
 			newTheme === "automatic" ? getSystemTheme() : newTheme;
 
@@ -115,7 +115,7 @@ export function useTheme() {
 		localStorage.setItem(THEME_STORAGE_KEY, newTheme);
 
 		// Sync with Frappe if available
-		syncWithFrappe(newTheme);
+		if (sync) syncWithFrappe(newTheme);
 	};
 
 	// Toggle between light and dark themes

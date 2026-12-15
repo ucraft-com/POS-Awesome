@@ -59,3 +59,9 @@ export function repositionButton(
 	);
 	return result;
 }
+
+export function buttonLayoutKey(user: string, profile: string, view: string) {
+	return user && profile
+		? `posawesome:invoice-buttons:v1:${JSON.stringify([user, profile, view])}`
+		: "";
+}

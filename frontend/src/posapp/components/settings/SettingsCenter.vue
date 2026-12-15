@@ -32,10 +32,12 @@
 			>
 			<label
 				>{{ __("Settings scope")
-				}}<select v-model="scope" aria-label="Settings scope">
+				}}<select v-model="scope" @change="changeScope" aria-label="Settings scope">
 					<option value="all">{{ __("All scopes") }}</option>
 					<option value="setup">{{ __("Selling setup") }}</option>
 					<option value="company">{{ __("Company") }}</option>
+					<option value="personal">{{ __("My preferences") }}</option>
+					<option value="terminal">{{ __("This browser") }}</option>
 					<option value="app">{{ __("App / site") }}</option>
 				</select></label
 			>
@@ -62,7 +64,7 @@
 					(snapshot.read_only
 						? __("View settings here. Use the original forms for changes.")
 						: __(
-								"Review site changes separately from profile changes. Save or discard one before editing the other.",
+								"Review one settings group at a time. Save or discard changes before switching groups.",
 							))
 				}}
 			</div>
@@ -91,6 +93,12 @@
 							"These site defaults apply across all companies. Profile return settings take precedence.",
 						)
 					}}
+				</p>
+				<p v-else-if="edits[0]?.localKey">
+					{{ __("Only this browser") }} · {{ edits[0]?.ui_section }}
+				</p>
+				<p v-else-if="edits[0]?.scope === 'personal'">
+					{{ __("My preferences") }} · {{ snapshot.account?.user }}
 				</p>
 				<p v-else>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
 				<div v-for="row in edits" :key="row.id" class="difference">
@@ -293,6 +301,7 @@
 </template>
 
 <script setup lang="ts">
+import { preferenceGroup } from "../../services/settingsPreferences";
 import SettingsList from "./SettingsList.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
@@ -323,7 +332,7 @@ const edits = computed(
 );
 const siteDraft = computed(() => edits.value[0]?.scope === "app");
 function locked(row: SettingEntry) {
-	return saving.value || (dirty.value && siteDraft.value !== (row.scope === "app"));
+	return saving.value || (dirty.value && preferenceGroup(edits.value[0]!) !== preferenceGroup(row));
 }
 const dirty = computed(() => edits.value.length > 0);
 const saving = ref(false);
@@ -419,10 +428,27 @@ async function save() {
 	saving.value = true;
 	saveError.value = "";
 	try {
+		const local = !!edits.value[0]?.localKey;
+		const personal = edits.value[0]?.scope === "personal";
+		const theme = draft.value.my__theme;
 		const result = await settingsService.save(snapshot.value, { ...draft.value });
 		if (id !== request) return;
 		snapshot.value = result;
 		discard();
+		if (local || personal) {
+			notice.value = local
+				? __("Browser settings saved. Reload POS after the current sale.")
+				: __("Preferences saved. Reload to apply language changes.");
+			if (typeof theme === "string") {
+				try {
+					const { default: themeState } = await import("../../composables/core/useTheme");
+					themeState.setTheme(theme.toLowerCase() as "light" | "dark" | "automatic", false);
+				} catch {
+					notice.value = __("Account saved. Reload to apply the theme.");
+				}
+			}
+			return;
+		}
 		notice.value = __(
 			"Settings saved. Reload the POS after finishing the current sale to use the updated setup.",
 		);
@@ -458,14 +484,30 @@ const sections = computed(() =>
 		return groups;
 	}, {}),
 );
+function changeScope() {
+	const match = snapshot.value?.settings.find((row) => row.scope === scope.value);
+	if (match) chooseCategory(match.category);
+}
 function chooseCategory(key: string) {
+	if (
+		scope.value !== "all" &&
+		!snapshot.value?.settings.some((row) => row.category === key && row.scope === scope.value)
+	)
+		scope.value = "all";
 	category.value = key;
 	query.value = "";
 }
 function scopeLabel(key: string) {
 	return __(
-		({ setup: "Selling setup", app: "App / site", company: "Company" } as Record<string, string>)[key] ||
-			key,
+		(
+			{
+				personal: "My preferences",
+				terminal: "This browser",
+				setup: "Selling setup",
+				app: "App / site",
+				company: "Company",
+			} as Record<string, string>
+		)[key] || key,
 	);
 }
 function plainDescription(value: string) {

@@ -191,3 +191,18 @@ def save_site_settings(pos_profile: str, company: str, revision: str, changes):
         doc.save()
         doc.add_comment("Comment", text=_("Settings Center · all companies") + "<br>" + "<br>".join(audit))
     return get_settings(profile.name, profile.company)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_my_settings(pos_profile: str, company: str, revision: str, changes):
+    from posawesome.posawesome.settings.preferences import save_account
+
+    require_settings_reader()
+    if not company or not pos_profile:
+        frappe.throw(_("Select a company and selling setup."))
+    profile = get_authorized_pos_profile(pos_profile, company=company)
+    current = read_configuration(profile)
+    if revision != current["revision"]:
+        frappe.throw(_("Settings changed. Refresh settings and review your changes again."))
+    save_account(current["account"], frappe.parse_json(changes) if isinstance(changes, str) else changes)
+    return get_settings(profile.name, profile.company)

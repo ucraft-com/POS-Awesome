@@ -24,7 +24,7 @@ for (const width of [1440, 390]) {
 		const writes: string[] = [];
 		page.on("request", (request) => {
 			if (
-				/save_site_settings|save_layout_settings|create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
+				/save_my_settings|save_site_settings|save_layout_settings|create_opening_voucher|save_invoice|submit_invoice|set_value/.test(
 					request.url(),
 				)
 			)
@@ -56,6 +56,22 @@ for (const width of [1440, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({ overflow: false, overlap: false });
+		await page.getByLabel("Settings scope").selectOption("personal");
+		await expect(
+			page.getByRole("combobox", { name: "Theme", exact: true }),
+		).toBeVisible();
+		await page.getByLabel("Settings scope").selectOption("terminal");
+		const printer = page.getByRole("textbox", { name: "Saved QZ printer" });
+		await printer.fill("Test printer");
+		await page.getByRole("button", { name: "Review changes" }).click();
+		await expect(page.getByRole("dialog")).toContainText(
+			"Only this browser",
+		);
+		await page.getByRole("button", { name: "Back to editing" }).click();
+		await page
+			.getByRole("button", { name: "Discard", exact: true })
+			.click();
+		await page.getByLabel("Settings scope").selectOption("all");
 		await page
 			.getByRole("searchbox")
 			.fill("site__posa_enable_return_validity");

@@ -10,6 +10,7 @@ from posawesome.posawesome.api.settings import (
     get_settings,
     get_settings_context,
     save_layout_settings,
+    save_my_settings,
     save_site_settings,
 )
 from posawesome.posawesome.api.shifts import update_opening_shift_data
@@ -231,6 +232,24 @@ def run(site="pos.localhost"):
         storage_name = verify_backfill(doc)
         first = get_settings(doc.name, doc.company)
         args = (doc.name, doc.company, first["revision"])
+        for bad in (
+            {"user": "Guest"},
+            {"my__language": "fictional-lang"},
+            {"my__theme": "invalid"},
+            {"my__theme": "Light", "posa_input_qty": 1},
+        ):
+            try:
+                save_my_settings(*args, bad)
+            except frappe.ValidationError:
+                pass
+            else:
+                raise AssertionError("Invalid account draft accepted")
+        theme = "Dark" if first["account"]["theme"] != "Dark" else "Light"
+        mine = save_my_settings(*args, {"my__theme": theme, "my__language": "en"})
+        assert mine["account"]["theme"] == theme and mine["account"]["user"] == frappe.session.user
+        assert mine["revision"] != first["revision"]
+        frappe.db.rollback()
+        assert get_settings(doc.name, doc.company)["account"] == first["account"]
         site_change = {
             "site__posa_return_validity_days": 9,
             "site__posa_enable_return_validity": 1,

@@ -20,7 +20,7 @@ export interface QzPrintDocumentOptions extends QzPrintHtmlOptions {
 	noLetterhead?: string | number | null;
 }
 
-const PRINTER_STORAGE_KEY = "posa_qz_printer_name";
+import { PRINTER_STORAGE_KEY } from "../utils/printerPreference";
 const CERT_READY_STORAGE_KEY = "posa_qz_cert_ready";
 const MANUAL_DISCONNECT_STORAGE_KEY = "posa_qz_manual_disconnect";
 const DEFAULT_PRINT_FORMAT = "Standard";

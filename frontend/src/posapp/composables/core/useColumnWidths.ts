@@ -1,3 +1,4 @@
+import { columnWidthStorageKey } from "../../utils/columnPreference";
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 
 import {
@@ -38,16 +39,7 @@ export function useColumnWidths(
 ) {
 	const widths = ref<Record<string, number>>({});
 	const error = ref("");
-	const scope = computed(() =>
-		orderScope.value
-			? orderScope.value.startsWith("posawesome:column-order:")
-				? orderScope.value.replace(
-						"posawesome:column-order:",
-						"posawesome:column-widths:",
-					)
-				: `${orderScope.value}:widths`
-			: "",
-	);
+	const scope = computed(() => columnWidthStorageKey(orderScope.value));
 	const hasWidths = computed(() => Object.keys(widths.value).length > 0);
 	const announcement = ref("");
 	const resizing = ref(false);
@@ -158,7 +150,9 @@ export function useColumnWidths(
 	function measure() {
 		const measured: Record<string, number> = { ...widths.value };
 		root.value
-			?.querySelectorAll<HTMLElement>(":is(th, [role=columnheader])[data-column-width-id]")
+			?.querySelectorAll<HTMLElement>(
+				":is(th, [role=columnheader])[data-column-width-id]",
+			)
 			.forEach((header) => {
 				const key = header.getAttribute("data-column-width-id")!;
 				const width = header.getBoundingClientRect().width;
@@ -192,7 +186,9 @@ export function useColumnWidths(
 		};
 		widths.value = measured;
 		root.value?.classList.add("pos-column-widths--resizing");
-		handle.closest("th, [role=columnheader]")?.classList.add("pos-column-width-active");
+		handle
+			.closest("th, [role=columnheader]")
+			?.classList.add("pos-column-width-active");
 		resizing.value = true;
 		window.addEventListener("pointermove", onMove, { passive: false });
 		window.addEventListener("pointerup", onEnd);
@@ -316,8 +312,9 @@ export function useColumnWidths(
 					width:
 						current[key] ??
 						Math.round(
-							handle.closest("th, [role=columnheader]")?.getBoundingClientRect()
-								.width || 120,
+							handle
+								.closest("th, [role=columnheader]")
+								?.getBoundingClientRect().width || 120,
 						),
 					min: minimumColumnWidth(key),
 				};

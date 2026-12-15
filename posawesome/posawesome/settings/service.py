@@ -389,12 +389,16 @@ def read_configuration(profile):
     # Each library has several mapped fields but needs one named-record picker.
     libraries = [row for row in entries if row["status"] == "rule_library"]
     entries = [row for row in entries if row["status"] != "rule_library"] + libraries[:1]
+    from posawesome.posawesome.settings.preferences import account_preferences
+
+    preferences = account_preferences()
     revision = hashlib.sha256(
         frappe.as_json(
             [
                 profile.name,
                 profile.company,
                 profile.modified,
+                preferences,
                 entries,
                 getattr(documents.get("POS Settings"), "modified", None)
                 if any(row["source_doctype"] == "POS Settings" and not row["read_only"] for row in entries)
@@ -411,6 +415,7 @@ def read_configuration(profile):
         },
         "profile": {"name": profile.name, "company": profile.company},
         "revision": revision,
+        "account": preferences,
         "read_only": all(row["read_only"] for row in entries),
         "settings": entries,
     }

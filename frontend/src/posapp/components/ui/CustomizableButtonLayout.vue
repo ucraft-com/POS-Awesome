@@ -65,7 +65,7 @@ import { layoutBasis, layoutPixels, resizedLayoutPercent } from "../../utils/con
 import { useLayoutSurface } from "../../composables/core/useLayoutSurface";
 import { registerCustomization, workspaceCustomization } from "../../composables/core/workspaceCustomization";
 import {
-	normalizeButtonLayout,
+	buttonLayoutKey, normalizeButtonLayout,
 	repositionButton,
 	type ButtonDefinition,
 	type ButtonPreference,
@@ -85,9 +85,7 @@ const storageError = ref("");
 const announcement = ref("");
 const preferences = ref(normalizeButtonLayout(null, props.defaults));
 const scope = computed(() =>
-	props.user && props.profile
-		? `posawesome:invoice-buttons:v1:${JSON.stringify([props.user, props.profile, props.view || (props.counter ? "counter-grid" : "classic")])}`
-		: "",
+    buttonLayoutKey(props.user, props.profile, props.view || (props.counter ? "counter-grid" : "classic")),
 );
 const editing = computed(() => workspaceCustomization.isEditing("buttons"));
 const visible = computed(() => preferences.value.filter((entry) => props.enabled.includes(entry.key)));
