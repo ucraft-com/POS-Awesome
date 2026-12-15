@@ -754,6 +754,22 @@ body.posa-checkout-active:is([data-route="posapp"], [data-route^="posapp/"]) {
 	--navbar-height: 0px !important;
 }
 
+/* Solvronix injects its own fixed toolbar outside the Desk navbar and
+   reserves its height on the page, including in Workspace Classic. */
+body.posa-checkout-active:is(
+	[data-route="posapp"], [data-route^="posapp/"],
+	[data-page-route="posapp"], [data-page-route^="posapp/"]
+) {
+	--st-header-height: 0px !important;
+}
+
+body.posa-checkout-active:is(
+	[data-route="posapp"], [data-route^="posapp/"],
+	[data-page-route="posapp"], [data-page-route^="posapp/"]
+) > #st-top-toolbar {
+	display: none !important;
+}
+
 /* Ensure POSApp takes full width without sidebar offset */
 body[data-page-route="posapp"] {
 	--posa-desk-sidebar-width: 0px !important;

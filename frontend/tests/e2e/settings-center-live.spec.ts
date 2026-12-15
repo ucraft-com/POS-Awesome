@@ -501,7 +501,20 @@ test("checkout hides late Desk theme headers and restores them off route", async
 		header.style.cssText =
 			"position:fixed;inset:0 0 auto;height:48px;z-index:99999;background:#60488b";
 		document.body.prepend(header);
+		// Solvronix Desk uses a sibling div, not a Frappe navbar. Exercise
+		// the installed theme when present and reproduce its markup on CI.
+		if (!document.getElementById("st-top-toolbar")) {
+			const toolbar = document.createElement("div");
+			toolbar.id = "st-top-toolbar";
+			toolbar.style.cssText =
+				"position:fixed;top:0;width:100%;height:46px;display:flex;z-index:1060";
+			document.body.prepend(toolbar);
+		}
 	});
+	const solvronix = page.locator("body > #st-top-toolbar");
+	await expect(solvronix).toHaveCount(1);
+	await expect(solvronix).toHaveCSS("display", "none");
+	await expect(page.locator("body")).toHaveCSS("--st-header-height", "0px");
 	const theme = page.locator("#fixture-theme-bar");
 	await expect(theme).toBeAttached();
 	await expect(theme).toBeHidden();
@@ -510,4 +523,9 @@ test("checkout hides late Desk theme headers and restores them off route", async
 		(window as any).frappe.set_route("List", "POS Profile"),
 	);
 	await expect(theme).toBeVisible();
+	await expect(solvronix).toBeVisible();
+	await expect(page.locator("body")).not.toHaveCSS(
+		"--st-header-height",
+		"0px",
+	);
 });
