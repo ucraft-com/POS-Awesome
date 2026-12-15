@@ -6,6 +6,10 @@ Status: design and reviewed layout editing are in [draft PR #3168](https://githu
 
 In **POS Awesome** Home, select **POS Awesome Settings** beside **POS Awesome App**. The direct v16 route is `/desk/posapp/settings`. Choose a company and selling setup. Sales & Pricing opens with price lists and rates first. Overview lists categories and search spans all authorized scopes.
 
+Sections use two columns when the settings panel has at least 720 CSS pixels of usable width. Narrower panels show one column. Use **Back to POS** to return to checkout. With unsaved changes, discard the draft or open **Review changes** first.
+
+**Save changes** keeps the center open. **Save & Return to POS** waits for a successful save, then opens checkout in the same tab. Online checkout reloads the active shift and profile from the server. Editing a different setup does not switch the active shift. Other open registers can pick up layout switches when idle. Finish any current sale before reloading those registers for other changes. Interface language changes require a page reload.
+
 Each editable switch sits beside the setting name and shows **On** or **Off**. A highlighted row with a **Changed** badge marks an unsaved edit. Toggle it back to remove that edit, or choose **Review changes** to check all pending values before saving. A plain status badge without a switch indicates a read-only value.
 
 **POS Awesome Profile Settings** is the read-only storage record. Its **Open Settings Center** button opens the associated selling setup. After upgrading, run site migration and rebuild POS Awesome assets. The one-time workspace patch adds the missing shortcut and layout block while retaining existing cards and custom links.

@@ -7,6 +7,8 @@ import {
 	settingsOwnerLink,
 	type SettingEntry,
 } from "../src/posapp/services/settingsService";
+const push = vi.hoisted(() => vi.fn());
+vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
 const service = vi.hoisted(() => ({
 	context: vi.fn(),
 	read: vi.fn(),
@@ -158,6 +160,9 @@ it("reviews a disabled switch, protects the setup and keeps rejected changes for
 	expect(dialog.open).toBe(false);
 	expect(wrapper.find(".draft-bar").exists()).toBe(false);
 	expect(wrapper.text()).toContain("Settings saved");
+	expect(push).not.toHaveBeenCalled();
+	await wrapper.get(".back-pos").trigger("click");
+	expect(push).toHaveBeenCalledWith("/pos");
 });
 
 it("reviews credit and partial payment together without changing either implicitly", async () => {
@@ -232,4 +237,36 @@ it("opens selling setup first, supports the overview and searches other scopes",
 		.get('[aria-label="Search all settings"]')
 		.setValue("site_option");
 	expect(wrapper.text()).toContain("Site option");
+});
+
+it("returns to POS only after a reviewed save succeeds", async () => {
+	const initial = {
+		...snapshot(),
+		read_only: false,
+		settings: [{ ...row, read_only: false }],
+	};
+	service.read.mockResolvedValueOnce(initial);
+	service.save
+		.mockRejectedValueOnce(new Error("Conflict"))
+		.mockResolvedValueOnce(snapshot());
+	wrapper = mount(SettingsCenter);
+	await flushPromises();
+	const dialog = wrapper.get("dialog").element as HTMLDialogElement;
+	dialog.showModal = () => {
+		dialog.open = true;
+	};
+	dialog.close = () => {
+		dialog.open = false;
+	};
+	await wrapper.get("input[type=checkbox]").setValue(true);
+	expect(wrapper.get(".back-pos").attributes("disabled")).toBeDefined();
+	await wrapper.get(".draft-bar .review").trigger("click");
+	await wrapper.get(".save-return").trigger("click");
+	await flushPromises();
+	expect(push).not.toHaveBeenCalled();
+	expect(dialog.textContent).toContain("Conflict");
+	await wrapper.get(".save-return").trigger("click");
+	await flushPromises();
+	expect(push).toHaveBeenCalledTimes(1);
+	expect(push).toHaveBeenCalledWith("/pos");
 });

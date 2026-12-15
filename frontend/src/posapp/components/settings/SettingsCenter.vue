@@ -6,7 +6,12 @@
 				<p class="eyebrow">{{ __("POS Awesome / Administration") }}</p>
 				<h1>{{ __("Settings Center") }}</h1>
 			</div>
-			<a href="/app/pos-awesome">{{ __("Workspace") }} ↗</a>
+			<div class="settings-links">
+				<a href="/app/pos-awesome">{{ __("Workspace") }} ↗</a>
+				<button type="button" class="back-pos" :disabled="saving || dirty" @click="returnToPos">
+					<span aria-hidden="true">←</span> {{ __("Back to POS") }}
+				</button>
+			</div>
 		</header>
 		<div class="settings-context">
 			<label
@@ -122,7 +127,7 @@
 				<p>
 					{{
 						__(
-							"Server rules apply as soon as you save. Layout updates when the register is idle. Reload the profile after the sale for other register changes.",
+							"Returning to POS loads your active setup when online. On other registers, finish the sale before reloading. Language changes require a page reload.",
 						)
 					}}
 				</p>
@@ -145,8 +150,19 @@
 				</p>
 				<p v-if="saveError" role="alert" class="settings-error">{{ saveError }}</p>
 				<button :disabled="saving" @click="review?.close()">{{ __("Back to editing") }}</button>
-				<button :disabled="saving || invalid || !dirty || !online" class="review" @click="save">
+				<button
+					:disabled="saving || invalid || !dirty || !online"
+					class="review"
+					@click="save(false)"
+				>
 					{{ saving ? __("Saving…") : __("Save changes") }}
+				</button>
+				<button
+					:disabled="saving || invalid || !dirty || !online"
+					class="save-return"
+					@click="save(true)"
+				>
+					{{ __("Save & Return to POS") }}
 				</button>
 			</dialog>
 			<div class="settings-body">
@@ -377,6 +393,7 @@
 import { preferenceGroup } from "../../services/settingsPreferences";
 import SettingsList from "./SettingsList.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import {
 	settingsService,
 	settingValue,
@@ -388,6 +405,7 @@ import {
 	type SettingRow,
 } from "../../services/settingsService";
 const __ = (text: string) => (typeof window.__ === "function" ? window.__(text) : text);
+const router = useRouter();
 const online = ref(navigator.onLine);
 const busy = ref(false);
 const error = ref("");
@@ -496,7 +514,11 @@ function warnBeforeLeaving(event: BeforeUnloadEvent) {
 		event.returnValue = "";
 	}
 }
-async function save() {
+function returnToPos() {
+	if (dirty.value || saving.value) return;
+	void router.push("/pos");
+}
+async function save(returnAfterSave: boolean) {
 	if (!online.value || saving.value || !snapshot.value || invalid.value || !dirty.value) return;
 	const id = ++request;
 	saving.value = true;
@@ -512,11 +534,9 @@ async function save() {
 		discard();
 		if (device) {
 			notice.value = __("Terminal settings saved. No print job was sent.");
-			return;
-		}
-		if (local || personal) {
+		} else if (local || personal) {
 			notice.value = local
-				? __("Browser settings saved. Reload POS after the current sale.")
+				? __("Browser settings saved. Return to POS to use them.")
 				: __("Preferences saved. Reload to apply language changes.");
 			if (typeof theme === "string") {
 				try {
@@ -526,11 +546,10 @@ async function save() {
 					notice.value = __("Account saved. Reload to apply the theme.");
 				}
 			}
-			return;
+		} else {
+			notice.value = __("Settings saved. Return to POS to load your active setup.");
 		}
-		notice.value = __(
-			"Settings saved. Reload the POS after finishing the current sale to use the updated setup.",
-		);
+		if (returnAfterSave && request === id) await router.push("/pos");
 	} catch (err) {
 		if (id === request) saveError.value = failure(err);
 	} finally {
@@ -852,8 +871,30 @@ onBeforeUnmount(() => {
 	font-size: 20px;
 	font-weight: 800;
 }
-.settings-header a {
+.settings-links {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
 	margin-inline-start: auto;
+}
+.settings-center .back-pos,
+.settings-center .save-return {
+	background: #233649;
+	color: white;
+	font-weight: 600;
+	border-color: transparent;
+}
+.back-pos span {
+	display: inline-block;
+	margin-inline-end: 4px;
+}
+[dir="rtl"] .back-pos span {
+	transform: scaleX(-1);
+}
+.settings-links button:hover:not(:disabled),
+.save-return:hover:not(:disabled) {
+	background: #324e68;
 }
 .eyebrow {
 	font-size: 14px;
@@ -978,6 +1019,7 @@ h1 {
 	font-weight: 700;
 }
 .settings-main {
+	container-type: inline-size;
 	min-width: 0;
 	padding: 12px 24px 32px;
 }
@@ -1044,27 +1086,36 @@ h1 {
 	font-size: 14px;
 }
 .settings-group {
-	background: var(--pos-surface, #fff);
-	border: 1px solid #dfe4e8;
-	border-radius: 12px;
-	overflow: hidden;
-	margin-top: 15px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+	margin-top: 18px;
 }
+@container (min-width: 720px) {
+	.settings-group {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.settings-row:last-child:nth-child(even) {
+		grid-column: 1 / -1;
+	}
+}
+
 .settings-group h3 {
 	font-weight: 700;
-	background: var(--pos-surface-container, #fcfcfd);
+	grid-column: 1 / -1;
 	font-size: 19px;
-	padding: 15px 18px;
 	margin: 0;
-	border-bottom: 1px solid #e5e9ee;
 }
 .settings-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, min(40%, 290px));
-	gap: 20px;
-	padding: 16px 18px;
-	border-bottom: 1px solid #edf0f3;
-	align-items: center;
+	gap: 12px;
+	padding: 11px 14px;
+	border: 1px solid #dfe4e8;
+	border-radius: 10px;
+	background: var(--pos-surface, #fff);
+	min-width: 0;
+	align-items: start;
 }
 .settings-row.check-row {
 	display: block;
@@ -1076,11 +1127,24 @@ h1 {
 .settings-row.changed {
 	background: #f58b1617;
 	border-inline-start: 4px solid #f58b16;
-	padding-inline-start: 14px;
+	padding-inline-start: 11px;
 }
-.settings-row:last-child {
-	border-bottom: 0;
+@container (min-width:720px) and (max-width: 1030px) {
+	.settings-row {
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+	}
+	.settings-value {
+		text-align: start;
+	}
 }
+.settings-row > div {
+	min-width: 0;
+}
+.settings-value :is(input, select) {
+	max-width: 100%;
+}
+
 .settings-row h4 {
 	font-weight: 650;
 	font-size: 18px;
@@ -1216,7 +1280,7 @@ h1 {
 		text-align: start;
 	}
 	.settings-row.changed {
-		padding-inline-start: 9px;
+		padding-inline-start: 10px;
 	}
 	.settings-header {
 		flex-wrap: wrap;

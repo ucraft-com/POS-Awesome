@@ -41,9 +41,14 @@ for (const width of [1440, 768, 390]) {
 		await expect(page.locator(".settings-sidebar")).toBeVisible({
 			visible: width > 980,
 		});
+		const back = page.getByRole("button", { name: "Back to POS" });
+		await expect(back).toBeEnabled();
 		const switches = page.locator(".edit-flag input:enabled");
 		await expect(switches.nth(1)).toBeVisible();
 		const geometry = await page.evaluate(() => ({
+			columns: getComputedStyle(
+				document.querySelector(".settings-group")!,
+			).gridTemplateColumns.split(" ").length,
 			overflow:
 				document.documentElement.scrollWidth > innerWidth ||
 				[...document.querySelectorAll(".settings-row")].some(
@@ -82,6 +87,7 @@ for (const width of [1440, 768, 390]) {
 			),
 		}));
 		expect(geometry).toEqual({
+			columns: width === 1440 ? 2 : 1,
 			overflow: false,
 			overlap: false,
 			misplaced: false,
@@ -95,6 +101,7 @@ for (const width of [1440, 768, 390]) {
 		expect(await states()).toEqual(
 			before.map((state, i) => (i === 1 ? !state : state)),
 		);
+		await expect(back).toBeDisabled();
 		const changedRow = page.locator(".settings-row.changed");
 		await expect(changedRow.locator(".change-marker")).toBeVisible();
 		await expect(changedRow.locator("input")).toHaveAttribute(
@@ -302,6 +309,13 @@ for (const width of [1440, 768, 390]) {
 			.fill("not-a-real-setting-2143");
 		await expect(page.locator(".settings-row")).toHaveCount(0);
 		expect(writes).toEqual([]);
+		if (width === 1440) {
+			await back.click();
+			await expect(page).toHaveURL(/\/posapp\/pos$/);
+			await expect(page.locator('[data-test="pos-navbar"]')).toBeVisible({
+				timeout: 30000,
+			});
+		}
 	});
 }
 
