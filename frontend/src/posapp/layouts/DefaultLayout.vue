@@ -83,6 +83,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, getCurrentInstance } from "vue";
+import { useCheckoutPalette } from "../composables/core/useCheckoutPalette";
 import SafeRefreshDialog from "../components/ui/SafeRefreshDialog.vue";
 // Note paths updated to be relative to layouts/ directory
 import Navbar from "../components/Navbar.vue";
@@ -218,6 +219,7 @@ const pricingRulesStore = usePricingRulesStore();
 
 // UI Store State
 const { posProfile, lastInvoiceId, posOpeningShift } = storeToRefs(uiStore);
+useCheckoutPalette(posProfile);
 
 const { pendingInvoicesCount } = storeToRefs(syncStore);
 const { loadProgress, customersLoaded, selectedCustomer } = storeToRefs(customersStore);

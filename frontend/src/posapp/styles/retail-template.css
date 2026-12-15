@@ -1344,6 +1344,10 @@ html body .invoice-shell--retail .items-table-wrapper--retail {
  min-height: 0 !important;
  margin-top: 0;
 }
+/* The compact card already reserves space for the layout button. */
+html body .invoice-shell--retail .invoice-customer-section--compact .customer-input-wrapper {
+ padding-right: 0;
+}
 html body .invoice-shell--retail .invoice-customer-section--compact .v-field {
  --v-input-control-height: 38px;
  border-radius: 8px;

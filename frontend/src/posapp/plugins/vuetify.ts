@@ -2,7 +2,6 @@ import { createVuetify } from "vuetify";
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import "@mdi/font/css/materialdesignicons.css";
-import { darkPalette, lightPalette } from "../config/brandPalette";
 
 const THEME_STORAGE_KEY = "posawesome_theme_preference";
 
@@ -82,12 +81,64 @@ bootstrapThemeAttributes();
 
 const lightTheme = {
 	dark: false,
-	colors: { ...lightPalette },
+	colors: {
+		background: "#F3F7F6",
+		surface: "#FFFFFF",
+		"surface-variant": "#E7EFED",
+		"surface-bright": "#ffffff",
+		"surface-light": "#F8FAF9",
+		primary: "#006D72",
+		"primary-variant": "#00575B",
+		secondary: "#0B7A75",
+		"secondary-variant": "#075F5B",
+		accent: "#C4511B",
+		"accent-variant": "#9F3D10",
+		success: "#16784A",
+		warning: "#A94F08",
+		error: "#B3261E",
+		info: "#0B67A3",
+		outline: "#95A6A2",
+		"on-primary": "#ffffff",
+		"on-secondary": "#ffffff",
+		"on-background": "#172321",
+		"on-surface": "#172321",
+		"on-surface-variant": "#172321",
+		"on-error": "#ffffff",
+		"on-warning": "#ffffff",
+		"on-info": "#ffffff",
+		"on-success": "#ffffff",
+	},
 };
 
 const darkTheme = {
 	dark: true,
-	colors: { ...darkPalette },
+	colors: {
+		background: "#0D1413",
+		surface: "#17201F",
+		"surface-variant": "#2B3937",
+		"surface-bright": "#1C2826",
+		"surface-light": "#131C1B",
+		primary: "#75D6D0",
+		"primary-variant": "#9BE7E1",
+		secondary: "#9BD0CA",
+		"secondary-variant": "#B7E2DD",
+		accent: "#FFB68F",
+		"accent-variant": "#FF8C56",
+		success: "#75D6A1",
+		warning: "#FFBD79",
+		error: "#FFB4AB",
+		info: "#9DCCF0",
+		outline: "#71817E",
+		"on-primary": "#000000",
+		"on-secondary": "#000000",
+		"on-background": "#EEF5F3",
+		"on-surface": "#EEF5F3",
+		"on-surface-variant": "#EEF5F3",
+		"on-error": "#10201B",
+		"on-warning": "#000000",
+		"on-info": "#10201B",
+		"on-success": "#10201B",
+	},
 };
 
 export default createVuetify({

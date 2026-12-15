@@ -702,7 +702,7 @@ function reset() {
 
 /* Stack customer/type at ordinary half-card widths so equal row heights stay useful. */
 @container invoice-card (max-width: 600px) {
-	.invoice-card-layout:not(.invoice-card-layout--inline-headers) .invoice-card-layout__card[data-invoice-card="customer"] :deep(.invoice-customer-section) {
+	.invoice-card-layout:not(.invoice-card-layout--inline-headers, .invoice-card-layout--compact) .invoice-card-layout__card[data-invoice-card="customer"] :deep(.invoice-customer-section) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 8px;
@@ -710,7 +710,7 @@ function reset() {
 		padding: 8px 12px !important;
 		align-content: start;
 	}
-	.invoice-card-layout:not(.invoice-card-layout--inline-headers) .invoice-card-layout__card[data-invoice-card="customer"]
+	.invoice-card-layout:not(.invoice-card-layout--inline-headers, .invoice-card-layout--compact) .invoice-card-layout__card[data-invoice-card="customer"]
 		:deep(.invoice-customer-section > [class*="v-col"]) {
 		width: 100%;
 		max-width: 100%;

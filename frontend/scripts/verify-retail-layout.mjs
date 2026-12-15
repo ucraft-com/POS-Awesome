@@ -45,10 +45,12 @@ import Posting from '/src/posapp/components/pos/invoice/PostingDateRow.vue';
 import {useCustomersStore} from '/src/posapp/stores/customersStore';
 import {workspaceCustomization} from '/src/posapp/composables/core/workspaceCustomization';
 import Workspace from '/src/posapp/components/ui/WorkspaceCustomizer.vue';
+import {useCheckoutPalette} from '/src/posapp/composables/core/useCheckoutPalette';
 import {resolvePosUiTemplate} from '/src/posapp/utils/posUiTemplate.ts';
 import {useUIStore} from '/src/posapp/stores/uiStore';
 const customerStore=useCustomersStore();customerStore.searchCustomers=async()=>{};customerStore.queueSearch=async()=>{};customerStore.customers=[{name:'CUST-001',customer_name:'Walk-in Customer'}];customerStore.customersLoaded=true;customerStore.selectedCustomer='CUST-001';
 const profile=reactive({posa_allow_sales_order:1,posa_allow_change_posting_date:1,posa_show_customer_balance:1,name:'Main POS',currency:'USD',posa_ui_template:'POS Awesome Retail',posa_allow_return:1,posa_allow_user_to_edit_additional_discount:1,posa_allow_print_draft_invoices:1,posa_enable_camera_scanning:1});
+useCheckoutPalette(ref(profile));
 useUIStore().posOpeningShift={name:'SHIFT-001'};
 if(!localStorage.getItem('posawesome_selected_columns')) localStorage.setItem('posawesome_selected_columns',JSON.stringify(['price_list_rate']));
 const {items_headers,loadColumnPreferences}=useInvoiceItems(ref('Invoice'));loadColumnPreferences();
@@ -78,7 +80,7 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 	server = await createServer({ configFile: false, root, plugins: [vue()], server: { host: "127.0.0.1", port: 0 } });
 	await server.listen();
 	const address = server.httpServer.address();
-	browser = await chromium.launch({ headless: true, ...(process.env.POSA_BROWSER_CHANNEL ? { channel: process.env.POSA_BROWSER_CHANNEL } : {}) });
+	browser = await chromium.launch({ headless: true, executablePath: process.env.POSA_CHROMIUM_PATH, ...(process.env.POSA_BROWSER_CHANNEL ? { channel: process.env.POSA_BROWSER_CHANNEL } : {}) });
 	for (const [width, height, dark, rtl, customized] of [[1920, 914, false, false, true], [1440, 900, false, false], [1366, 768, true, true, true], [1100, 768, false, false], [1024, 768, false, false]]) {
 		const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
 		const errors = [];
@@ -96,6 +98,26 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 		assert.equal(await page.title(), "POS Awesome");
 		assert.equal(await page.locator(".rtl-app-bar").count(), rtl ? 1 : 0);
 		assert.equal(await page.locator('[data-testid="retail-summary"]').count(), width >= 1100 ? 1 : 0);
+		const verifyPalette = async (classic) => {
+			const palette = await page.locator('.v-application').first().evaluate(el => {
+				const css = getComputedStyle(el);
+				return [
+					css.getPropertyValue('--pos-action-pay').trim(),
+					css.getPropertyValue('--pos-primary').trim(),
+					css.getPropertyValue('--v-theme-primary').replaceAll(' ', ''),
+				];
+			});
+			const primary = classic ? (dark ? '#75d6d0' : '#006d72') : (dark ? '#f78f1e' : '#15181c');
+			const rgb = primary.slice(1).match(/../g).map(value => parseInt(value, 16)).join(',');
+			assert.deepEqual(palette, [classic ? '#16784a' : '#f78f1e', primary, rgb]);
+		};
+		await verifyPalette(width < 1100);
+		if (width === 1440 || dark) {
+			for (const template of ['Classic', 'POS Awesome Counter Grid', 'POS Awesome Retail']) {
+				await page.evaluate(value => window.__retailCheck.setProfile({ posa_ui_template: value }), template);
+				await verifyPalette(template === 'Classic');
+			}
+		}
 		const overflow = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, expected: innerWidth }));
 		if (overflow.actual > overflow.expected + 1) console.log(await page.evaluate(() => [...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right})).slice(0,15)));
 		assert.ok(overflow.actual <= overflow.expected + 1, JSON.stringify({ width, overflow }));
