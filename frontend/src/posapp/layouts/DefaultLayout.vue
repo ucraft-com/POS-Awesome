@@ -167,22 +167,6 @@ import {
 } from "../utils/bootstrapWarningVisibility";
 import { resolveOfflineQueueReadiness } from "../utils/offlineQueueReadiness";
 
-/**
- * Frappe Desk UI selectors to hide in POS view.
- */
-const FRAPPE_NAV_SELECTORS = [
-	".body-sidebar-container",
-	".body-sidebar",
-	".desk-sidebar",
-	".app-sidebar",
-	".layout-side-section",
-	".page-head",
-	".navbar.navbar-default.navbar-fixed-top",
-	".sidebar-overlay",
-];
-
-const FRAPPE_NAV_SELECTOR_STRING = FRAPPE_NAV_SELECTORS.join(", ");
-
 // Composable setup
 const { rtlClasses } = useRtl();
 // Use the global theme plugin via inject or assume it's available on globalProperties if not using composable yet
@@ -302,8 +286,6 @@ const startupBootstrapWarningsReady = ref(false);
 const offlineQueueInitializationError = ref(null);
 const startupOfflineWarmupInFlight = ref(false);
 const startupOfflineWarmupKey = ref("");
-let _sidebarObserver = null;
-let _navPollTimer = null;
 let removeBootstrapSnapshotListener = null;
 let cacheCapacityWarningShown = false;
 
@@ -942,12 +924,11 @@ watch(
 
 // Lifecycle Hooks
 onMounted(() => {
-	pollForFrappeNav();
+	document.body.classList.add("posa-checkout-active");
 	removeBootstrapSnapshotListener = listenForBootstrapSnapshotUpdates(() => {
 		evaluateBootstrapSnapshot({ allowPrompt: false });
 	});
 
-	window.addEventListener("resize", adjust_frappe_sidebar_offset);
 	// initLoadingSources move to setup to catch early store readiness
 	initializeData();
 	bootSync.start();
@@ -978,36 +959,10 @@ onBeforeUnmount(() => {
 		eventBus.off("sync_invoices");
 	}
 
-	window.removeEventListener("resize", adjust_frappe_sidebar_offset);
-
-	if (_navPollTimer) {
-		clearTimeout(_navPollTimer);
-		_navPollTimer = null;
-	}
-
-	if (_sidebarObserver) {
-		_sidebarObserver.disconnect();
-		_sidebarObserver = null;
-	}
+	document.body.classList.remove("posa-checkout-active");
 });
 
 // Methods
-const pollForFrappeNav = (maxAttempts = 50, interval = 100) => {
-	let attempts = 0;
-	const checkAndRemove = () => {
-		attempts++;
-		const hasSidebar = FRAPPE_NAV_SELECTORS.some((sel) => document.querySelector(sel));
-
-		if (hasSidebar || attempts >= maxAttempts) {
-			remove_frappe_nav();
-			setup_sidebar_observer();
-		} else {
-			_navPollTimer = setTimeout(checkAndRemove, interval);
-		}
-	};
-	checkAndRemove();
-};
-
 const notifyCacheCapacityIfActionable = (usage = {}) => {
 	const pendingInvoices = getPendingOfflineInvoiceCount();
 	const pendingCashMovements = getPendingOfflineCashMovementCount();
@@ -1295,47 +1250,6 @@ const handleUpdateAfterDelete = () => {
 	// Handle update after delete
 };
 
-const remove_frappe_nav = () => {
-	FRAPPE_NAV_SELECTORS.forEach((selector) => {
-		const elements = document.querySelectorAll(selector);
-		elements.forEach((el) => el.remove());
-	});
-
-	document.documentElement.style.setProperty("--posa-desk-sidebar-width", "0px");
-};
-
-const setup_sidebar_observer = () => {
-	if (_sidebarObserver) {
-		_sidebarObserver.disconnect();
-	}
-
-	const observer = new MutationObserver((mutations) => {
-		for (const mutation of mutations) {
-			for (const node of mutation.addedNodes) {
-				if (node.nodeType === Node.ELEMENT_NODE) {
-					if (
-						node.matches(FRAPPE_NAV_SELECTOR_STRING) ||
-						node.querySelector(FRAPPE_NAV_SELECTOR_STRING)
-					) {
-						remove_frappe_nav();
-						return;
-					}
-				}
-			}
-		}
-	});
-
-	observer.observe(document.body, {
-		childList: true,
-		subtree: true,
-	});
-
-	_sidebarObserver = observer;
-};
-
-const adjust_frappe_sidebar_offset = () => {
-	document.documentElement.style.setProperty("--posa-desk-sidebar-width", "0px");
-};
 </script>
 
 <style scoped>

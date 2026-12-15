@@ -733,16 +733,25 @@ body[data-page-route="posapp"] .v-overlay__scrim {
    Target only when in POSApp route to avoid affecting the host desk layout
    ========================================================================== */
 
-/* Only apply when in POSApp page route to preserve desk compatibility */
-body[data-page-route="posapp"] .body-sidebar-container,
-body[data-page-route="posapp"] .body-sidebar,
-body[data-page-route="posapp"] .desk-sidebar,
-body[data-page-route="posapp"] .app-sidebar,
-body[data-page-route="posapp"] .layout-side-section,
-body[data-page-route="posapp"] .page-head,
-body[data-page-route="posapp"] .navbar.navbar-default.navbar-fixed-top,
-body[data-page-route="posapp"] .sidebar-overlay {
+/* Desk may keep a mounted page when navigating away. Gate by both layout and
+   route. CSS also covers theme bars inserted after boot without removing Desk nodes. */
+body.posa-checkout-active:is(
+	[data-route="posapp"], [data-route^="posapp/"],
+	[data-page-route="posapp"], [data-page-route^="posapp/"]
+) :is(
+	.body-sidebar-container, .body-sidebar, .desk-sidebar, .app-sidebar,
+	.layout-side-section, .page-head, .sidebar-overlay,
+	header, .navbar, .navbar-fixed-top, .desk-header, .topbar, .top-bar,
+	[role="banner"], .sticky-top:has(.navbar-right, .navbar-brand, #navbar-breadcrumbs),
+	nav:has(.navbar-right, .navbar-brand, #navbar-breadcrumbs)
+):not(.posapp, .posapp *, .v-overlay-container *, .modal *, :has(.posapp)) {
 	display: none !important;
+}
+
+body.posa-checkout-active:is([data-route="posapp"], [data-route^="posapp/"]) {
+	--posa-desk-sidebar-width: 0px !important;
+	--sidebar-width: 0px !important;
+	--navbar-height: 0px !important;
 }
 
 /* Ensure POSApp takes full width without sidebar offset */

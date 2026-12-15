@@ -51,7 +51,7 @@ Under **Printing & Displays**, the same review can include permission to print t
 
 ### From a saved POS Profile
 
-Open **POS Awesome → Settings Center** to load that exact selling setup. Unknown or unauthorized profile links show an error. **For authorized managers**, editable mirrored optional controls collapse automatically after a successful settings read. **Show migrated settings** restores them until refresh. The toggle makes no schema changes and keeps required fields, tables, ERPNext controls, and unmirrored settings available. Save unsaved edits before switching views.
+Open **POS Awesome → Settings Center** to load that exact selling setup. Unknown or unauthorized profile links show an error. For authorized managers, verified mirrored fields (including locked switches), the six POS Awesome lists and their empty section headings collapse after a successful settings read. **Show migrated settings** restores them until refresh. The toggle preserves ERPNext controls, unrelated custom fields and incomplete mandatory inputs. No stored values or schema change. A migration conflict keeps the original controls visible. Save unsaved edits before switching views.
 
 ### Personal and browser preferences
 
@@ -154,7 +154,7 @@ yarn build
 POSA_SETTINGS_E2E=1 yarn playwright test tests/e2e/settings-center-live.spec.ts --workers=1
 ```
 
-[Live desktop](screenshots/live-desktop.png) and [live mobile](screenshots/live-mobile.png) show the disposable v16 site. Five Playwright checks passed, including the workspace and profile shortcuts and editing at 1440, 768 and 390 pixels. The tests check switch proximity, verify that only the selected switch changes, and discard drafts without saving.
+[Live desktop](screenshots/live-desktop.png) and [live mobile](screenshots/live-mobile.png) show the disposable v16 site. Playwright checks cover the workspace and profile shortcuts and editing at 1440, 768 and 390 pixels. The tests check switch proximity, verify that only the selected switch changes, and discard drafts without saving.
 
 The native v16 acceptance check verifies exact scalar values, a stable projection revision, save and rollback, stale revision and invalid field rejection, company mismatch rejection and Guest/cashier denial. It creates one disposable cashier User and rolls back its fixture writes. The local fixture exposed 181 current fields; installed versions and permissions determine the count on other sites.
 

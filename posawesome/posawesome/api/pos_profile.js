@@ -128,13 +128,31 @@ const add_pos_settings_actions = (frm) => {
         });
         if (frm.posa_settings_request !== token || frm.doc.name !== name || frm.doc.modified !== revision ||
             frm.is_dirty() || frm.posa_collapsed_controls.length) return;
+        const compact = new Set();
+        const hideWrapper = (wrapper) => {
+            if (!wrapper?.length || wrapper.hasClass("d-none")) return;
+            wrapper.addClass("d-none");
+            frm.posa_collapsed_controls.push(wrapper);
+        };
         for (const row of result.message?.settings || []) {
-            if (row.source_doctype !== "POS Awesome Profile Settings" || row.read_only !== false) continue;
+            if (!row.compact_on_profile) continue;
             const field = frm.fields_dict[row.field];
-            if (!field || field.df.reqd || field.df.mandatory_depends_on || field.df.hidden ||
-                !field.$wrapper || field.$wrapper.hasClass("d-none")) continue;
-            field.$wrapper.addClass("d-none");
-            frm.posa_collapsed_controls.push(field.$wrapper);
+            if (!field?.$wrapper) continue;
+            const value = frm.doc[row.field];
+            // Leave incomplete mandatory fields accessible for native validation.
+            if (field.df.reqd && field.df.fieldtype !== "Check" &&
+                (value == null || value === "" || (Array.isArray(value) && !value.length))) continue;
+            compact.add(row.field);
+            hideWrapper(field.$wrapper);
+        }
+        // Frappe retains headings even for collapsed sections. Never hide a
+        // merchant or ERPNext field inserted into one of our sections.
+        for (const section of frm.layout.sections) {
+            const key = section.df.fieldname;
+            if (!key?.startsWith("posa_") && key !== "pos_awesome_payments") continue;
+            if (section.fields_list.every((field) => compact.has(field.df.fieldname))) {
+                hideWrapper(section.wrapper);
+            }
         }
         if (!frm.posa_collapsed_controls.length) {
             if (!automatic) frappe.show_alert(__("No migrated settings to hide."));

@@ -349,7 +349,7 @@ for (const width of [1440, 768, 390]) {
 	});
 }
 
-test("profile shortcut preserves the selling setup and toggles only migrated controls", async ({
+test("profile shortcut preserves native fields and toggles app sections including lists", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 1520, height: 980 });
@@ -372,6 +372,41 @@ test("profile shortcut preserves the selling setup and toggles only migrated con
 			),
 		),
 	).toBe(true);
+	const compactState = () =>
+		page.evaluate(() => {
+			const frm = (window as any).cur_frm;
+			const fields = [
+				"create_pos_invoice_instead_of_sales_invoice",
+				"posa_allow_user_to_edit_additional_discount",
+				"posa_allowed_selling_price_lists",
+				"posa_sales_persons",
+				"posa_print_format_rules",
+			];
+			return {
+				hidden: fields.filter((key) =>
+					frm.fields_dict[key].$wrapper.hasClass("d-none"),
+				).length,
+				sections: frm.layout.sections
+					.filter(
+						(section: any) =>
+							(section.df.fieldname?.startsWith("posa_") ||
+								section.df.fieldname ===
+									"pos_awesome_payments") &&
+							!section.wrapper.hasClass("d-none"),
+					)
+					.map((section: any) => section.df.fieldname),
+				nativeHidden: ["payments", "company", "warehouse"].some(
+					(key) =>
+						frm.fields_dict[key].$wrapper.closest(".d-none")
+							.length > 0,
+				),
+			};
+		});
+	expect(await compactState()).toEqual({
+		hidden: 5,
+		sections: [],
+		nativeHidden: false,
+	});
 	await menu.click();
 	await page
 		.getByText("Show migrated settings", { exact: true })
@@ -385,6 +420,9 @@ test("profile shortcut preserves the selling setup and toggles only migrated con
 				!(window as any).cur_frm.is_dirty(),
 		),
 	).toBe(true);
+	const restored = await compactState();
+	expect(restored.hidden).toBe(0);
+	expect(restored.sections).toContain("posa_section_pricing_controls");
 	await menu.click();
 	const opened = page.context().waitForEvent("page");
 	await page
@@ -448,4 +486,28 @@ test("Workspace opens Settings Center and the storage form keeps its profile", a
 	await expect(selected.locator(".settings-row").first()).toBeVisible({
 		timeout: 30000,
 	});
+});
+
+test("checkout hides late Desk theme headers and restores them off route", async ({
+	page,
+}) => {
+	await gotoAuthenticatedPos(page, "/app/posapp/pos");
+	const bar = page.locator(".posapp .pos-navbar-enhanced").first();
+	await expect(bar).toBeVisible({ timeout: 35000 });
+	await page.evaluate(() => {
+		const header = document.createElement("header");
+		header.id = "fixture-theme-bar";
+		header.className = "navbar sticky-top";
+		header.style.cssText =
+			"position:fixed;inset:0 0 auto;height:48px;z-index:99999;background:#60488b";
+		document.body.prepend(header);
+	});
+	const theme = page.locator("#fixture-theme-bar");
+	await expect(theme).toBeAttached();
+	await expect(theme).toBeHidden();
+	await expect(bar).toBeInViewport();
+	await page.evaluate(() =>
+		(window as any).frappe.set_route("List", "POS Profile"),
+	);
+	await expect(theme).toBeVisible();
 });

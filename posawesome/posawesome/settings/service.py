@@ -294,6 +294,18 @@ def read_configuration(profile):
         if not row["available"]:
             continue
         if row.get("owner", {}).get("doctype") == "POS Profile":
+            # A shift lock or an empty choice list does not change ownership.
+            # Only collapse verified mirrors and the app's own child tables.
+            key = row["field"]
+            if not conflict and (
+                key in linked_values
+                or (
+                    key in TABLES
+                    and row["type"] == "Table"
+                    and profile.meta.get_field(key).options == TABLES[key][0]
+                )
+            ):
+                row["compact_on_profile"] = True
             if conflict:
                 row["reason"] = _("Reconcile the linked settings with POS Profile before editing.")
                 continue
