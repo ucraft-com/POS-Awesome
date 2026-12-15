@@ -100,7 +100,7 @@ const reset_pos_settings_view = (frm) => {
 
 const add_pos_settings_actions = (frm) => {
     reset_pos_settings_view(frm);
-    if (frm.is_new() || frm.doc.disabled) return;
+    if (!frappe.boot?.posa_manage_settings || frm.is_new() || frm.doc.disabled) return;
     const name = frm.doc.name;
     const group = __("POS Awesome");
     frm.add_custom_button(__("Settings Center"), () => {

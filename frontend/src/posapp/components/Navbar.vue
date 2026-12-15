@@ -32,6 +32,7 @@
 					/>
 					<OfflineStatusPanel
 						v-model="offlinePanelOpen"
+						:can-maintain="canManageSettings"
 						@toggle-offline="toggleManualOfflineFromPanel"
 						@refresh-offline-data="handleRefreshOfflineDataAction"
 						@rebuild-offline-data="handleRebuildOfflineDataAction"
@@ -317,7 +318,6 @@ export default {
 				{ text: "Payments", icon: "mdi-credit-card", to: "/payments" },
 				{ text: "Purchase Order", icon: "mdi-cart-plus", to: "/orders" },
 				{ text: "Barcode Printing", icon: "mdi-barcode", to: "/barcode" },
-				{ text: "Settings", icon: "mdi-cog-outline", to: "/settings" },
 			],
 			items: [],
 			company: POS_BRAND_NAME,
@@ -383,6 +383,13 @@ export default {
 		},
 	},
 	computed: {
+		canManageSettings() {
+			const session = window.frappe?.session?.user;
+			return Boolean(
+				session && window.frappe?.boot?.posa_manage_settings &&
+				(!this.currentCashier?.user || this.currentCashier.user === session),
+			);
+		},
 		posProfileName() {
 			return String(this.posProfile?.name || "").trim();
 		},
@@ -409,9 +416,9 @@ export default {
 		drawerFooterAction() {
 			return {
 				id: "settings",
-				text: this.__("Settings"),
+				text: this.__("Quick Tools"),
 				subtitle: this.__("Offline, terminal, and system controls"),
-				icon: "mdi-cog-outline",
+				icon: "mdi-tools",
 			};
 		},
 		settingsSections() {
@@ -496,7 +503,9 @@ export default {
 					id: "offline-sync",
 					title: this.__("Offline & Sync"),
 					description: this.__("Keep offline prerequisites healthy and recover stale data safely."),
-					actions: offlineActions,
+					actions: offlineActions.filter(
+						({ id }) => this.canManageSettings || !["rebuild-offline-data", "clear-cache"].includes(id),
+					),
 				},
 				{
 					id: "terminal-devices",
@@ -582,6 +591,9 @@ export default {
 		},
 		updateNavigationItems() {
 			const items = this.baseItems.map((item) => ({ ...item, text: this.__(item.text) }));
+			if (this.canManageSettings) {
+				items.push({ text: this.__("Settings Center"), icon: "mdi-cog-outline", to: "/settings" });
+			}
 			if (this.posProfile?.posa_use_gift_cards) {
 				items.splice(2, 0, {
 					text: this.__("Gift Cards"),
@@ -903,7 +915,25 @@ export default {
 			this.refreshCacheUsage();
 			this.$emit("refresh-offline-data");
 		},
-		handleRebuildOfflineDataAction() {
+		async authorizeMaintenance() {
+			const profile = this.posProfileName;
+			if (!profile || !this.canManageSettings) return false;
+			try {
+				const response = await frappe.call({
+					method: "posawesome.posawesome.api.settings.authorize_terminal_maintenance",
+					args: { pos_profile: profile },
+				});
+				return response?.message === true && this.canManageSettings && this.posProfileName === profile;
+			} catch {
+				this.toastStore.show({
+					color: "warning",
+					title: this.__("Could not verify manager access. Check your connection and cashier login."),
+				});
+				return false;
+			}
+		},
+		async handleRebuildOfflineDataAction() {
+			if (!(await this.authorizeMaintenance())) return;
 			this.closeOfflineStatusPanel();
 			this.$emit("rebuild-offline-data");
 		},
@@ -926,8 +956,7 @@ export default {
 					break;
 				case "rebuild-offline-data":
 					this.closeSettingsPanel();
-					this.$emit("rebuild-offline-data");
-					break;
+					return this.handleRebuildOfflineDataAction();
 				case "clear-cache":
 					this.closeSettingsPanel();
 					this.refreshCacheUsage();
@@ -1030,6 +1059,7 @@ export default {
 			let shouldReload = false;
 			try {
 				this.clearingCache = true;
+				if (!(await this.authorizeMaintenance())) return;
 				this.toastStore.show({
 					color: "info",
 					title: this.__("Clearing local cache..."),

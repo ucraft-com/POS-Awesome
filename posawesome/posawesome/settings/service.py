@@ -15,10 +15,6 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.offline_cashier import ACCESS_HOURS_FIELD, MAX_ACCESS_HOURS
-from posawesome.posawesome.api.pos_access import (
-    get_authenticated_pos_user,
-    user_is_pos_profile_manager,
-)
 from posawesome.posawesome.settings.runtime import (
     DEPENDENCIES,
     DOCTYPE,
@@ -71,13 +67,6 @@ TABLE_TYPES = frozenset({"Table", "Table MultiSelect"})
 @lru_cache(maxsize=1)
 def get_registry():
     return json.loads(Path(__file__).with_name("registry.json").read_text())
-
-
-def require_settings_reader():
-    user = get_authenticated_pos_user()
-    if not user_is_pos_profile_manager(user):
-        frappe.throw(_("A POS settings manager is required to view configuration."), frappe.PermissionError)
-    return user
 
 
 def permitted_fields(doc):

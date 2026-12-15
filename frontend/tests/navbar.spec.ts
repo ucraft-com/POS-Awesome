@@ -49,6 +49,7 @@ describe("Navbar supervisor access", () => {
 				website_settings: {},
 			},
 			call: vi.fn(async ({ method }: { method: string }) => {
+				if (method.endsWith("authorize_terminal_maintenance")) return { message: true };
 				if (method.endsWith("get_terminal_employees")) {
 					return {
 						message: [
@@ -304,7 +305,17 @@ describe("Navbar supervisor access", () => {
 
 		expect(
 			wrapper.get('[data-test="drawer-footer-action"]').text(),
-		).toContain("Settings");
+		).toContain("Quick Tools");
+		const vm = wrapper.vm as any;
+		expect(vm.items.some((item: any) => item.to === "/settings")).toBe(false);
+		expect(vm.settingsSections[0].actions.map((action: any) => action.id)).toEqual([
+			"refresh-offline-data",
+			"open-diagnostics",
+		]);
+		await vm.handleSettingsPanelAction("rebuild-offline-data");
+		await vm.clearCache();
+		expect(wrapper.emitted("rebuild-offline-data")).toBeUndefined();
+		expect(clearAllCaches).not.toHaveBeenCalled();
 
 		await wrapper
 			.get('[data-test="drawer-footer-action"]')
@@ -316,6 +327,7 @@ describe("Navbar supervisor access", () => {
 	});
 
 	it("shows an error toast instead of a false success toast when cache clearing fails", async () => {
+		(window as any).frappe.boot.posa_manage_settings = true;
 		const employeeStore = useEmployeeStore();
 		employeeStore.setCurrentCashier({
 			user: "cashier@example.com",
@@ -327,9 +339,11 @@ describe("Navbar supervisor access", () => {
 			clearAllCaches as unknown as ReturnType<typeof vi.fn>
 		).mockRejectedValueOnce(new Error("boom"));
 
+		const rebuild = vi.fn();
 		const wrapper = shallowMount(Navbar, {
 			props: {
 				posProfile: { name: "Main POS" },
+				onRebuildOfflineData: rebuild,
 			},
 			global: {
 				mocks: {
@@ -358,7 +372,15 @@ describe("Navbar supervisor access", () => {
 			},
 		});
 
-		await (wrapper.vm as any).clearCache();
+		const vm = wrapper.vm as any;
+		expect(vm.items.some((entry: any) => entry.to === "/settings")).toBe(true);
+		await flushPromises();
+		vi.mocked(frappe.call).mockResolvedValueOnce({ message: false });
+		await vm.handleRebuildOfflineDataAction();
+		expect(rebuild).not.toHaveBeenCalled();
+		await vm.handleRebuildOfflineDataAction();
+		expect(rebuild).toHaveBeenCalledTimes(1);
+		await vm.clearCache();
 
 		const shownTitles = (wrapper.vm as any).toastStore.history.map(
 			(entry: { title: string }) => entry.title,

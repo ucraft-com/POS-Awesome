@@ -7,12 +7,12 @@ import frappe
 from frappe import _
 
 from posawesome.posawesome.api.pos_access import get_authorized_pos_profile
+from posawesome.posawesome.settings.access import require_settings_reader
 from posawesome.posawesome.settings.runtime import DYNAMIC_FIELDS, INVOICE_MODE, LINK_FIELDS, valid_edit
 from posawesome.posawesome.settings.service import (
     ACCOUNT_LISTS,
     payment_choices,
     read_configuration,
-    require_settings_reader,
 )
 from posawesome.posawesome.settings.tables import (
     PAYMENT_CURRENCY,
@@ -22,6 +22,17 @@ from posawesome.posawesome.settings.tables import (
     valid_overrides,
     valid_rows,
 )
+
+
+@frappe.whitelist()
+def authorize_terminal_maintenance(pos_profile: str):
+    """Check the signed-in manager and the verified operator before local maintenance."""
+    from posawesome.posawesome.api.terminal_state import get_active_terminal_cashier
+
+    user = require_settings_reader()
+    if not pos_profile or get_active_terminal_cashier(pos_profile) != user:
+        frappe.throw(_("Sign in with your own manager account to maintain this terminal."), frappe.PermissionError)
+    return True
 
 
 @frappe.whitelist()

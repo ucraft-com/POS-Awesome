@@ -631,6 +631,31 @@ def run(site="pos.localhost"):
             pass
         else:
             raise AssertionError("Cashier saved configuration")
+        # Preserve native profile rights while testing the independent settings role.
+        for allowed in (False, True):
+            frappe.set_user("Administrator")
+            roles = [{"role": "Accounts Manager"}]
+            if allowed:
+                roles.append({"role": "POS Awesome Settings Manager"})
+            manager = frappe.get_doc(
+                {
+                    "doctype": "User",
+                    "email": "settings-manager-" + frappe.generate_hash(length=8) + "@example.com",
+                    "first_name": "Settings manager acceptance",
+                    "send_welcome_email": 0,
+                    "roles": roles,
+                }
+            ).insert(ignore_permissions=True)
+            frappe.set_user(manager.name)
+            try:
+                available = get_settings_context()["profiles"]
+            except frappe.PermissionError:
+                if allowed:
+                    raise
+            else:
+                assert allowed, "Accounts Manager alone received configuration"
+                assert profile in available
+                assert get_settings(profile["name"], profile["company"])["settings"]
         frappe.set_user("Guest")
         try:
             get_settings_context()
@@ -660,6 +685,7 @@ def run(site="pos.localhost"):
                         "company isolation",
                         "guest denied",
                         "cashier denied",
+                        "dedicated settings manager role",
                     ],
                 }
             )

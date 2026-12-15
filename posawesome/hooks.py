@@ -14,7 +14,10 @@ source_link = "https://github.com/defendicon/POS-Awesome-V15"
 # and many `from erpnext...` imports). Declare the hard dependency so bench
 # installs/loads ERPNext first and refuses to install without it.
 required_apps = ["erpnext"]
-extend_bootinfo = ["posawesome.posawesome.settings.terminal.extend_bootinfo"]
+extend_bootinfo = [
+    "posawesome.posawesome.settings.terminal.extend_bootinfo",
+    "posawesome.posawesome.settings.access.extend_bootinfo",
+]
 
 # Includes in <head>
 # ------------------
@@ -22,7 +25,7 @@ extend_bootinfo = ["posawesome.posawesome.settings.terminal.extend_bootinfo"]
 # include js, css files in header of desk.html
 # POS assets are loaded on-demand from the POS page bootstrap so the Desk shell
 # does not retain stale bundles across bench builds.
-app_include_js = []
+app_include_js = ["/assets/posawesome/js/settings_shortcut.js"]
 app_include_css = []
 
 # include js, css files in header of web template
@@ -440,7 +443,7 @@ fixtures = [
     },
     {
         "doctype": "Role",
-        "filters": [["name", "in", ("POS Awesome Supervisor",)]],
+        "filters": [["name", "in", ("POS Awesome Supervisor", "POS Awesome Settings Manager")]],
     },
     {
         "doctype": "Property Setter",

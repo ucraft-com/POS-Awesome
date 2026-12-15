@@ -754,7 +754,7 @@ const bootstrapRecoveryMessage = computed(() => {
 	}
 
 	return __(
-		"If the warning persists, open Settings > Offline & Sync, then run Refresh Offline Data or Rebuild Offline Data.",
+		"If the warning persists, open Quick Tools > Offline & Sync and refresh offline data. Ask a settings manager if a rebuild is needed.",
 	);
 });
 const bootstrapWarningTooltip = computed(() => {
@@ -1227,7 +1227,7 @@ const handleRebuildOfflineData = async () => {
 	toastStore.show({
 		title: __("Offline rebuild guidance"),
 		detail: __(
-			"If stale data remains, open Settings > Offline & Sync and run Rebuild Offline Data again while online.",
+			"If stale data remains, open Quick Tools > Offline & Sync and run Rebuild Offline Data again while online.",
 		),
 		color: "warning",
 	});

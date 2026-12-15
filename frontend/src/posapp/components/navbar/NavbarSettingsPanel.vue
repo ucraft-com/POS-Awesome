@@ -8,7 +8,7 @@
 		<section class="navbar-settings-panel pos-themed-card">
 			<div class="navbar-settings-panel__header">
 				<div class="navbar-settings-panel__copy">
-					<div class="navbar-settings-panel__eyebrow">{{ __("Settings") }}</div>
+					<div class="navbar-settings-panel__eyebrow">{{ __("Quick Tools") }}</div>
 					<div class="navbar-settings-panel__title">
 						{{ __("POS controls and maintenance") }}
 					</div>
@@ -122,7 +122,7 @@
 									{{ activeAction.label }}
 								</div>
 								<div class="navbar-settings-panel__embedded-copy">
-									{{ __("This action now opens inside the settings workspace.") }}
+									{{ __("This action now opens inside the Quick Tools panel.") }}
 								</div>
 							</div>
 						</div>
@@ -302,7 +302,7 @@ function getSectionTone(sectionId) {
 function getSectionTip(sectionId) {
 	return (
 		SECTION_META[sectionId]?.tip ||
-		__("Settings in this section update the POS workspace without changing the current route.")
+		__("Actions in this section update the POS workspace without changing the current route.")
 	);
 }
 

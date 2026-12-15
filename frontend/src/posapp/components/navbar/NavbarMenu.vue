@@ -124,10 +124,10 @@
 						@click="openSettingsPanel"
 					>
 						<div class="settings-launch-card__icon">
-							<v-icon color="white" size="18">mdi-cog-outline</v-icon>
+							<v-icon color="white" size="18">mdi-tools</v-icon>
 						</div>
 						<div class="settings-launch-card__copy">
-							<div class="settings-launch-card__title">{{ __("Settings") }}</div>
+							<div class="settings-launch-card__title">{{ __("Quick Tools") }}</div>
 							<div class="settings-launch-card__subtitle">
 								{{ __("Language, theme, terminal tools, and session controls.") }}
 							</div>
@@ -423,11 +423,11 @@ export default {
 			return this.windowWidth >= 1024;
 		},
 		panelTitle() {
-			return this.activePanel === "settings" ? __("Settings") : __("Quick Actions");
+			return this.activePanel === "settings" ? __("Quick Tools") : __("Quick Actions");
 		},
 		panelSubtitle() {
 			return this.activePanel === "settings"
-				? __("Grouped controls for terminal, UI, and session settings.")
+				? __("Language, appearance, terminal and session actions.")
 				: __("Fast cashier actions for active shifts.");
 		},
 		quickActions() {
@@ -782,7 +782,6 @@ export default {
 				this.originalWesternNumerals = this.useWesternNumerals;
 				this.showNotification("Settings updated. Reloading...", "success");
 				this.closeLanguageDialog();
-				this.$emit("clear-cache");
 				setTimeout(() => {
 					requestSafeRefresh();
 				}, 200);
@@ -807,8 +806,6 @@ export default {
 
 					this.showNotification("Language changed successfully! Reloading...", "success");
 					this.closeLanguageDialog();
-
-					this.$emit("clear-cache");
 
 					setTimeout(() => {
 						requestSafeRefresh();
