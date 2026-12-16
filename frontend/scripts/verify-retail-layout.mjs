@@ -57,6 +57,8 @@ import 'vuetify/styles';
 import '/src/posapp/styles/theme.css';
 import '/src/posapp/styles/retail.css';
 import '/src/posapp/styles/retail-template.css';
+import HealthStrip from '/src/posapp/components/pos/shell/CounterGridHealthStrip.vue';
+import {useOfflineSyncStore} from '/src/posapp/stores/offlineSyncStore';
 import Navbar from '/src/posapp/components/navbar/NavbarAppBar.vue';
 import ItemHeader from '/src/posapp/components/pos/items/ItemHeader.vue';
 import Filters from '/src/posapp/components/pos/items/RetailItemFilters.vue';
@@ -88,19 +90,20 @@ invoiceStore.setItems([{item_code:'A',item_name:'Chocolate Cake',qty:2,rate:12,p
 const items=computed(()=>invoiceStore.items);
 const catalog=items.value.map(item=>({...item}));
 const sampleItems=items.value.map(item=>({...item}));
-window.__retailCheck={openCards:()=>workspaceCustomization.open("cards"),apply:()=>workspaceCustomization.apply(),cancel:()=>workspaceCustomization.cancel(),setProfile:(flags)=>Object.assign(profile,flags),setRows:(count)=>{invoiceStore.setItems(Array.from({length:count},(_,i)=>i<2?{...sampleItems[i]}:{...sampleItems[0],posa_row_id:'retail-'+i,item_code:'ITEM-'+i,item_name:'Product '+(i+1),qty:1,amount:12}));}};
+window.__retailCheck={sync:useOfflineSyncStore(),openCards:()=>workspaceCustomization.open("cards"),apply:()=>workspaceCustomization.apply(),cancel:()=>workspaceCustomization.cancel(),setProfile:(flags)=>Object.assign(profile,flags),setRows:(count)=>{invoiceStore.setItems(Array.from({length:count},(_,i)=>i<2?{...sampleItems[i]}:{...sampleItems[0],posa_row_id:'retail-'+i,item_code:'ITEM-'+i,item_name:'Product '+(i+1),qty:1,amount:12}));}};
 window.__retailCheck.setRows(12);
 const total=computed(()=>items.value.reduce((sum,item)=>sum+item.qty*item.rate,0));
 const money=value=>Number(value||0).toFixed(2);const float=(value,p=2)=>Number(value||0).toFixed(p);
 const plus=item=>{item.qty++;item.amount=item.qty*item.rate;};const minus=item=>{item.qty--;item.amount=item.qty*item.rate;};const remove=item=>invoiceStore.removeItemByRowId(item.posa_row_id);
 const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const discount=ref(0);const group=ref('ALL');const view=ref('card');const search=ref('');const qty=ref(1);const paid=ref(0);
 </script>
-<template><v-app><Navbar :pos-profile="profile" cashier-name="Test Cashier"/><v-main><Workspace/>
-<div class="pos-main-container" :style="{direction}" :class="{'pos-main-container--retail':retail}">
+<template><v-app><Navbar :pos-profile="profile" cashier-name="Test Cashier"/><v-main style="height:100dvh"><Workspace/>
+<div style="height:100%;padding-top:6px"><div class="pos-main-container" :style="{direction}" :class="{'pos-main-container--retail':retail}">
+<HealthStrip v-if="profile.posa_ui_template !== 'POS Awesome Counter Grid'" :top-layout="retail?'retail':'classic'" warehouse="Main warehouse" price-list="Standard Selling"/>
 <v-row class="dynamic-main-row" :class="{'retail-main-row':retail}">
 <v-col class="dynamic-col--selector" cols="8"><div class="items-selector-shell"><v-card class="selection-card"><div class="dynamic-padding"><v-card class="selector-header-card"><ItemHeader variant="retail" :pos-profile="profile" v-model:search-input="search" v-model:qty-input="qty"/><Filters v-model="group" v-model:items-view="view" :items-group="['ALL','Food','Clothing']" :total-count="2" active-price-list="Standard Selling"/></v-card><v-card class="selector-results-card"><div class="sample-products"><ItemCard v-for="item in catalog" :key="item.item_code" variant="retail" :item="item" :pos-profile="profile" :cart-qty="items.find(row=>row.item_code===item.item_code)?.qty||0" :get-item-rate-info="()=>({})" :currency-symbol="()=>'$'" :format-currency="money" :format-number="float" :rate-precision="()=>2" @click="plus(items.find(row=>row.item_code===item.item_code))"/></div></v-card></div></v-card></div></v-col>
 <v-col class="dynamic-col--invoice" cols="4"><div class="invoice-shell" :class="{'invoice-shell--retail':retail}"><v-card class="invoice-main-card"><div class="dynamic-padding"><div class="retail-sale-head"><div class="retail-sale-head__copy"><span class="retail-eyebrow">Current sale</span><strong class="retail-sale-head__number">New sale</strong></div><span class="retail-badge retail-badge--info">Saved as Sales Invoice</span></div><CardLayout class="invoice-sections" user="cashier" :profile="profile.name" :compact="retail" :enabled="['customer','posting','items']"><template #customer><v-card class="invoice-section-card"><CustomerSection :compact="retail" :pos_profile="profile" v-model="invoiceType"/></v-card></template><template #posting><v-card class="invoice-section-card"><Posting :compact="retail" :pos_profile="profile" v-model:posting_date_display="postingDate" :customer_balance="0" :format-currency="money"/></v-card></template><template #items><v-card class="invoice-section-card invoice-items-card"><div class="items-table-wrapper" :class="{'items-table-wrapper--retail':retail}"><Cart :presentation="retail?'retail':'classic'" :headers="items_headers" :pos_profile="profile" :format-currency="money" :format-float="float" :currency-symbol="()=>'$'" :is-number="()=>true" :is-negative="v=>v&lt;0" :add-one="plus" :subtract-one="minus" :remove-item="remove" :set-formated-qty="(item,field,v,force,value)=>{item[field]=Number(value);item.amount=item.qty*item.rate;}" :set-formated-currency="(item,field,v,force,event)=>item[field]=Number(event.target.value)" :calc-prices="item=>item.amount=item.qty*item.rate" :calc-uom="(item,uom)=>item.uom=uom" :set-serial-no="()=>{}" :set-batch-qty="()=>{}" :validate-due-date="()=>{}" :toggle-offer="()=>{}" :change-price-list-rate="()=>{}"/></div></v-card></template></CardLayout></div></v-card><Summary layout-user="cashier" :presentation="retail?'retail':profile.posa_ui_template==='POS Awesome Counter Grid'?'counter-grid':'classic'" :pos_profile="profile" :total_qty="3" v-model:additional_discount="discount" :total_items_discount_amount="0" :gross-total="total" :subtotal="total-discount" display-currency="USD" :format-float="float" :format-currency="money" :currency-symbol="()=>'$'" :is-number="()=>true" @show-payment="paid++"/><span hidden data-posting-date>{{postingDate}}</span><span hidden data-paid>{{paid}}</span></div></v-col>
-</v-row></div></v-main></v-app></template>
+</v-row></div></div></v-main></v-app></template>
 <style scoped>${invoiceShellStyles}
 .dynamic-main-row{margin:0}.sample-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px}.sample-products .retail-card{height:168px}.invoice-shell{min-width:0}body{margin:0}</style>`);
 	server = await createServer({ configFile: false, root, plugins: [vue()], server: { host: "127.0.0.1", port: 0 } });
@@ -138,6 +141,15 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 			assert.deepEqual(palette, [classic ? '#16784a' : '#f78f1e', primary, rgb]);
 		};
 		await verifyPalette(width < 1100);
+		const strip = page.locator("header.counter-grid-health--top");
+		assert.equal(await strip.locator("button").count(), 5);
+		assert.equal(await strip.locator(".counter-grid-health__template").textContent(), width >= 1100 ? "Retail" : "Classic");
+		const bounds = await strip.boundingBox();
+		const rowBounds = await page.locator(".dynamic-main-row").boundingBox();
+		assert.ok(bounds.y >= 55 && rowBounds.y >= bounds.y + bounds.height - 1);
+		await strip.locator("button").first().click();
+		assert.ok(await page.evaluate(() => window.__retailCheck.sync.panelOpen));
+		await page.evaluate(() => window.__retailCheck.sync.setPanelOpen(false));
 		if (width === 1440 || dark) {
 			await page.locator('.v-application').first().evaluate(el => el.classList.add('posapp'));
 			for (const template of ['Classic', 'POS Awesome Counter Grid', 'POS Awesome Retail']) {
@@ -299,6 +311,12 @@ const postingDate=ref('24-11-2026');const invoiceType=ref('Invoice');const disco
 		assert.deepEqual(errors, [], 'component errors after editing');
 		await page.screenshot({ path: path.join(output, `${width}-${dark ? "dark" : "light"}-${rtl ? "rtl" : "ltr"}.png`), fullPage: true });
 		console.log(`PASS ${width}x${height} ${dark ? "dark" : "light"} ${rtl ? "RTL" : "LTR"}: brand, overflow, cart, discounts, payment`);
+		if (width === 1024) {
+			await page.setViewportSize({width:390,height:810});
+			assert.ok(await strip.evaluate(el => el.scrollWidth > el.clientWidth && el.clientWidth <= 390));
+			await strip.locator('button').last().click();
+			assert.ok(await page.evaluate(() => window.__retailCheck.sync.panelOpen));
+		}
 		await page.close();
 	}
 	console.log(`Screenshots: ${output}`);

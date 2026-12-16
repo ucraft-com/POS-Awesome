@@ -1,5 +1,10 @@
 <template>
-	<footer class="counter-grid-health" aria-label="Counter operational status">
+	<component
+		:is="topLayout ? 'header' : 'footer'"
+		class="counter-grid-health"
+		:class="{ 'counter-grid-health--top': topLayout }"
+		:aria-label="__('Counter operational status')"
+	>
 		<div class="counter-grid-health__context" :title="warehouse || undefined">
 			<v-icon icon="mdi-warehouse" size="15" />
 			<span>{{ warehouse || __("Warehouse not selected") }}</span>
@@ -24,8 +29,10 @@
 			<v-icon :icon="item.icon" size="15" />
 			<span>{{ item.label }}</span>
 		</button>
-		<span class="counter-grid-health__template">{{ __("Counter Grid") }}</span>
-	</footer>
+		<span class="counter-grid-health__template">{{
+			topLayout === "retail" ? __("Retail") : topLayout === "classic" ? __("Classic") : __("Counter Grid")
+		}}</span>
+	</component>
 </template>
 
 <script setup lang="ts">
@@ -37,6 +44,7 @@ import { useOfflineSyncStore } from "../../../stores/offlineSyncStore";
 import { buildCounterGridHealthItems } from "../../../utils/counterGridHealth";
 
 defineProps<{
+	topLayout?: "classic" | "retail";
 	warehouse?: string | null;
 	priceList?: string | null;
 }>();
@@ -112,7 +120,7 @@ const openStatusPanel = () => offlineSyncStore.setPanelOpen(true);
 
 .counter-grid-health__item:hover,
 .counter-grid-health__item:focus-visible {
-	border-color: var(--counter-rugged-blue);
+	border-color: var(--counter-rugged-blue, var(--pos-primary));
 	outline: none;
 }
 
@@ -132,19 +140,43 @@ const openStatusPanel = () => offlineSyncStore.setPanelOpen(true);
 }
 
 .counter-grid-health__item--info {
-	color: var(--counter-rugged-blue);
+	color: var(--counter-rugged-blue, var(--pos-primary));
 }
 
 .counter-grid-health__template {
 	margin-inline-start: auto;
 	font-weight: 700;
-	color: var(--counter-rugged-blue);
+	color: var(--counter-rugged-blue, var(--pos-primary));
 	white-space: nowrap;
 }
 
+.counter-grid-health--top {
+	position: sticky;
+	top: 0;
+	z-index: 14; /* Above sticky item filters, below the mobile dock. */
+	width: 100%;
+	height: var(--pos-health-height, 34px);
+	border-top: 0;
+	border-bottom: 1px solid var(--pos-border);
+	background: var(--pos-card-bg);
+	font-size: 0.8125rem;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.counter-grid-health--top .counter-grid-health__context,
+.counter-grid-health--top .counter-grid-health__item {
+	flex: 0 0 auto;
+	border-radius: 6px;
+}
+
+.counter-grid-health--top .counter-grid-health__context {
+	max-width: clamp(128px, 15vw, 220px);
+}
+
 @media (max-width: 1199px) {
-	.counter-grid-health__context--price,
-	.counter-grid-health__template {
+	.counter-grid-health:not(.counter-grid-health--top) .counter-grid-health__context--price,
+	.counter-grid-health:not(.counter-grid-health--top) .counter-grid-health__template {
 		display: none;
 	}
 

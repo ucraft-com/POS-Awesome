@@ -100,6 +100,12 @@
 				<PosCoupons v-else-if="activeView === 'coupons'" />
 			</section>
 		</v-dialog>
+		<CounterGridHealthStrip
+			v-if="!counterGridActive && !dialog && posProfile?.name"
+			:top-layout="retailActive ? 'retail' : 'classic'"
+			:warehouse="posProfile.warehouse"
+			:price-list="posProfile.selling_price_list"
+		/>
 		<v-row
 			v-show="!dialog"
 			dense
@@ -1065,7 +1071,7 @@ export default {
 }
 
 /* Closed dialog wrappers are empty v-rows whose negative gutters must not shift the screen. */
-.pos-main-container--counter-grid > :deep(.v-row) {
+.pos-main-container > :deep(.v-row) {
 	margin: 0 !important;
 }
 

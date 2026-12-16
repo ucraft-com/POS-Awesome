@@ -1198,12 +1198,13 @@ html body .retail-pay__amount {
 /* invoice + summary stack inside the right column */
 html body .pos-main-container--retail .dynamic-col--invoice .sticky-summary-card.retail-summary-card {
 	position: static !important;
-	margin-top: 12px !important;
+	margin-top: 0 !important;
 }
 
 /* ======================================================= full-height fit */
 html body .pos-main-container.pos-main-container--retail {
-	height: calc(100dvh - 56px);
+	--pos-health-height: 34px;
+	height: 100%;
 	padding-bottom: 0 !important;
 	overflow: auto;
 }
@@ -1217,6 +1218,10 @@ html body .pos-main-container--retail .retail-main-row > .v-col {
 	height: 100%;
 	padding-top: 0 !important;
 	padding-bottom: 0 !important;
+}
+
+html body .pos-main-container--retail .counter-grid-health--top + .retail-main-row {
+	height: calc(100% - var(--pos-health-height));
 }
 
 /* products: header + flexible grid + footer */
@@ -1308,6 +1313,21 @@ html body .pos-main-container--retail .selection-card .selector-header-card {
 html[data-theme="dark"] body .retail-totals {
 	background: #0b0c0e;
 	border: 1px solid rgba(247, 143, 30, 0.35);
+}
+
+/* Keep cart rows visible below the status strip on short registers. */
+@media (max-height: 820px) {
+	html body .pos-main-container--retail .retail-sale-head {
+		margin-bottom: 0;
+	}
+	html body .pos-main-container--retail .retail-sale-head__copy {
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+	}
+	html body .pos-main-container--retail .retail-sale-head__copy .retail-eyebrow {
+		white-space: nowrap;
+	}
 }
 
 /* Keep customization and sale actions usable in the narrower invoice pane. */
