@@ -1,8 +1,7 @@
 <template>
-	<component
-		:is="topLayout ? 'header' : 'footer'"
+	<footer
 		class="counter-grid-health"
-		:class="{ 'counter-grid-health--top': topLayout }"
+		:class="{ 'counter-grid-health--checkout': layout }"
 		:aria-label="__('Counter operational status')"
 	>
 		<div class="counter-grid-health__context" :title="warehouse || undefined">
@@ -30,9 +29,9 @@
 			<span>{{ item.label }}</span>
 		</button>
 		<span class="counter-grid-health__template">{{
-			topLayout === "retail" ? __("Retail") : topLayout === "classic" ? __("Classic") : __("Counter Grid")
+			layout === "retail" ? __("Retail") : layout === "classic" ? __("Classic") : __("Counter Grid")
 		}}</span>
-	</component>
+	</footer>
 </template>
 
 <script setup lang="ts">
@@ -44,7 +43,7 @@ import { useOfflineSyncStore } from "../../../stores/offlineSyncStore";
 import { buildCounterGridHealthItems } from "../../../utils/counterGridHealth";
 
 defineProps<{
-	topLayout?: "classic" | "retail";
+	layout?: "classic" | "retail";
 	warehouse?: string | null;
 	priceList?: string | null;
 }>();
@@ -150,33 +149,30 @@ const openStatusPanel = () => offlineSyncStore.setPanelOpen(true);
 	white-space: nowrap;
 }
 
-.counter-grid-health--top {
-	position: sticky;
-	top: 0;
-	z-index: 14; /* Above sticky item filters, below the mobile dock. */
+.counter-grid-health--checkout {
+	flex: 0 0 34px;
 	width: 100%;
-	height: var(--pos-health-height, 34px);
-	border-top: 0;
-	border-bottom: 1px solid var(--pos-border);
+	height: 34px;
+	border-top: 1px solid var(--pos-border);
 	background: var(--pos-card-bg);
 	font-size: 0.8125rem;
 	overflow-x: auto;
 	scrollbar-width: thin;
 }
 
-.counter-grid-health--top .counter-grid-health__context,
-.counter-grid-health--top .counter-grid-health__item {
+.counter-grid-health--checkout .counter-grid-health__context,
+.counter-grid-health--checkout .counter-grid-health__item {
 	flex: 0 0 auto;
 	border-radius: 6px;
 }
 
-.counter-grid-health--top .counter-grid-health__context {
+.counter-grid-health--checkout .counter-grid-health__context {
 	max-width: clamp(128px, 15vw, 220px);
 }
 
 @media (max-width: 1199px) {
-	.counter-grid-health:not(.counter-grid-health--top) .counter-grid-health__context--price,
-	.counter-grid-health:not(.counter-grid-health--top) .counter-grid-health__template {
+	.counter-grid-health:not(.counter-grid-health--checkout) .counter-grid-health__context--price,
+	.counter-grid-health:not(.counter-grid-health--checkout) .counter-grid-health__template {
 		display: none;
 	}
 

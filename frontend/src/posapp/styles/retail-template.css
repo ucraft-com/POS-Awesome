@@ -1201,9 +1201,25 @@ html body .pos-main-container--retail .dynamic-col--invoice .sticky-summary-card
 	margin-top: 0 !important;
 }
 
+/* Desktop checkout scrolls above the footer. Compact checkout uses its measured mobile dock. */
+html body .pos-main-container.pos-main-container--desktop {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	padding-bottom: 0;
+}
+.pos-main-container--desktop > .v-row:not(.dynamic-main-row) {
+	flex: none;
+}
+.pos-main-container--desktop > .dynamic-main-row {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
+}
+
 /* ======================================================= full-height fit */
 html body .pos-main-container.pos-main-container--retail {
-	--pos-health-height: 34px;
 	height: 100%;
 	padding-bottom: 0 !important;
 	overflow: auto;
@@ -1218,10 +1234,6 @@ html body .pos-main-container--retail .retail-main-row > .v-col {
 	height: 100%;
 	padding-top: 0 !important;
 	padding-bottom: 0 !important;
-}
-
-html body .pos-main-container--retail .counter-grid-health--top + .retail-main-row {
-	height: calc(100% - var(--pos-health-height));
 }
 
 /* products: header + flexible grid + footer */

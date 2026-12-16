@@ -6,6 +6,7 @@
 			{
 				'pos-main-container--counter-grid': counterGridActive,
 				'pos-main-container--retail': retailActive,
+				'pos-main-container--desktop': !counterGridActive && !useCompactPosSwitcher && !dialog,
 			},
 		]"
 		:style="[responsiveStyles, layoutStyleOverrides, rtlStyles]"
@@ -100,12 +101,6 @@
 				<PosCoupons v-else-if="activeView === 'coupons'" />
 			</section>
 		</v-dialog>
-		<CounterGridHealthStrip
-			v-if="!counterGridActive && !dialog && posProfile?.name"
-			:top-layout="retailActive ? 'retail' : 'classic'"
-			:warehouse="posProfile.warehouse"
-			:price-list="posProfile.selling_price_list"
-		/>
 		<v-row
 			v-show="!dialog"
 			dense
@@ -188,6 +183,12 @@
 				:price-list="posProfile?.selling_price_list"
 			/>
 		</v-row>
+		<CounterGridHealthStrip
+			v-if="!counterGridActive && !useCompactPosSwitcher && !dialog && posProfile?.name"
+			:layout="retailActive ? 'retail' : 'classic'"
+			:warehouse="posProfile.warehouse"
+			:price-list="posProfile.selling_price_list"
+		/>
 		<div v-if="showBottomDock" ref="mobileDock" class="mobile-pos-stack">
 			<div class="mobile-sale-dock">
 				<div class="mobile-sale-dock__copy">
@@ -300,6 +301,12 @@
 					<span>{{ __("Pay") }}</span>
 				</button>
 			</div>
+			<CounterGridHealthStrip
+				v-if="posProfile?.name"
+				layout="classic"
+				:warehouse="posProfile.warehouse"
+				:price-list="posProfile.selling_price_list"
+			/>
 		</div>
 	</div>
 </template>
