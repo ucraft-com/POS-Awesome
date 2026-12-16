@@ -115,6 +115,14 @@
 					{{ __("My preferences") }} · {{ snapshot.account?.user }}
 				</p>
 				<p v-else>{{ snapshot.profile.company }} / {{ snapshot.profile.name }}</p>
+				<p v-if="activeProfile && activeProfile !== snapshot.profile.name && 'posa_ui_template' in draft" role="alert">
+					{{ __("Your open shift uses") }} {{ activeProfile }}.
+					{{ __("This change applies only to") }} {{ snapshot.profile.name }}.
+				</p>
+				<p v-if="minimumWidth" role="alert">
+					{{ __("This window will use Classic until it is wide enough.") }}
+					{{ __("Current width") }} {{ screenWidth }} px · {{ __("Required width") }} {{ minimumWidth }} px
+				</p>
 				<div v-for="row in edits" :key="row.id" class="difference">
 					<strong
 						>{{ __(snapshot.categories[row.category] || row.category) }} · {{ row.label }}</strong
@@ -410,6 +418,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolvePosUiTemplate, RETAIL_MIN_WIDTH, COUNTER_GRID_MIN_WIDTH, POS_UI_TEMPLATE_RETAIL } from "../../utils/posUiTemplate";
 import { preferenceGroup } from "../../services/settingsPreferences";
 import SettingsList from "./SettingsList.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -432,6 +441,11 @@ const error = ref("");
 const profiles = ref<SettingsProfile[]>([]);
 const company = ref("");
 const profileName = ref("");
+const activeProfile = ref("");
+const screenWidth = ref(window.innerWidth);
+function measureWidth() {
+	screenWidth.value = window.innerWidth;
+}
 let requestedProfile = new URLSearchParams(window.location.search).get("profile");
 const scope = ref("setup");
 const category = ref("sales");
@@ -468,6 +482,11 @@ const saving = ref(false);
 const saveError = ref("");
 const notice = ref("");
 const review = ref<HTMLDialogElement>();
+const minimumWidth = computed(() => {
+	const resolution = resolvePosUiTemplate({ posa_ui_template: draft.value.posa_ui_template }, screenWidth.value);
+	if (!resolution.fallbackReason) return 0;
+	return resolution.configuredTemplate === POS_UI_TEMPLATE_RETAIL ? RETAIL_MIN_WIDTH : COUNTER_GRID_MIN_WIDTH;
+});
 const creditConflict = computed(() => {
 	const credit = "posa_allow_credit_sale";
 	const partial = "posa_allow_partial_payment";
@@ -572,6 +591,19 @@ async function save(returnAfterSave: boolean) {
 		const personal = edits.value[0]?.scope === "personal";
 		const theme = draft.value.my__theme;
 		const result = await settingsService.save(snapshot.value, { ...draft.value });
+		if (id !== request) return;
+		if ("posa_ui_template" in draft.value && result.profile.name === activeProfile.value) {
+			const template = result.settings.find((r) => r.field === "posa_ui_template")?.value;
+			if (typeof template === "string" && template === draft.value.posa_ui_template) {
+				try {
+					const { updateSavedInterface } = await import("../../services/savedInterface");
+					await updateSavedInterface(result.profile, template);
+				} catch (err) {
+					// The server already committed. The shift check will fetch the full profile on return.
+					console.warn("Unable to update cached POS interface", err);
+				}
+			}
+		}
 		if (id !== request) return;
 		snapshot.value = result;
 		discard();
@@ -692,6 +724,14 @@ async function loadContext() {
 		const result = await settingsService.context();
 		if (id !== request || !online.value) return;
 		profiles.value = result.profiles;
+		activeProfile.value = result.active_profile || "";
+		if (!requestedProfile && !profileName.value && activeProfile.value) {
+			const active = profiles.value.find((profile) => profile.name === activeProfile.value);
+			if (active) {
+				company.value = active.company;
+				profileName.value = active.name;
+			}
+		}
 		if (requestedProfile) {
 			const target = profiles.value.find((profile) => profile.name === requestedProfile);
 			if (!target) throw new Error(__("This selling setup is unavailable or access was denied."));
@@ -750,12 +790,14 @@ function networkChanged() {
 	} else if (!dirty.value) void loadContext();
 }
 onMounted(() => {
+	window.addEventListener("resize", measureWidth);
 	window.addEventListener("beforeunload", warnBeforeLeaving);
 	window.addEventListener("online", networkChanged);
 	window.addEventListener("offline", networkChanged);
 	if (online.value) void loadContext();
 });
 onBeforeUnmount(() => {
+	window.removeEventListener("resize", measureWidth);
 	window.removeEventListener("beforeunload", warnBeforeLeaving);
 	++request;
 	window.removeEventListener("online", networkChanged);

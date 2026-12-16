@@ -112,7 +112,7 @@
       "status": "proposed",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 181,
+      "consumer_file_count": 182,
       "consumer_examples": [
         "frontend/src/posapp/components/Navbar.vue",
         "frontend/src/posapp/components/OfflineInvoices.vue",
@@ -458,11 +458,12 @@
       "risk": "business_policy",
       "ui_section": "General & Branding controls",
       "logical_group": "",
-      "consumer_file_count": 3,
+      "consumer_file_count": 5,
       "consumer_examples": [
+        "frontend/src/posapp/components/settings/SettingsCenter.vue",
         "frontend/src/posapp/composables/core/useCheckoutPalette.ts",
-        "frontend/src/posapp/utils/posUiTemplate.ts",
-        "posawesome/posawesome/settings/runtime.py"
+        "frontend/src/posapp/services/savedInterface.ts",
+        "frontend/src/posapp/utils/posUiTemplate.ts"
       ],
       "consumer_audit": "Static references only; dynamic metadata/child tables and live customizations require runtime inventory"
     },

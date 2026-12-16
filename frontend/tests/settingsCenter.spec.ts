@@ -270,3 +270,29 @@ it("returns to POS only after a reviewed save succeeds", async () => {
 	expect(push).toHaveBeenCalledTimes(1);
 	expect(push).toHaveBeenCalledWith("/pos");
 });
+
+it("prefers the active shift and explains a narrow Retail window before saving", async () => {
+	service.context.mockResolvedValueOnce({ profiles, active_profile: "Counter B" });
+	service.read.mockResolvedValueOnce({
+		...snapshot("Counter B"),
+		read_only: false,
+		settings: [{
+			...row, field: "posa_ui_template", type: "Select", label: "POS Interface",
+			options: "Classic\nPOS Awesome Retail", value: "Classic", read_only: false,
+		}],
+	});
+	wrapper = mount(SettingsCenter);
+	await flushPromises();
+	expect(service.read).toHaveBeenCalledWith(profiles[1]);
+	await wrapper.get('[aria-label="POS Interface"]').setValue("POS Awesome Retail");
+	expect(wrapper.get("dialog").text()).toContain("1100 px");
+	const original = window.innerWidth;
+	try {
+		window.innerWidth = 1100;
+		window.dispatchEvent(new Event("resize"));
+		await flushPromises();
+		expect(wrapper.get("dialog").text()).not.toContain("Required width");
+	} finally {
+		window.innerWidth = original;
+	}
+});

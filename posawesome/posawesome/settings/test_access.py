@@ -25,6 +25,22 @@ class TestSettingsAccess(unittest.TestCase):
             roles.return_value = {role}
             self.assertTrue(access.can_manage_settings("staff"), role)
 
+    @patch("posawesome.posawesome.api.shifts._open_vouchers")
+    @patch.object(settings, "get_authorized_pos_profile")
+    @patch.object(settings.frappe, "get_list")
+    @patch.object(settings, "require_settings_reader", return_value="manager")
+    def test_settings_prefers_only_an_authorized_active_profile(self, reader, profiles, authorize, openings):
+        profiles.return_value = [
+            settings.frappe._dict(name=name, company="Shop") for name in ("First", "Second")
+        ]
+        openings.return_value = [{"pos_profile": "Second"}]
+        self.assertEqual(settings.get_settings_context()["active_profile"], "Second")
+        openings.assert_called_once_with("manager")
+        openings.return_value = [{"pos_profile": "Restricted"}]
+        self.assertIsNone(settings.get_settings_context()["active_profile"])
+        openings.return_value = []
+        self.assertIsNone(settings.get_settings_context()["active_profile"])
+
     @patch.object(settings, "require_settings_reader", side_effect=PermissionError)
     def test_all_center_requests_gate_access_before_loading_profiles(self, gate):
         with self.assertRaises(PermissionError):

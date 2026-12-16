@@ -40,7 +40,9 @@ def authorize_terminal_maintenance(pos_profile: str):
 
 @frappe.whitelist()
 def get_settings_context():
-    require_settings_reader()
+    from posawesome.posawesome.api.shifts import _open_vouchers
+
+    user = require_settings_reader()
     profiles = []
     # get_list applies Frappe's permission query conditions and user permissions.
     for row in frappe.get_list(
@@ -55,7 +57,12 @@ def get_settings_context():
         except frappe.PermissionError:
             continue
         profiles.append({"name": row.name, "company": row.company})
-    return {"profiles": profiles}
+    openings = _open_vouchers(user)
+    active = openings[0]["pos_profile"] if openings else None
+    return {
+        "profiles": profiles,
+        "active_profile": active if any(p["name"] == active for p in profiles) else None,
+    }
 
 
 @frappe.whitelist()

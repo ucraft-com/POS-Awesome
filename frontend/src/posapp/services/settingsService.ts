@@ -91,7 +91,7 @@ export const settingsService = {
 		return withPreferences(result);
 	},
 	context: () =>
-		api.call<{ profiles: SettingsProfile[] }>(
+		api.call<{ profiles: SettingsProfile[]; active_profile?: string | null }>(
 			"posawesome.posawesome.api.settings.get_settings_context",
 		),
 	read: (profile: SettingsProfile) =>
