@@ -768,9 +768,9 @@ body[data-page-route="posapp"] .v-overlay__scrim {
    Target only when in POSApp route to avoid affecting the host desk layout
    ========================================================================== */
 
-/* Desk may keep a mounted page when navigating away. Gate by both layout and
-   route. CSS also covers theme bars inserted after boot without removing Desk nodes. */
-body.posa-checkout-active:is(
+/* Settings has its own layout and never mounts checkout. Match its root too,
+   but keep the Desk route guard because Frappe caches inactive pages. */
+body:is(.posa-checkout-active, :has(.posapp .settings-center)):is(
 	[data-route="posapp"], [data-route^="posapp/"],
 	[data-page-route="posapp"], [data-page-route^="posapp/"]
 ) :is(
@@ -783,7 +783,7 @@ body.posa-checkout-active:is(
 	display: none !important;
 }
 
-body.posa-checkout-active:is([data-route="posapp"], [data-route^="posapp/"]) {
+body:is(.posa-checkout-active, :has(.posapp .settings-center)):is([data-route="posapp"], [data-route^="posapp/"]) {
 	--posa-desk-sidebar-width: 0px !important;
 	--sidebar-width: 0px !important;
 	--navbar-height: 0px !important;
@@ -791,14 +791,14 @@ body.posa-checkout-active:is([data-route="posapp"], [data-route^="posapp/"]) {
 
 /* Solvronix injects its own fixed toolbar outside the Desk navbar and
    reserves its height on the page, including in Workspace Classic. */
-body.posa-checkout-active:is(
+body:is(.posa-checkout-active, :has(.posapp .settings-center)):is(
 	[data-route="posapp"], [data-route^="posapp/"],
 	[data-page-route="posapp"], [data-page-route^="posapp/"]
 ) {
 	--st-header-height: 0px !important;
 }
 
-body.posa-checkout-active:is(
+body:is(.posa-checkout-active, :has(.posapp .settings-center)):is(
 	[data-route="posapp"], [data-route^="posapp/"],
 	[data-page-route="posapp"], [data-page-route^="posapp/"]
 ) > #st-top-toolbar {

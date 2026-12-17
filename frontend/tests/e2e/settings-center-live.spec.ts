@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { gotoAuthenticatedPos } from "./helpers/sessionAuth";
 
 test.skip(
@@ -494,6 +494,29 @@ test("checkout hides late Desk theme headers and restores them off route", async
 	await gotoAuthenticatedPos(page, "/app/posapp/pos");
 	const bar = page.locator(".posapp .pos-navbar-enhanced").first();
 	await expect(bar).toBeVisible({ timeout: 35000 });
+	await checkDeskHeaders(page);
+	await expect(bar).toBeInViewport();
+	await checkDeskRestored(page);
+});
+
+test("settings hides late Desk theme headers and keeps its controls clickable", async ({
+	page,
+}) => {
+	await gotoAuthenticatedPos(page, "/desk/posapp/settings");
+	const header = page.locator(".settings-header");
+	await expect(header).toBeVisible({ timeout: 35000 });
+	await checkDeskHeaders(page);
+	for (const width of [1920, 768, 390]) {
+		await page.setViewportSize({ width, height: 840 });
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await header.locator(".back-pos").click({ trial: true });
+		await header.locator("h1").click({ trial: true, position: { x: 5, y: 5 } });
+	}
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await checkDeskRestored(page);
+});
+
+async function checkDeskHeaders(page: Page) {
 	await page.evaluate(() => {
 		const header = document.createElement("header");
 		header.id = "fixture-theme-bar";
@@ -518,7 +541,11 @@ test("checkout hides late Desk theme headers and restores them off route", async
 	const theme = page.locator("#fixture-theme-bar");
 	await expect(theme).toBeAttached();
 	await expect(theme).toBeHidden();
-	await expect(bar).toBeInViewport();
+}
+
+async function checkDeskRestored(page: Page) {
+	const theme = page.locator("#fixture-theme-bar");
+	const solvronix = page.locator("body > #st-top-toolbar");
 	await page.evaluate(() =>
 		(window as any).frappe.set_route("List", "POS Profile"),
 	);
@@ -528,4 +555,4 @@ test("checkout hides late Desk theme headers and restores them off route", async
 		"--st-header-height",
 		"0px",
 	);
-});
+}
