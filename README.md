@@ -1,27 +1,36 @@
 <div align="center">
-    <img src="https://frappecloud.com/files/pos.png" height="128">
-    <h2>POS AWESOME</h2>
+    <img src="posawesome/public/icons/logo-144.png" width="84" alt="">
+    <h1>POS Awesome</h1>
+    <p>Open-source point of sale for <a href="https://github.com/frappe/erpnext">ERPNext v15 and v16</a></p>
+    <p>
+        <a href="#quick-start">Quick start</a> ·
+        <a href="#checkout-tour">Checkout tour</a> ·
+        <a href="#settings-center">Settings Center</a> ·
+        <a href="#main-features">Features</a> ·
+        <a href="#shortcuts">Keyboard shortcuts</a>
+    </p>
 </div>
 
-#### An open-source Point of Sale for [Erpnext](https://github.com/frappe/erpnext) using [Vue.js](https://github.com/vuejs/vue) and [Vuetify](https://github.com/vuetifyjs/vuetify) (VERSION 15 and 16 Support)
+Scan a barcode or type an item name, adjust quantities in the cart, and take payment. If the connection drops, [offline mode](#offline-mode) keeps eligible sales on the register for sync when it reconnects.
 
----
+![Classic checkout with the café catalog on the left and an $18 Walk-In sale on the right](docs/images/readme/checkout.png)
 
-NOTE: Application is undergoing major refactoring. please report for any bug or issue it will be solved on high priority. For now it is stable and tested.
+*Classic checkout on ERPNext v16. Screenshots use demo products, stock levels and receipts. Available controls depend on your POS Profile and permissions.*
 
-Recommended to use stable version for production. 
+## Quick Start
 
-### Quick Start
+Use a stable release for production. Test updates on a staging site first.
 
-Follow these steps to install and start using POS Awesome:
+1. **Install the app** from your Bench directory. Replace `your.site.name` with your ERPNext site name.
 
-1. **Install the app** in your bench:
-    1. `bench get-app https://github.com/defendicon/POS-Awesome-V15`
-    2. `bench setup requirements`
-    3. `bench build --app posawesome`
-    4. `bench restart`
-    5. `bench --site your.site.name install-app posawesome`
-    6. `bench --site your.site.name migrate`
+    ```bash
+    bench get-app https://github.com/defendicon/POS-Awesome-V15
+    bench setup requirements
+    bench build --app posawesome
+    bench restart
+    bench --site your.site.name install-app posawesome
+    bench --site your.site.name migrate
+    ```
 
 2. **Open the POS Awesome workspace**
 
@@ -49,7 +58,39 @@ Follow these steps to install and start using POS Awesome:
 
 For more details, see the [POS Awesome Wiki](https://github.com/yrestom/POS-Awesome/wiki).
 
-### Docker Deployment
+## Checkout tour
+
+### Build a sale
+
+Open `/app/posapp` and start a shift. In **Classic**, type while the checkout has focus to jump to item search, or select a product from the catalog. Confirm the customer in **Customer Details** and the quantities in **Invoice Items** before choosing **PAY**.
+
+In the café example above, two Cold Brews at $4.50 each, one Oat Latte at $6 and one Espresso at $3 add up to **$18**. Use **Save & Clear** to serve another customer first, then reopen the sale from **Drafts**.
+
+### Take payment
+
+Choose a payment method and check **Paid Amount** and **Change** against the total. In this example the customer pays $18 in cash and receives no change. Choose **Submit** to finish or **Submit & Print** for a receipt.
+
+![Cash payment showing $18 paid, zero change, and the two submission options](docs/images/readme/payment.png)
+
+### Find a receipt
+
+Open **Invoice Mgmt → History** and select **List**. Search by invoice number or customer. Narrow the results by POS Profile, status or date range. Switch to **Unpaid** to collect a balance, **Drafts** to resume a saved sale, or **Returns** to look up a return.
+
+![Invoice Management showing the profile selector, date filters, sales totals and example receipts](docs/images/readme/history.png)
+
+## Settings Center
+
+Open `/app/posapp/settings` as **Administrator** or with the **System Manager** or **POS Awesome Settings Manager** role. Saving changes also requires write access to the selected profile.
+
+Choose the **Company** and **Selling setup**, then search for **POS Interface**. Choose Classic, POS Awesome Retail or POS Awesome Counter Grid. Smaller screens fall back to Classic when the selected layout needs more space.
+
+![Settings Center search showing POS Interface for the Demo Counter setup](docs/images/readme/interface.png)
+
+Select **Review changes** to check the setup name and compare the old and new values. **Save & Return to POS** loads the active setup while online. On other registers, finish the current sale before reloading.
+
+<img src="docs/images/readme/review.png" width="540" alt="Review changes for Demo Counter from Classic to POS Awesome Retail, with options to edit, save or return to POS">
+
+## Docker Deployment
 
 POS Awesome is Docker-ready as a Frappe custom-image app. Use
 [`docker/apps.json`](docker/apps.json) for ERPNext/Frappe 16 or
@@ -158,7 +199,7 @@ Current guardrails:
 
 ---
 
-### Offline Mode
+## Offline Mode
 
 - Invoices, customers, and payments can be created offline.
 - Background sync replays changes when connectivity returns.
@@ -371,7 +412,7 @@ Notes:
 - If connectivity drops, an offline screen appears with options to retry or change the saved server.
 - Windows (`.exe`) builds require Wine/Mono when running `electron-builder` on Linux. By default, `yarn electron:build` targets the current platform and writes artifacts into `dist-electron/`.
 
-### Main Features
+## Main Features
 
 #### 🏗️ Architecture (New)
 
@@ -483,7 +524,7 @@ Notes:
 - **Address Management**: Manage multiple shipping addresses for customers.
 - **ERPNext v15 and v16 Support**: Supported on both ERPNext/Frappe 15 and 16 runtimes.
 
-### Shortcuts:
+## Shortcuts
 
 #### Global (Invoice Screen)
 
