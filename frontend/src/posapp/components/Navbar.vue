@@ -79,6 +79,7 @@
 					:manual-offline="manualOffline"
 					:network-online="networkOnline"
 					:server-online="serverOnline"
+					@terminal-setup="terminalSetupOpen = true"
 					@close-shift="openCloseShift"
 					@sync-invoices="syncPendingInvoices"
 					@open-employee-switch="openEmployeeSwitch"
@@ -103,6 +104,15 @@
 			:footer-action="drawerFooterAction"
 			@open-settings="openSettingsPanel"
 			@change-page="changePage"
+		/>
+		<TerminalSetup
+			v-if="terminalSetupOpen && posProfile"
+			:key="[posProfile.name, currentCashier?.user, uiStore.posOpeningShift?.name].join('/')"
+			:profile="posProfile"
+			:shift="uiStore.posOpeningShift?.name"
+			:can-manage="canManageSettings"
+			@close="terminalSetupOpen = false"
+			@status="terminalSetupOpen = false; offlineSyncStore.setPanelOpen(true)"
 		/>
 		<NavbarSettingsPanel
 			v-model="settingsPanelOpen"
@@ -160,6 +170,7 @@ import { defineAsyncComponent } from "vue";
 import NavbarAppBar from "./navbar/NavbarAppBar.vue";
 import NavbarDrawer from "./navbar/NavbarDrawer.vue";
 import NavbarMenu from "./navbar/NavbarMenu.vue";
+import TerminalSetup from "./navbar/TerminalSetup.vue";
 import NavbarSettingsPanel from "./navbar/NavbarSettingsPanel.vue";
 import NotificationBell from "./navbar/NotificationBell.vue";
 import OfflineStatusPanel from "./navbar/OfflineStatusPanel.vue";
@@ -241,6 +252,7 @@ export default {
 		NavbarAppBar,
 		NavbarDrawer,
 		NavbarMenu,
+		TerminalSetup,
 		NavbarSettingsPanel,
 		NotificationBell,
 		OfflineStatusPanel,
@@ -324,6 +336,7 @@ export default {
 			companyImg: posLogo,
 			showAboutDialog: false,
 			showOfflineInvoices: false,
+			terminalSetupOpen: false,
 			settingsPanelOpen: false,
 			lastSyncTotalsSnapshot: { pending: 0, synced: 0, drafted: 0 },
 			syncNotificationPrimed: false,
@@ -454,6 +467,15 @@ export default {
 			];
 
 			const terminalActions = [];
+			if (this.posProfileName) {
+				terminalActions.push({
+					id: "terminal-setup",
+					label: this.__("Terminal setup"),
+					subtitle: this.__("Check shift, scanner, printer, drawer, offline data and shortcuts"),
+					icon: "mdi-monitor-dashboard",
+					tone: "primary",
+				});
+			}
 			if (this.posProfile?.posa_enable_customer_display) {
 				terminalActions.push({
 					id: "open-customer-display",
@@ -558,6 +580,7 @@ export default {
 		if (this.eventBus) {
 			this.eventBus.off("show_message");
 			this.eventBus.off("set_company", this.handleSetCompany);
+			this.eventBus.off("open_invoice_sync", this.openInvoiceSync);
 			this.eventBus.off("invoice_submission_failed", this.handleInvoiceSubmissionFailed);
 			if (this.employeeSwitchHandler) {
 				this.eventBus.off("open_employee_switch", this.employeeSwitchHandler);
@@ -860,9 +883,13 @@ export default {
 			}
 		},
 
+		openInvoiceSync() {
+			this.showOfflineInvoices = true;
+		},
 		setupEventListeners() {
 			if (this.eventBus) {
 				this.eventBus.on("show_message", (data) => this.toastStore.show(data));
+				this.eventBus.on("open_invoice_sync", this.openInvoiceSync);
 				this.eventBus.on("invoice_submission_failed", this.handleInvoiceSubmissionFailed);
 				this.employeeSwitchHandler = () => this.openEmployeeSwitch();
 				this.lockPosHandler = () => this.lockPosScreen();
@@ -949,6 +976,10 @@ export default {
 		},
 		handleSettingsPanelAction(actionId) {
 			switch (actionId) {
+				case "terminal-setup":
+					this.closeSettingsPanel();
+					this.terminalSetupOpen = true;
+					break;
 				case "refresh-offline-data":
 					this.closeSettingsPanel();
 					this.refreshCacheUsage();

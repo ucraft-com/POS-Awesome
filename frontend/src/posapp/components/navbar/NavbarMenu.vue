@@ -525,6 +525,14 @@ export default {
 					title: __("Terminal"),
 					description: __("Customer-facing tools and printer setup."),
 					actions: [
+						this.posProfile?.name ? {
+							id: "terminal-setup",
+							label: __("Terminal setup"),
+							subtitle: __("Test scanner and review register readiness"),
+							icon: "mdi-monitor-dashboard",
+							tone: "primary",
+							handler: "terminalSetup",
+						} : null,
 						this.isEnabledSetting(this.posProfile?.posa_enable_customer_display)
 							? {
 									id: "customer-display",
@@ -666,6 +674,10 @@ export default {
 
 			switch (action.handler) {
 				case "customizeWorkspace": this.closeMenu(); workspaceCustomization.open("cards"); break;
+				case "terminalSetup":
+					this.closeMenu();
+					this.$emit("terminal-setup");
+					break;
 				case "safeRefresh":
 					this.closeMenu(); requestSafeRefresh(); break;
 				case "openEmployeeSwitch":
@@ -910,6 +922,7 @@ export default {
 		"toggle-offline",
 		"clear-cache",
 		"show-about",
+		"terminal-setup",
 		"toggle-theme",
 		"logout",
 		"refresh-cache-usage",

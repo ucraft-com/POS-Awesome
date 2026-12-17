@@ -35,6 +35,16 @@
 				<DashboardTabs v-model:active-tab="activeDashboardTab" :tabs="dashboardTabItems" />
 
 				<template v-if="activeDashboardTab === 'sales'">
+					<OwnerActions
+						v-if="dashboardData.owner_actions && !loading && !errorMessage"
+						:data="dashboardData.owner_actions"
+						:month="selectedReportMonth"
+						:low-stock="Number(inventoryStatusSummary.low_stock_count || 0)"
+						:reorders="Number(reorderSummary.suggestion_count || 0)"
+						@sync="eventBus?.emit('open_invoice_sync')"
+						@inventory="activeDashboardTab = 'inventory'"
+						@procurement="activeDashboardTab = 'procurement'"
+					/>
 					<SalesOverviewCards :metrics="salesMetrics" :format-money="formatMoney" />
 
 					<SalesSummarySection
@@ -301,7 +311,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue";
 import { useUIStore } from "@/posapp/stores/uiStore";
 import { useEmployeeStore } from "@/posapp/stores/employeeStore";
 import { createReportFormatters } from "@/posapp/composables/useReportFormatters";
@@ -364,6 +374,7 @@ import InventoryInsightsSection from "./components/InventoryInsightsSection.vue"
 import InventoryStatusSection from "./components/InventoryStatusSection.vue";
 import PaymentBreakdownSection from "./components/PaymentBreakdownSection.vue";
 import ProductInsightsSection from "./components/ProductInsightsSection.vue";
+import OwnerActions from "./components/OwnerActions.vue";
 import ReorderSuggestionsSection from "./components/ReorderSuggestionsSection.vue";
 import SalesOverviewCards from "./components/SalesOverviewCards.vue";
 import SalesSummarySection from "./components/SalesSummarySection.vue";
@@ -377,6 +388,7 @@ defineOptions({
 	name: "Reports",
 });
 
+const eventBus = inject<{ emit: (name: string) => void }>("eventBus");
 const uiStore = useUIStore();
 const employeeStore = useEmployeeStore();
 

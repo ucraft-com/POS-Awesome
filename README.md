@@ -5,6 +5,7 @@
     <p>
         <a href="#quick-start">Quick start</a> ·
         <a href="#checkout-tour">Checkout tour</a> ·
+        <a href="#store-operations">Store operations</a> ·
         <a href="#settings-center">Settings Center</a> ·
         <a href="#main-features">Features</a> ·
         <a href="#shortcuts">Keyboard shortcuts</a>
@@ -77,6 +78,13 @@ Choose a payment method and check **Paid Amount** and **Change** against the tot
 Open **Invoice Mgmt → History** and select **List**. Search by invoice number or customer. Narrow the results by POS Profile, status or date range. Switch to **Unpaid** to collect a balance, **Drafts** to resume a saved sale, or **Returns** to look up a return.
 
 ![Invoice Management showing the profile selector, date filters, sales totals and example receipts](docs/images/readme/history.png)
+
+## Store operations
+
+- **Awesome Dashboard → Procurement** shows reorder suggestions by warehouse in the item's stock unit. Select lines and choose **Review selected lines** before creating an order. Refreshing the report clears the selection. Review never creates a purchase order.
+- **Awesome Dashboard → Sales → Owner actions** links supervisors to low stock, reorder suggestions, the oldest visible overdue invoices and recent closing cash differences. Sales team figures use the allocated percentage of net sales in company currency. Invoice Sync opens this device's queue even if the dashboard covers several profiles.
+- **Invoice Mgmt → History → List → View invoice details → WhatsApp** prepares a PDF for an online, submitted invoice in the current profile. Confirm the international number, message and permission. Download the PDF, open WhatsApp and attach it manually, or use a supported device share sheet and select the recipient there. The chat link contains the number and message. No public receipt link is created.
+- **Quick Tools → Terminal setup** shows the current profile, shift, catalog, pricing, stock and sync status. Scan a test barcode with an Enter suffix, verify the printout and drawer manually, and check the active keys. Managers can change the five configurable keys in Settings Center. Hardware checkmarks last only while the guide is open.
 
 ## Settings Center
 
