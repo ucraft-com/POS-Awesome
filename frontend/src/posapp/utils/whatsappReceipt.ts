@@ -5,7 +5,17 @@ export interface Receipt {
 	doctype: string;
 	docstatus: number;
 	pos_profile: string;
-	contact_mobile?: string;
+	company?: string;
+	posting_date?: string;
+	currency?: string;
+	grand_total?: number;
+	rounded_total?: number;
+	items?: Array<{
+		item_name?: string;
+		item_code?: string;
+		qty?: number;
+		amount?: number;
+	}>;
 }
 
 export function canShareReceipt(
@@ -23,13 +33,12 @@ export function canShareReceipt(
 	);
 }
 
-export function whatsappChat(phone: string, message: string, consent: boolean) {
+export function whatsappChat(phone: string, message: string) {
 	const number = phone
 		.trim()
 		.replace(/[\s()-]/g, "")
 		.replace(/^\+/, "");
-	if (!consent || !/^[1-9]\d{6,14}$/.test(number) || !message.trim())
-		return "";
+	if (!/^[1-9]\d{6,14}$/.test(number) || !message.trim()) return "";
 	return (
 		"https://wa.me/" +
 		number +
@@ -62,4 +71,26 @@ export async function receiptFile(
 	return new File([blob], doc.name.replace(/[\\/]/g, "-") + ".pdf", {
 		type: "application/pdf",
 	});
+}
+
+export function receiptMessage(doc: Receipt, t: (s: string) => string) {
+	const lines = [
+		doc.company,
+		t("Receipt") + " " + doc.name,
+		doc.posting_date,
+	];
+	const items = doc.items || [];
+	for (const row of items.slice(0, 8)) {
+		const name = (row.item_name || row.item_code || "")
+			.replace(/\s+/g, " ")
+			.slice(0, 48);
+		lines.push(
+			[row.qty, name, row.amount].filter((v) => v != null).join(" · "),
+		);
+	}
+	if (items.length > 8)
+		lines.push("+" + (items.length - 8) + " " + t("more items"));
+	const total = doc.rounded_total || doc.grand_total;
+	if (total != null) lines.push([t("Total"), doc.currency, total].join(" "));
+	return lines.filter(Boolean).join("\n");
 }

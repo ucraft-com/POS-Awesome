@@ -1364,13 +1364,6 @@
 		</v-dialog>
 	</v-row>
 
-	<WhatsAppReceipt
-		v-if="whatsAppOpen && invoiceManagementDialog && detailDialog && canShareReceipt(selectedInvoiceDetail, posProfile?.name, isOffline())"
-		:key="selectedInvoiceDetail.name"
-		:invoice="selectedInvoiceDetail"
-		:profile="posProfile"
-		@close="whatsAppOpen = false"
-	/>
 	<v-dialog v-model="detailDialog" max-width="1040px" scrollable :theme="isDarkTheme ? 'dark' : 'light'">
 		<v-card
 			:class="[
@@ -1485,6 +1478,12 @@
 					{{ __("No payment rows available on this invoice.") }}
 				</div>
 			</v-card-text>
+			<WhatsAppReceipt
+				v-if="invoiceManagementDialog && detailDialog && canShareReceipt(selectedInvoiceDetail, posProfile?.name, isOffline())"
+				:key="[selectedInvoiceDetail.doctype, selectedInvoiceDetail.name, currentCashier?.user].join('/')"
+				:invoice="selectedInvoiceDetail"
+				:profile="posProfile"
+			/>
 			<v-card-actions>
 				<v-spacer />
 				<v-btn
@@ -1506,12 +1505,6 @@
 					@click="openAddPayment(selectedInvoiceDetail)"
 					>{{ __("Add Payment") }}</v-btn
 				>
-				<v-btn
-					v-if="canShareReceipt(selectedInvoiceDetail, posProfile?.name, isOffline())"
-					color="success"
-					prepend-icon="mdi-whatsapp"
-					@click="whatsAppOpen = true"
-				>WhatsApp</v-btn>
 				<v-btn
 					v-if="selectedInvoiceDetail"
 					color="primary"
@@ -2040,7 +2033,6 @@ export default {
 		unpaidInvoices: [],
 		historyInvoices: [],
 		isSharingInvoice: false,
-		whatsAppOpen: false,
 		draftRecordsBySource: {
 			invoice: [],
 			order: [],
@@ -2432,11 +2424,9 @@ export default {
 			}
 		},
 		"currentCashier.user"() {
-			this.whatsAppOpen = false;
 			this.detailDialog = false;
 		},
 		invoiceManagementDialog(value) {
-			this.whatsAppOpen = false;
 			if (value) {
 				this.activeTab = this.invoiceManagementTargetTab || "history";
 				this.historySearch = this.invoiceManagementCustomer || "";
@@ -3354,7 +3344,6 @@ export default {
 					method: "frappe.client.get",
 					args: { doctype: invoice.doctype || this.currentInvoiceDoctype, name: invoice.name },
 				});
-				this.whatsAppOpen = false;
 				this.selectedInvoiceDetail = message || null;
 				this.detailDialog = !!message;
 			} catch (error) {

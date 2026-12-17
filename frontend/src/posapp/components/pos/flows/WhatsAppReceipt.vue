@@ -1,157 +1,235 @@
 <template>
-	<v-dialog :model-value="true" max-width="540" scrollable @update:model-value="emit('close')">
-		<v-card>
-			<v-card-title>{{ __("WhatsApp receipt") }}</v-card-title>
-			<v-card-text>
-				<p class="mb-4">{{ invoice.doctype }} · {{ invoice.name }}</p>
-				<v-text-field
-					v-model="phone"
-					type="tel"
-					:label="__('Mobile including country code')"
-					placeholder="+92…"
-					:error-messages="
-						phone && !whatsappChat(phone, 'x', true) ? __('Enter an international number') : ''
-					"
-				/>
-				<v-textarea v-model="message" :label="__('Message')" rows="2" maxlength="800" />
-				<v-checkbox
-					v-model="confirmed"
-					hide-details
-					:label="
-						__('I have permission to share this receipt and verified the number and message.')
-					"
-				/>
-				<v-alert v-if="error" type="warning" variant="tonal">{{ error }}</v-alert>
-				<v-btn
-					v-if="!file"
-					class="mt-3"
-					color="primary"
-					:loading="busy"
-					:disabled="!chat || busy"
-					@click="prepare"
-					>{{ __("Prepare receipt PDF") }}</v-btn
-				>
-				<template v-else>
-					<p class="my-3">
-						{{
-							__(
-								"Download the PDF, open the chat, then attach the file before sending. The link only fills in the message.",
-							)
-						}}
-					</p>
-					<div class="d-flex flex-wrap ga-2">
-						<v-btn :href="download" :download="file.name" @click="downloaded = true">{{
-							__("Download PDF")
-						}}</v-btn>
-						<v-btn
-							v-if="downloaded"
-							color="success"
-							:href="chat"
-							target="_blank"
-							rel="noopener noreferrer"
-							>{{ __("Open WhatsApp") }}</v-btn
-						>
-					</div>
-					<template v-if="native">
-						<p class="my-3">
-							{{
-								__(
-									"Or choose WhatsApp and select the verified recipient in the device share sheet.",
-								)
-							}}
-						</p>
-						<v-btn @click="share">{{ __("Share PDF on device") }}</v-btn>
-					</template>
-				</template>
-			</v-card-text>
-			<v-card-actions
-				><v-spacer /><v-btn @click="emit('close')">{{ __("Close") }}</v-btn></v-card-actions
+	<section class="receipt-tools" aria-label="WhatsApp">
+		<div class="receipt-actions">
+			<div class="recipient">
+				<label v-if="alternate" class="other">
+					{{ __("Other mobile") }}
+					<input
+						v-model="number"
+						:disabled="busy"
+						type="tel"
+						dir="ltr"
+						maxlength="32"
+						autocomplete="off"
+						:placeholder="__('Mobile with country code')"
+						@keydown.stop
+					/>
+				</label>
+				<span v-else>{{
+					options?.source === "invoice" ? __("Invoice mobile") : __("Customer mobile")
+				}}</span>
+				<strong v-if="options?.phone" dir="ltr">{{ options.phone }}</strong>
+				<span v-else-if="loading">{{ __("Checking number…") }}</span>
+				<span v-else-if="!error">{{
+					alternate ? __("Enter a valid number") : __("No valid mobile")
+				}}</span>
+			</div>
+			<v-btn variant="text" size="small" :disabled="busy" @click="alternate = !alternate">
+				{{ alternate ? __("Customer number") : __("Other number") }}
+			</v-btn>
+			<v-btn
+				v-if="options?.direct"
+				color="success"
+				prepend-icon="mdi-whatsapp"
+				:loading="busy"
+				:disabled="!options.phone || accepted"
+				@click="send"
 			>
-		</v-card>
-	</v-dialog>
+				{{ accepted ? __("Accepted by WhatsApp") : __("Send WhatsApp PDF") }}
+			</v-btn>
+			<v-btn
+				v-else
+				color="success"
+				prepend-icon="mdi-whatsapp"
+				:href="chat || undefined"
+				target="_blank"
+				rel="noopener noreferrer"
+				:disabled="!chat || busy"
+				@click="checkOnline"
+			>
+				{{ __("Open WhatsApp") }}
+			</v-btn>
+			<v-btn v-if="!options?.direct" variant="text" :loading="busy" @click="downloadPdf">
+				{{ __("Download PDF") }}
+			</v-btn>
+		</div>
+		<div v-if="error" role="alert" class="text-error">
+			{{ error }}
+			<v-btn v-if="!options" size="small" @click="load">{{ __("Retry") }}</v-btn>
+		</div>
+		<small v-else-if="options?.direct">{{
+			__("Send the invoice PDF only with the recipient’s permission.")
+		}}</small>
+		<small v-else>{{
+			__(
+				"With permission, open the receipt in WhatsApp and press Send. Attach the PDF separately if needed.",
+			)
+		}}</small>
+	</section>
 </template>
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { isOffline } from "../../../../offline/index";
-import { canShareReceipt, receiptFile, whatsappChat, type Receipt } from "../../../utils/whatsappReceipt";
+import {
+	canShareReceipt,
+	receiptFile,
+	whatsappChat,
+	receiptMessage,
+	type Receipt,
+} from "../../../utils/whatsappReceipt";
 const props = defineProps<{
 	invoice: Receipt;
 	profile: { name: string; print_format_for_online?: string; print_format?: string; letter_head?: string };
 }>();
-const emit = defineEmits(["close"]);
 const __ = (s: string) => (window.__ ? window.__(s) : s);
-const phone = ref(props.invoice.contact_mobile || "");
-const message = ref(__("Receipt") + " " + props.invoice.name);
-const confirmed = ref(false);
-const chat = computed(() => whatsappChat(phone.value, message.value, confirmed.value));
-const file = ref<File>();
-const download = ref("");
-const downloaded = ref(false);
+type Options = { phone: string; direct: boolean; source: "customer" | "invoice" | "alternate" };
+const options = ref<Options>();
+const alternate = ref(false);
+const number = ref("");
+const loading = ref(false);
 const busy = ref(false);
+const accepted = ref(false);
 const error = ref("");
-const native = computed(
-	() => !!file.value && !!navigator.share && !!navigator.canShare?.({ files: [file.value] }),
+const chat = computed(() =>
+	options.value?.phone && !options.value.direct
+		? whatsappChat(options.value.phone, receiptMessage(props.invoice, __))
+		: "",
 );
-let request: AbortController | undefined;
-function reset() {
-	request?.abort();
-	busy.value = false;
-	error.value = "";
-	file.value = undefined;
-	downloaded.value = false;
-	if (download.value) URL.revokeObjectURL(download.value);
-	download.value = "";
-}
-watch([phone, message], () => {
-	confirmed.value = false;
-	reset();
+const controller = new AbortController();
+let version = 0;
+let timer: ReturnType<typeof setTimeout>;
+onBeforeUnmount(() => {
+	clearTimeout(timer);
+	version++;
+	controller.abort();
 });
-watch(confirmed, () => reset());
-onBeforeUnmount(reset);
-async function prepare() {
-	if (!chat.value || busy.value) return;
-	reset();
-	const controller = new AbortController();
-	request = controller;
+
+function available() {
+	if (canShareReceipt(props.invoice, props.profile.name, isOffline())) return true;
+	error.value = __("Reconnect and reopen the submitted invoice.");
+	return false;
+}
+function checkOnline(event: MouseEvent) {
+	if (!available() || !chat.value) event.preventDefault();
+}
+function args() {
+	return { name: props.invoice.name, doctype: props.invoice.doctype, pos_profile: props.profile.name };
+}
+async function load() {
+	const id = ++version;
+	if (!available()) return;
+	loading.value = true;
+	error.value = "";
+	try {
+		const result = await window.frappe.call({
+			method: "posawesome.posawesome.api.whatsapp.receipt_options",
+			args: { ...args(), ...(alternate.value ? { alternate: number.value.trim() } : {}) },
+			silent: true,
+		});
+		if (!result?.message) throw new Error("Missing recipient");
+		if (id === version) options.value = result.message;
+	} catch {
+		if (id === version) error.value = __("Could not check the mobile number.");
+	} finally {
+		if (id === version) loading.value = false;
+	}
+}
+watch(
+	[alternate, number],
+	() => {
+		version++;
+		clearTimeout(timer);
+		options.value = undefined;
+		accepted.value = false;
+		error.value = "";
+		loading.value = false;
+		if (!alternate.value) void load();
+		else if (number.value.replace(/\D/g, "").length >= 7) {
+			loading.value = true;
+			timer = setTimeout(load, 350);
+		}
+	},
+	{ immediate: true, flush: "sync" },
+);
+
+async function send() {
+	const target = options.value;
+	if (!target?.direct || !target.phone || busy.value || accepted.value || !available()) return;
 	busy.value = true;
+	error.value = "";
+	try {
+		const response = await window.frappe.call({
+			method: "posawesome.posawesome.api.whatsapp.send_receipt",
+			args: { ...args(), phone: target.phone, source: target.source },
+			type: "POST",
+		});
+		if (!response.message?.accepted) throw new Error("Unconfirmed");
+		accepted.value = true;
+	} catch {
+		error.value = __("Send not confirmed. Check WhatsApp before retrying.");
+	} finally {
+		busy.value = false;
+	}
+}
+async function downloadPdf() {
+	if (busy.value || !available()) return;
+	busy.value = true;
+	error.value = "";
 	try {
 		const { invoice, profile } = props;
-		const { message: current } = await window.frappe.call({
-			method: "frappe.client.get",
-			args: { doctype: invoice.doctype, name: invoice.name },
-		});
-		if (controller.signal.aborted) return;
-		if (
-			!canShareReceipt(current, profile.name, isOffline()) ||
-			current.name !== invoice.name ||
-			current.doctype !== invoice.doctype
-		) {
-			error.value = __("Only synced, submitted invoices for this register can be shared.");
-			return;
-		}
-		const pdf = await receiptFile(
-			current,
+		const file = await receiptFile(
+			invoice,
 			profile.print_format_for_online || profile.print_format || "Standard",
 			profile.letter_head,
 			controller.signal,
 		);
 		if (controller.signal.aborted) return;
-		download.value = URL.createObjectURL(pdf);
-		file.value = pdf;
+		const a = document.createElement("a");
+		const url = URL.createObjectURL(file);
+		a.href = url;
+		a.download = file.name;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 30000);
 	} catch {
-		if (!controller.signal.aborted)
-			error.value = __("Could not load the official receipt. Check your connection and retry.");
+		error.value = __("Could not download the receipt PDF.");
 	} finally {
-		if (!controller.signal.aborted) busy.value = false;
-	}
-}
-async function share() {
-	if (!file.value || !chat.value) return;
-	try {
-		await navigator.share({ files: [file.value], text: message.value });
-	} catch (e) {
-		if ((e as Error).name !== "AbortError")
-			error.value = __("Sharing failed. Retry or download the PDF.");
+		busy.value = false;
 	}
 }
 </script>
+<style scoped>
+.receipt-tools {
+	border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
+	padding: 10px 18px;
+	flex-shrink: 0;
+	max-height: 38vh;
+	overflow: auto;
+}
+.receipt-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.recipient {
+	display: grid;
+	flex: 1 1 170px;
+	min-width: 0;
+	font-size: 0.9rem;
+}
+.other {
+	display: grid;
+	gap: 3px;
+}
+.other input {
+	border: 1px solid currentColor;
+	border-radius: 6px;
+	padding: 6px 9px;
+	color: inherit;
+	width: 100%;
+}
+small {
+	display: block;
+	margin-top: 5px;
+}
+</style>

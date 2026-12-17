@@ -83,7 +83,7 @@ Open **Invoice Mgmt → History** and select **List**. Search by invoice number 
 
 - **Awesome Dashboard → Procurement** shows reorder suggestions by warehouse in the item's stock unit. Select lines and choose **Review selected lines** before creating an order. Refreshing the report clears the selection. Review never creates a purchase order.
 - **Awesome Dashboard → Sales → Owner actions** links supervisors to low stock, reorder suggestions, the oldest visible overdue invoices and recent closing cash differences. Sales team figures use the allocated percentage of net sales in company currency. Invoice Sync opens this device's queue even if the dashboard covers several profiles.
-- **Invoice Mgmt → History → List → View invoice details → WhatsApp** prepares a PDF for an online, submitted invoice in the current profile. Confirm the international number, message and permission. Download the PDF, open WhatsApp and attach it manually, or use a supported device share sheet and select the recipient there. The chat link contains the number and message. No public receipt link is created.
+- **Invoice Mgmt → History → List → View invoice details** shows the customer's mobile. Choose **Open WhatsApp** for a prefilled receipt or **Other number** for a one-time recipient. [Configure WhatsApp Business](docs/WHATSAPP_RECEIPTS.md) for one-click PDF sending.
 - **Quick Tools → Terminal setup** shows the current profile, shift, catalog, pricing, stock and sync status. Scan a test barcode with an Enter suffix, verify the printout and drawer manually, and check the active keys. Managers can change the five configurable keys in Settings Center. Hardware checkmarks last only while the guide is open.
 
 ## Settings Center
