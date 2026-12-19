@@ -437,6 +437,7 @@ const headers = [
 const previewHeaders = [
 	{ title: __("Item"), key: "item_name", align: "start", sortable: false },
 	{ title: __("Ordered"), key: "ordered_qty", align: "center", sortable: false },
+	{ title: __("Received"), key: "received_qty", align: "center", sortable: false },
 	{ title: __("Pending Receipt"), key: "pending_receipt_qty", align: "center", sortable: false },
 	{ title: __("Pending Bill"), key: "pending_bill_qty", align: "center", sortable: false },
 	{ title: __("Rate"), key: "rate", align: "end", sortable: false },

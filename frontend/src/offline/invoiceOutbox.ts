@@ -344,6 +344,7 @@ export async function syncInvoiceOutboxResource(
 	callOfflineSyncMethod: (
 		method: string,
 		args?: Record<string, any>,
+		options?: { silent: boolean },
 	) => Promise<any>,
 ) {
 	await ensureOutboxReady();
@@ -417,6 +418,7 @@ export async function syncInvoiceOutboxResource(
 					invoice: claimed.invoice,
 					data: claimed.data,
 				},
+				{ silent: true },
 			);
 			requireSubmittedInvoice(response);
 			if (response?.acknowledged !== false) {

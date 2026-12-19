@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { shallowMount } from "@vue/test-utils";
+import { flushPromises, shallowMount } from "@vue/test-utils";
 
 const offlineMocks = vi.hoisted(() => ({
 	getInvoiceRecoveryRows: vi.fn(),
@@ -25,6 +25,23 @@ describe("OfflineInvoicesDialog queue refresh", () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		delete (window as any).get_currency_symbol;
+	});
+
+	it("does not claim that pending sales are cleared while the queue is loading or unreadable", async () => {
+		let rejectLoad!: (error: Error) => void;
+		offlineMocks.getInvoiceRecoveryRows.mockReturnValueOnce(
+			new Promise((_, reject) => (rejectLoad = reject)),
+		);
+		const wrapper = shallowMount(OfflineInvoicesDialog, {
+			props: { modelValue: true },
+			global: { renderStubDefaultSlot: true },
+		});
+
+		expect(wrapper.text()).not.toContain("No pending invoices");
+		rejectLoad(new Error("Offline storage cannot be read"));
+		await flushPromises();
+		expect(wrapper.get('[data-test="invoice-recovery-error"]').text()).toContain("Offline storage cannot be read");
+		expect(wrapper.text()).not.toContain("No pending invoices");
 	});
 
 	it("reloads the visible list when the shared pending count changes after sync", async () => {

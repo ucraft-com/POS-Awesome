@@ -1,4 +1,7 @@
 import { readFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, expect, test } from "@playwright/test";
@@ -75,11 +78,12 @@ test("opens the POS in a fresh tab and reloads with the network offline", async 
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-	const browser = await chromium.launch({
+	const dir = mkdtempSync(join(tmpdir(), "posa-restart-"));
+ const launch = () => chromium.launchPersistentContext(dir, {
 		channel: process.env.POSA_TEST_CHROMIUM_CHANNEL || undefined,
 	});
-	try {
-		const context = await browser.newContext();
+	let context = await launch();
+ try {
 		const online = await context.newPage();
 		await online.goto(origin + "/app/posapp/pos");
 		await expect(online.getByRole("heading", { name: "POS ready" })).toBeVisible();
@@ -88,6 +92,12 @@ test("opens the POS in a fresh tab and reloads with the network offline", async 
 			await navigator.serviceWorker.ready;
 		});
 		await expect.poll(() => online.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+		// Chromium can still reach the origin from a service worker during a
+		// fresh-tab navigation, even when Playwright emulates an offline context.
+		await new Promise<void>((resolve, reject) => {
+			server.close((error) => (error ? reject(error) : resolve()));
+			server.closeAllConnections();
+		});
 		await context.setOffline(true);
 		const offline = await context.newPage();
 		const expectCorrectIcon = async (page: typeof offline) => {
@@ -107,8 +117,19 @@ test("opens the POS in a fresh tab and reloads with the network offline", async 
 		await offline.reload();
 		await expect(offline.getByRole("heading", { name: "POS ready" })).toBeVisible();
 		await expectCorrectIcon(offline);
-	} finally {
-		await browser.close();
-		server.close();
+        await context.close();
+        context = await launch();
+        await context.setOffline(true);
+        const restarted = await context.newPage();
+        const route = origin + "/desk/posawesome/posapp/pos";
+        const restored = await restarted.goto(route);
+        expect(restored?.fromServiceWorker()).toBe(true);
+        await expect(restarted).toHaveURL(route);
+        await expect(restarted.getByRole("heading", {name:"POS ready"})).toBeVisible();
+        await expectCorrectIcon(restarted);
+    } finally {
+		await context.close();
+ rmSync(dir, {recursive:true,force:true});
+		if (server.listening) server.close();
 	}
 });

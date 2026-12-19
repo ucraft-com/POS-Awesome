@@ -325,6 +325,7 @@ export function useItemsIntegration(options: IntegrationOptions = {}) {
 		refreshModifiedItems,
 		getItemByCode: itemsStore.getItemByCode,
 		getItemByBarcode: itemsStore.getItemByBarcode,
+		resolveCounterGridEntry: itemsStore.resolveCounterGridEntry,
 		addScannedItem: itemsStore.addScannedItem,
 		clearLimitSearchResults: itemsStore.clearLimitSearchResults,
 

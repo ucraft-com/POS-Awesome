@@ -320,6 +320,7 @@
 								!pos_profile.posa_allow_user_to_edit_additional_discount ||
 								!!discount_percentage_offer_name
 							"
+							hide-details="auto"
 							class="summary-field summary-field--dock"
 						/>
 
@@ -348,6 +349,7 @@
 								!pos_profile.posa_allow_user_to_edit_additional_discount ||
 								!!discount_percentage_offer_name
 							"
+							hide-details="auto"
 							class="summary-field summary-field--dock"
 						/>
 					</div>
@@ -989,6 +991,7 @@ defineExpose({
 
 .summary-hero {
 	position: relative;
+	flex-wrap: wrap;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -1043,19 +1046,19 @@ defineExpose({
 
 .summary-hero__field-wrap {
 	width: min(260px, 100%);
+	min-width: min(205px, 100%);
+}
+
+@media (min-width: 769px) {
+	.summary-hero__field-wrap {
+		flex: 1 1 205px;
+		max-width: 260px;
+	}
 }
 
 .invoice-summary-actions {
 	position: sticky;
 	bottom: 0;
-}
-
-.summary-field {
-	transition: box-shadow 140ms ease;
-}
-
-.summary-field:hover {
-	box-shadow: 0 0 0 1px var(--pos-border);
 }
 
 .summary-field--alert {

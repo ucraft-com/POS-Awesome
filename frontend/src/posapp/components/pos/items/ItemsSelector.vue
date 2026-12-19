@@ -302,6 +302,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolveCounterGridSearchResults } from "../../../utils/counterGridDirectEntry";
 import { useRowReorder } from "../../../composables/core/useRowReorder";
 import { useSelectorRowOrder } from "../../../composables/pos/items/useSelectorRowOrder";
 import {
@@ -378,7 +379,6 @@ import { useEmployeeStore } from "../../../stores/employeeStore";
 
 import { parseBooleanSetting, shouldBlockSaleForStock } from "../../../utils/stock";
 import { shouldFocusCartQtyAfterItemAdd } from "../../../utils/cartFocusSettings";
-import { resolveCounterGridDirectEntry } from "../../../utils/counterGridDirectEntry";
 import { createItemSearchFocusClearGuard } from "../../../utils/itemSearchFocusClearGuard";
 import {
 	getPharmacyItemResultId,
@@ -493,7 +493,7 @@ const {
 // 2. Local State & Settings
 const search_input = ref("");
 const first_search = ref("");
-const items_view = ref(props.presentation === "retail" ? "card" : "list");
+const items_view = ref<"card" | "list">("list");
 const itemsPerPage = ref(50);
 const clearingSearch = ref(false);
 const isDragging = ref(false);
@@ -589,10 +589,18 @@ const retailCartQtyByCode = computed(() => {
 	return quantities;
 });
 watch(
-	() => props.presentation,
-	(presentation) => {
-		if (presentation === "retail") items_view.value = "card";
+	[
+		() => props.presentation,
+		() => pos_profile.value.name,
+		() => parseBooleanSetting(pos_profile.value.posa_default_card_view),
+	],
+	([presentation, , useCardView]) => {
+		items_view.value =
+			presentation === "retail" || (presentation === "classic" && useCardView)
+				? "card"
+				: "list";
 	},
+	{ immediate: true },
 );
 const offersCount = computed(() => uiStore.offersCount || 0);
 const couponsCount = computed(() => uiStore.couponsCount || 0);
@@ -1164,10 +1172,11 @@ const tryDirectCounterGridEntry = async (rawQuery: unknown) => {
 		return { handled: false, reason: "not-ready" };
 	}
 
-	const resolution = resolveCounterGridDirectEntry(rawQuery, {
-		getItemByCode: itemsIntegration.getItemByCode,
-		getItemByBarcode: itemsIntegration.getItemByBarcode,
-	});
+	let resolution = itemsIntegration.resolveCounterGridEntry(rawQuery);
+	if (resolution.kind === "dialog" && resolution.reason === "not-found") {
+		const results = await itemsIntegration.search_onchange(String(rawQuery || "").trim());
+		resolution = resolveCounterGridSearchResults(rawQuery, results);
+	}
 	if (resolution.kind !== "direct") {
 		return { handled: false, reason: resolution.reason };
 	}

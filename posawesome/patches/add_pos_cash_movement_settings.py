@@ -2,8 +2,8 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 
 
-def execute():
-    fields = [
+def profile_fields():
+    return [
         {
             "fieldname": "posa_enable_cash_movement",
             "label": "Enable Cash Movement",
@@ -109,7 +109,9 @@ def execute():
         },
     ]
 
-    for field in fields:
+
+def execute():
+    for field in profile_fields():
         custom_field_name = f"POS Profile-{field['fieldname']}"
         if not frappe.db.exists("Custom Field", custom_field_name):
             create_custom_field("POS Profile", field)

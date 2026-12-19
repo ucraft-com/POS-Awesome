@@ -15,14 +15,7 @@ type Header = {
 	[key: string]: any;
 };
 
-export function columnOrderStorageKey(
-	profile: any,
-	user: string,
-	table: string,
-): string {
-	if (!profile?.name) return "";
-	return `posawesome:column-order:v1:${JSON.stringify([user || window.frappe?.session?.user || "", profile.company || "", profile.name, profile.warehouse || "", table])}`;
-}
+export { columnOrderStorageKey } from "../../utils/columnPreference";
 
 /** Column visibility stays owned by the caller; this helper changes presentation order only. */
 export function useColumnOrder<T extends Header>(

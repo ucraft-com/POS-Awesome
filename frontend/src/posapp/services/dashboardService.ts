@@ -158,6 +158,8 @@ export interface StockMovementRecentRow {
 }
 
 export interface ReorderSuggestionRow {
+	warehouse?: string;
+	inbound_qty?: number;
 	item_code: string;
 	item_name?: string;
 	stock_uom?: string;
@@ -343,6 +345,12 @@ export interface TaxChargesDayRow {
 }
 
 export interface DashboardResponse {
+	owner_actions?: {
+		currency: string;
+		overdue: Array<{ doctype: string; name: string; due_date: string; currency: string; outstanding_amount: number }>;
+		cash: Array<{ name: string; mode_of_payment: string; difference: number }>;
+		sales_team: Array<{ person: string; net: number }>;
+	};
 	enabled: boolean;
 	profile?: string;
 	scope?: "all" | "current" | "specific";

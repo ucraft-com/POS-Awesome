@@ -66,6 +66,7 @@
 				</div>
 				<InvoiceCardLayout
 					class="invoice-sections"
+						:inline-headers="isCounterGridPresentation"
 					:user="invoiceLayoutUser"
 					:profile="pos_profile?.name || ''"
 					:enabled="enabledInvoiceCards"
@@ -127,11 +128,14 @@
 							</div>
 							<PostingDateRow
 								:compact="isRetailPresentation"
-								:show-standalone-balance="isCounterGridPresentation"
+								show-standalone-balance
+								:inline-controls="isCounterGridPresentation"
 								ref="postingDateComponent"
 								:pos_profile="pos_profile"
 								:posting_date_display="posting_date_display"
 								:customer_balance="customer_balance"
+								:customer="customer"
+								:online="isOnline"
 								:customer_balance_currency="customer_balance_currency"
 								:balance_loading="customer_balance_loading"
 								:price-list="selected_price_list"
@@ -555,7 +559,7 @@ export default {
 				...(this.pos_profile?.posa_use_delivery_charges ? ["delivery"] : []),
 				...(this.pos_profile?.posa_allow_change_posting_date ||
 				this.showPriceListDropdown ||
-				(this.isCounterGridPresentation && this.pos_profile?.posa_show_customer_balance)
+				this.pos_profile?.posa_show_customer_balance
 					? ["posting"]
 					: []),
 				...(this.pos_profile?.posa_allow_multi_currency ? ["currency"] : []),
@@ -1636,7 +1640,14 @@ export default {
 
 	mounted() {
 		this.setUpdateItemDetail(this.update_item_detail);
-		this.loadColumnPreferences();
+		this.$watch(
+			() => [
+				this.uiStore.posProfile?.name,
+				this.uiStore.posProfile?.posa_default_card_view,
+			],
+			this.loadColumnPreferences,
+			{ immediate: true },
+		);
 		this.loadInvoiceHeight();
 		this._cartRecovery = startCartRecovery(this);
 
@@ -1899,7 +1910,36 @@ export default {
 	box-shadow: 0 1px 3px rgba(9, 37, 61, 0.14);
 }
 
-.invoice-shell--counter-grid .invoice-section-heading {
+.invoice-shell--counter-grid .invoice-section-card:not(.invoice-items-card) :deep(.v-row) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	gap: 8px;
+	margin-inline: 0;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-row > [class*="v-col"]) {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	padding-inline: 0;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-input),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field__input) {
+	min-width: 0;
+	max-width: 100%;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-select__selection),
+.invoice-section-card:not(.invoice-items-card) :deep(.v-autocomplete__selection) {
+	min-width: 0;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.invoice-section-card:not(.invoice-items-card) :deep(.v-field__append-inner) {
+	flex-shrink: 0;
+}
+
+.invoice-section-heading {
 	display: block;
 	padding: 9px 14px;
 	border-bottom: 1px solid var(--counter-rugged-cyan);
@@ -2256,5 +2296,33 @@ export default {
 :deep(.column-switch .v-label) {
 	opacity: 0.9;
 	font-size: 0.95rem;
+}
+@media (min-width: 768px) {
+	.invoice-main-card {
+		overflow: hidden !important;
+	}
+	.dynamic-padding {
+		height: 100%;
+		overflow: hidden;
+	}
+	.invoice-sections {
+		overflow: auto;
+	}
+}
+
+.invoice-shell--counter-grid :deep(.invoice-customer-section) {
+	display: flex !important;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 !important;
+	padding: 6px 8px !important;
+}
+.invoice-shell--counter-grid :deep(.invoice-customer-section > [class*="v-col"]) {
+	flex: 3 1 200px;
+	width: auto;
+	padding: 0 !important;
+}
+.invoice-shell--counter-grid :deep(.invoice-customer-section > [class*="v-col"]:nth-child(2)) {
+	flex: 1 1 120px;
 }
 </style>

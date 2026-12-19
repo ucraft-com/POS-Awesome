@@ -118,7 +118,7 @@ describe("OfflineStatusPanel", () => {
 		wrapper.unmount();
 	});
 
-	it("shows warning summary, attention resources, and repair actions", () => {
+	it("shows warning summary, attention resources, and repair actions", async () => {
 		const store = useOfflineSyncStore();
 		store.setSummary({
 			networkOnline: true,
@@ -239,6 +239,9 @@ describe("OfflineStatusPanel", () => {
 		expect(
 			wrapper.get('[data-test="offline-status-action-refresh"]').text(),
 		).toContain("Refresh Offline Data");
+		expect(wrapper.find('[data-test="offline-status-action-rebuild"]').exists()).toBe(false);
+		expect(wrapper.find('[data-test="offline-status-action-clear-cache"]').exists()).toBe(false);
+		await wrapper.setProps({ canMaintain: true });
 		expect(
 			wrapper.get('[data-test="offline-status-action-rebuild"]').text(),
 		).toContain("Rebuild Offline Data");
@@ -283,7 +286,7 @@ describe("OfflineStatusPanel", () => {
 			},
 			template: `
 				<OfflineStatusPanel
-					:model-value="true"
+					:model-value="true" :can-maintain="true"
 					@toggle-offline="toggleCount += 1"
 					@refresh-offline-data="refreshCount += 1"
 					@rebuild-offline-data="rebuildCount += 1"

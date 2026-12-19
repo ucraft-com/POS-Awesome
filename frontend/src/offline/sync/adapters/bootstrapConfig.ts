@@ -1,4 +1,7 @@
+import { layoutSwitches } from "../../../posapp/utils/layoutRefresh";
 import {
+	getOpeningStorage,
+	setOpeningStorage,
 	savePriceListMetaCache,
 	setTaxInclusiveSetting,
 } from "../../cache";
@@ -26,7 +29,9 @@ type BootCriticalSyncArgs = {
 };
 
 function findChange(response: SyncResponse, key: string) {
-	return (response?.changes || []).find((entry) => entry?.key === key) || null;
+	return (
+		(response?.changes || []).find((entry) => entry?.key === key) || null
+	);
 }
 
 async function finalizeState(
@@ -42,12 +47,58 @@ async function finalizeState(
 		response,
 		watermark: args.watermark,
 	});
-	return buildResourceSyncResult(resourceId, status, response, args.watermark);
+	return buildResourceSyncResult(
+		resourceId,
+		status,
+		response,
+		args.watermark,
+	);
+}
+
+function cacheOpeningLayout(
+	opening: any,
+	profile: SyncScopedProfile,
+	data: any,
+) {
+	const cached = opening?.pos_profile;
+	const shift = opening?.pos_opening_shift;
+	if (
+		!data.layout ||
+		!cached ||
+		!shift?.name ||
+		opening !== getOpeningStorage() ||
+		!shift.user ||
+		shift.user !== (globalThis as any).frappe?.session?.user ||
+		!profile.company ||
+		profile.company !== data.company ||
+		cached.company !== data.company ||
+		profile.name !== data.profile_name ||
+		cached.name !== data.profile_name ||
+		(shift.pos_profile && shift.pos_profile !== cached.name) ||
+		!data.profile_modified ||
+		cached.modified !== data.profile_modified ||
+		(profile.modified && profile.modified !== cached.modified)
+	)
+		return;
+
+	// Never mark an older full profile fresh with a partial config response.
+	// Clone the cached opening so an active cart retains its original profile.
+	const next = { ...cached };
+	let changed = false;
+	for (const key of layoutSwitches) {
+		const value = data.layout[key];
+		if ((value === 0 || value === 1) && value !== cached[key]) {
+			next[key] = value;
+			changed = true;
+		}
+	}
+	if (changed) setOpeningStorage({ ...opening, pos_profile: next });
 }
 
 export async function syncBootstrapConfigResource(
 	args: BootCriticalSyncArgs,
 ): Promise<ResourceSyncResult> {
+	const opening = getOpeningStorage();
 	const response = await args.fetcher({
 		posProfile: args.posProfile,
 		watermark: args.watermark,
@@ -66,6 +117,7 @@ export async function syncBootstrapConfigResource(
 
 	const bootstrapChange = findChange(response, "bootstrap_config");
 	if (bootstrapChange?.data) {
+		cacheOpeningLayout(opening, args.posProfile, bootstrapChange.data);
 		const taxInclusive = bootstrapChange.data.tax_inclusive;
 		if (taxInclusive !== null && typeof taxInclusive !== "undefined") {
 			setTaxInclusiveSetting(Boolean(taxInclusive));
@@ -75,7 +127,8 @@ export async function syncBootstrapConfigResource(
 				...args.posProfile,
 				name: bootstrapChange.data.profile_name || args.posProfile.name,
 				modified:
-					bootstrapChange.data.profile_modified || args.posProfile.modified,
+					bootstrapChange.data.profile_modified ||
+					args.posProfile.modified,
 			},
 			cacheState: {
 				taxInclusive:

@@ -64,7 +64,7 @@
 				<div v-if="isCreditSale" class="payment-options-panel__content">
 					<VueDatePicker
 						:model-value="newCreditDueDate"
-						model-type="format"
+						model-type="yyyy-MM-dd"
 						format="dd-MM-yyyy"
 						:min-date="new Date()"
 						auto-apply

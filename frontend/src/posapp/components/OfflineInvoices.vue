@@ -15,9 +15,9 @@
 								<div class="icon-glow"></div>
 							</div>
 							<div class="header-text-revamped">
-								<h2 class="header-title-revamped">{{ __("Offline Invoices") }}</h2>
+								<h2 class="header-title-revamped">{{ __("Invoice Sync") }}</h2>
 								<p class="header-subtitle-revamped">
-									{{ __("Manage and synchronize your offline transactions") }}
+									{{ __("Review offline sales for this POS profile") }}
 								</p>
 								<div class="header-stats-revamped">
 									<v-chip
@@ -32,7 +32,7 @@
 										{{ invoices.length }} {{ __("Pending Sync") }}
 									</v-chip>
 									<v-chip
-										v-else
+										v-else-if="queueReady && !loading"
 										color="success"
 										variant="elevated"
 										size="default"
@@ -40,7 +40,7 @@
 										elevation="2"
 									>
 										<v-icon start size="16">mdi-check-circle</v-icon>
-										{{ __("All Synchronized") }}
+										{{ __("No pending invoices") }}
 									</v-chip>
 								</div>
 							</div>
@@ -75,8 +75,11 @@
 							data-test="invoice-recovery-error"
 							>{{ operationError }}</v-alert
 						>
-						<!-- Enhanced Empty State -->
-						<div v-if="!invoices.length" class="empty-state text-center py-12">
+						<v-progress-linear v-if="loading" indeterminate :aria-label="__('Checking the invoice queue')" />
+						<v-btn v-if="!loading && !queueReady" variant="text" @click="reloadInvoices">
+							{{ __("Reload invoice queue") }}
+						</v-btn>
+						<div v-if="queueReady && !loading && !invoices.length" class="empty-state text-center py-12">
 							<div class="empty-icon-wrapper mb-4">
 								<v-icon size="80" color="success" class="empty-icon"
 									>mdi-check-circle-outline</v-icon
@@ -91,7 +94,7 @@
 						</div>
 
 						<!-- Enhanced Invoices Table -->
-						<div v-else class="table-container">
+						<div v-if="invoices.length" class="table-container">
 							<v-text-field
 								v-model="search"
 								:label="__('Search customer, invoice or status')"
@@ -160,17 +163,16 @@
 								</template>
 
 								<template #item.status="{ item }">
-									<strong>{{
-										item.recovery_state === "draft"
-											? __("Draft — submission pending")
-											: item.status
-									}}</strong>
+									<strong>{{ statusLabel(item) }}</strong>
+									<div class="text-caption" :title="item.request_id">
+										{{ __("Request ID") }}: {{ item.request_id }}
+									</div>
 									<div
 										v-if="item.last_error"
 										class="text-caption"
 										data-test="invoice-sync-error"
 									>
-										{{ item.last_error }}
+										{{ invoiceSyncError(item.last_error) }}
 									</div>
 									<div class="text-caption">
 										{{ __("Attempts") }}: {{ item.retry_count || 0 }}
@@ -181,7 +183,7 @@
 									<v-btn
 										variant="text"
 										size="small"
-										:disabled="busy || item.status === 'syncing'"
+										:disabled="busy || offline || item.status === 'syncing'"
 										@click="reconcileInvoice(item)"
 										>{{ __("Reconcile") }}</v-btn
 									>
@@ -224,17 +226,12 @@
 							prepend-icon="mdi-sync"
 							@click="$emit('sync-all')"
 							class="sync-action-btn-revamped"
+							:disabled="busy || offline"
 							size="large"
 							elevation="3"
 						>
 							{{ __("Sync All Invoices") }}
 						</v-btn>
-						<div v-else class="sync-status-indicator">
-							<v-icon color="success" size="20" class="mr-2">mdi-check-circle</v-icon>
-							<span class="text-success font-weight-medium">{{
-								__("All invoices are synchronized")
-							}}</span>
-						</div>
 					</div>
 					<div class="actions-right-section">
 						<v-btn
@@ -257,7 +254,9 @@
 <script setup>
 import { computed, ref, watch, onUnmounted } from "vue";
 import { formatUtils } from "../format";
+import { extractServerMessage } from "../services/api";
 import { reprintOfflineReceipt } from "../services/offlineReceiptPrint";
+import { formatStockShortageError } from "../utils/stock";
 import {
 	getInvoiceRecoveryRows,
 	retryInvoiceRecovery,
@@ -272,6 +271,7 @@ defineOptions({
 
 const props = defineProps({
 	modelValue: Boolean,
+	offline: Boolean,
 	posProfile: {
 		type: Object,
 		default: () => ({}),
@@ -289,6 +289,54 @@ const currency_precision = ref(2);
 
 const dialog = ref(props.modelValue);
 const invoices = ref([]);
+const loading = ref(false);
+const queueReady = ref(false);
+const statusLabels = {
+	pending: "Saved on this terminal",
+	syncing: "Sending to ERPNext",
+	retrying: "Waiting to retry",
+	failed: "Needs attention",
+	dead_letter: "Needs attention",
+	draft: "ERPNext draft awaiting submission",
+};
+
+function parseSyncErrorJson(value) {
+	try {
+		return JSON.parse(value);
+	} catch {
+		return null;
+	}
+}
+
+function invoiceSyncError(value) {
+	const saved = parseSyncErrorJson(value);
+	const response = saved?.responseJSON || saved?.xhr?.responseJSON || saved;
+	const fallback = __("Invoice sync failed");
+	const message =
+		extractServerMessage(response, true) ||
+		response?.message ||
+		response?.statusText ||
+		(saved && typeof saved === "object" ? fallback : value);
+	const stock = parseSyncErrorJson(message)?.errors || response?.errors;
+	if (
+		Array.isArray(stock) &&
+		stock.length &&
+		stock.every((row) => row?.item_code && row.requested_qty != null && row.available_qty != null)
+	) {
+		return stock.map((row) => {
+			const item = row.item_name || row.item_code;
+			const label = row.warehouse ? `${item} (${row.warehouse})` : item;
+			return formatStockShortageError(label, row.available_qty, row.requested_qty);
+		}).join(" ");
+	}
+	if (typeof message !== "string") return fallback;
+	return window.frappe?.utils?.strip_html?.(message) || message;
+}
+
+function statusLabel(row) {
+	const status = row.recovery_state === "draft" ? "draft" : row.status;
+	return __(statusLabels[status] || "Pending review");
+}
 const search = ref("");
 const visibleInvoices = computed(() => {
 	const term = String(search.value || "")
@@ -301,7 +349,7 @@ const visibleInvoices = computed(() => {
 			row.invoice.customer_name,
 			row.invoice.name,
 			row.request_id,
-			row.status,
+			statusLabel(row),
 		].some((value) =>
 			String(value || "")
 				.toLowerCase()
@@ -311,6 +359,7 @@ const visibleInvoices = computed(() => {
 });
 const busy = ref(false);
 const operationError = ref("");
+let loadVersion = 0;
 const scope = () => ({ profile: props.posProfile?.name || "", company: props.posProfile?.company });
 const headers = [
 	{
@@ -346,9 +395,13 @@ const headers = [
 ];
 
 watch(
-	() => [props.modelValue, props.posProfile?.name],
+	() => [props.modelValue, props.posProfile?.name, props.posProfile?.company],
 	([val]) => {
 		dialog.value = val;
+		invoices.value = [];
+		queueReady.value = false;
+		operationError.value = "";
+		loadVersion++;
 		if (val) {
 			loadInvoices();
 		}
@@ -395,15 +448,26 @@ function currencySymbol(currency) {
 	return get_currency_symbol?.(currency);
 }
 
-let loadVersion = 0;
 async function loadInvoices() {
 	const version = ++loadVersion;
+	loading.value = true;
 	try {
 		const rows = await getInvoiceRecoveryRows(scope());
-		if (version === loadVersion) invoices.value = rows;
+		if (version !== loadVersion) return;
+		invoices.value = rows;
+		queueReady.value = true;
 	} catch (error) {
+		if (version !== loadVersion) return;
+		queueReady.value = false;
 		operationError.value = error?.message || String(error);
+	} finally {
+		if (version === loadVersion) loading.value = false;
 	}
+}
+
+function reloadInvoices() {
+	operationError.value = "";
+	return loadInvoices();
 }
 
 async function retryInvoice(item) {

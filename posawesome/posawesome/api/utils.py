@@ -194,8 +194,7 @@ def _ensure_pos_profile(pos_profile):
     representation of the same profile. If no valid profile can be resolved a
     user-facing validation error is raised.
     """
-    from frappe import _
-    from frappe import as_json
+    from frappe import _, as_json
 
     profile_dict = None
     profile_json = None
@@ -239,13 +238,21 @@ def _ensure_pos_profile(pos_profile):
 @frappe.whitelist()
 def get_active_pos_profile(user=None):
     """Return the active POS profile for the given user."""
-    user = user or frappe.session.user
+    from posawesome.posawesome.api.pos_access import get_authenticated_pos_user, get_authorized_pos_profile
+    from posawesome.posawesome.settings.runtime import checkout_profile
+
+    current_user = get_authenticated_pos_user()
+    if user and user != current_user:
+        frappe.throw(frappe._("You can only access your own active POS profile."), frappe.PermissionError)
+    user = current_user
     profile = frappe.db.get_value("POS Profile User", {"user": user}, "parent")
     if not profile:
         profile = frappe.db.get_single_value("POS Settings", "pos_profile")
     if not profile:
         return None
-    return frappe.get_doc("POS Profile", profile).as_dict()
+    active = checkout_profile(get_authorized_pos_profile(profile))
+    active.apply_fieldlevel_read_permissions()
+    return active.as_dict()
 
 
 @frappe.whitelist()

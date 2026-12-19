@@ -1,0 +1,20 @@
+{
+ "doctype": "DocType",
+ "name": "POS Awesome Terminal",
+ "module": "POSAwesome",
+ "autoname": "hash",
+ "track_changes": 1,
+ "engine": "InnoDB",
+ "field_order": ["binding", "company", "pos_profile", "terminal_label", "printer", "enabled"],
+ "fields": [
+  {"fieldname":"binding","label":"Registration Key","fieldtype":"Data","unique":1,"hidden":1,"reqd":1},
+  {"fieldname":"company","label":"Company","fieldtype":"Link","options":"Company","reqd":1,"in_list_view":1},
+  {"fieldname":"pos_profile","label":"POS Profile","fieldtype":"Link","options":"POS Profile","reqd":1,"in_list_view":1},
+  {"fieldname":"terminal_label","label":"Terminal Name","fieldtype":"Data","reqd":1,"in_list_view":1},
+  {"fieldname":"printer","label":"QZ Printer","fieldtype":"Data","in_list_view":1},
+  {"fieldname":"enabled","label":"Enabled","fieldtype":"Check","default":"0","in_list_view":1}
+ ],
+ "permissions": [{"role":"System Manager","read":1}],
+ "sort_field":"modified",
+ "sort_order":"DESC"
+}

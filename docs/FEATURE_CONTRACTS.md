@@ -192,6 +192,10 @@ Rules:
   pending-work counts, and rechecks before navigation. Active payment/recovery,
   exchanges and sync operations block it. It never clears cache or submits work;
   expired delivery leases remain durable and do not permanently block reload.
+  Device-wide saved cart and submission journal counts are shown separately from
+  pending invoices: these journals can block cache deletion even with zero
+  pending invoices. Cache-clear failures show their underlying error in the
+  notification detail; they never bypass the recovery-data protection.
 
 ---
 

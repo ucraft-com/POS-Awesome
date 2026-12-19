@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { parse } from "@vue/compiler-sfc";
 import ts from "typescript";
@@ -11,6 +11,11 @@ import invoiceSource from "../src/posapp/components/pos/Invoice.vue?raw";
 const Box = defineComponent({
 	setup(_, { slots }) {
 		return () => h("div", {}, slots.default?.());
+	},
+});
+const Button = defineComponent({
+	setup(_, { slots }) {
+		return () => h("button", {}, slots.default?.());
 	},
 });
 const Tooltip = defineComponent({
@@ -37,6 +42,13 @@ const mountBalance = (balance: any, loading = false, show = true, extra: Record<
 		},
 		global: {
 			components: {
+				VBtn: Button,
+				VDialog: Box,
+				VCard: Box,
+				VCardTitle: Box,
+				VCardText: Box,
+				VCardActions: Box,
+				VSpacer: Box,
 				VSheet: Box,
 				VRow: Box,
 				VCol: Box,
@@ -132,5 +144,28 @@ describe("PostingDateRow customer balance", () => {
 				.wrapper.find(".balance-container")
 				.exists(),
 		).toBe(false);
+	});
+});
+
+describe("Customer credit summary", () => {
+	it("shows that a connection is required without querying ERPNext", async () => {
+		const call = vi.fn();
+		window.frappe = { ...window.frappe, call } as any;
+		const { wrapper } = mountBalance(0, false, true, { customer: "CUST-A", online: false });
+		await wrapper.get("button").trigger("click");
+		expect(wrapper.text()).toContain("Credit summary requires a connection.");
+		expect(call).not.toHaveBeenCalled();
+	});
+
+	it("drops a response for the previous customer", async () => {
+		let resolve!: (value: unknown) => void;
+		const call = vi.fn(() => new Promise((done) => { resolve = done; }));
+		window.frappe = { ...window.frappe, call } as any;
+		const { wrapper } = mountBalance(null, false, true, { customer: "CUST-A", online: true });
+		await wrapper.get("button").trigger("click");
+		await wrapper.setProps({ customer: "CUST-B" });
+		resolve({ message: { company: "Previous Company", outstanding: { USD: 25 } } });
+		await flushPromises();
+		expect(wrapper.text()).not.toContain("Previous Company");
 	});
 });

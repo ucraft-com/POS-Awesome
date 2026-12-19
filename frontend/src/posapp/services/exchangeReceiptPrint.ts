@@ -406,11 +406,12 @@ export async function printExchangeReceipt(
 			if (useRaw) {
 				await sendRawToQz(
 					buildEscPosExchangeReceipt(doc, profile),
-					profile?.posa_qz_printer_name,
+					undefined,
+					profile,
 				);
 			} else {
 				await printHtmlViaQz(html, {
-					printerName: profile?.posa_qz_printer_name,
+					profile,
 				});
 			}
 			return;

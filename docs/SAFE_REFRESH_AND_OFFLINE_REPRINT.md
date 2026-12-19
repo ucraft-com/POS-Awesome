@@ -27,7 +27,8 @@ is created/submitted, no reservation is released, and no retry state is changed.
   crashed claims are retained, counted and left for normal recovery, not deleted.
 - Counts and persistence are rechecked on confirmation. Cancellation never
   triggers the reload callback. Browser-cancelled navigation offers Cancel/Retry
-  after five seconds instead of trapping the operator behind a permanent spinner.
+  after five seconds with an informational delayed-navigation notice instead of
+  claiming a reload failure or trapping the operator behind a permanent spinner.
 - Refresh from language changes, successful cache-clear completion and Alt+Home
   uses the gate too. Boot recovery, authentication/navigation and browser toolbar
   actions retain their own established behavior.
@@ -184,3 +185,58 @@ remain subject to browser storage durability and the existing 200ms snapshot
 debounce. No screenshots or temporary test logs are included in the changes.
 
 Suggested commit: `feat(offline): add safe refresh and pending receipt reprint`
+
+
+## Zero-pending cache-clear diagnostics
+
+Pending invoice counts do not include every saved cashier cart or submission
+intent journal on the device. Safe Refresh now shows both journal counts using
+the same device-wide reader as the cache-clear guard, including other cashier or
+profile sessions. They do not prevent a normal Safe Refresh. Destructive cache
+clearing still protects those records and its failure notification includes the
+underlying error rather than only “Failed to clear cache”.
+
+The reported intermittent terminal error was no longer reproducible by the user;
+this change improves diagnostics and does not claim to resolve an unidentified
+runtime failure. No recovery record is deleted or automatically reconciled.
+
+Verification: 50 focused tests passed across safe refresh, its dialog, navbar,
+offline reliability and invoice layout. The zero-pending test retains a saved
+cart and submission intent, verifies both counts, and checks that cache deletion
+remains blocked. The dialog test verifies that these records still allow refresh,
+and the navbar test checks that the underlying failure reaches notification
+history. Production build/type checking and the Chrome 109 CSS audit passed.
+
+
+## Delayed navigation follow-up
+
+The previous five-second watchdog reported “The browser did not finish reloading”
+without evidence of failure. A navigation can keep the old document visible while
+waiting for its response. Pending invoice counts do not diagnose this condition.
+
+The watchdog now offers an informational delayed-reload notice and explicit
+Retry refresh/Cancel controls. Retry rechecks persistence and active work before
+requesting navigation again; no automatic reload loop is introduced. The timer
+starts after a custom reload action finishes, and pagehide clears it when the
+browser commits navigation. Unrelated keyboard input remains available during a
+pending action; refresh shortcuts still cannot start duplicate actions. Actual
+storage/check/navigation exceptions remain errors and keep the retry-check flow.
+
+Focused unit coverage checks delayed/cancelled navigation, a slow async action,
+pagehide cleanup, retry revalidation, ordinary typing and actual thrown errors.
+The opt-in live test holds a real document response beyond the five-second
+watchdog, checks the informational state, releases the response and verifies
+that the app reloads with a local storage probe retained. Run on the disposable
+v16 fixture with `POSA_SAFE_REFRESH_E2E=1`:
+
+```sh
+yarn playwright test tests/e2e/counter-grid-performance.spec.ts --grep 'safe refresh completes' --workers=1
+```
+
+Verification passed: 22 focused safe-refresh/dialog/update-prompt unit tests,
+affected-file ESLint, TypeScript/production build and Chrome 109 CSS audit. The
+live v16 delayed-navigation test passed in 32.1 seconds: it held the document
+response for 6.5 seconds, observed the informational retry state, preserved native
+redirects, reopened Counter Grid and confirmed that local storage was retained.
+This fixes the watchdog's false failure report; elapsed time alone cannot
+establish why a particular deployed browser has not completed navigation.

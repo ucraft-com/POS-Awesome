@@ -1198,12 +1198,29 @@ html body .retail-pay__amount {
 /* invoice + summary stack inside the right column */
 html body .pos-main-container--retail .dynamic-col--invoice .sticky-summary-card.retail-summary-card {
 	position: static !important;
-	margin-top: 12px !important;
+	margin-top: 0 !important;
+}
+
+/* Desktop checkout scrolls above the footer. Compact checkout uses its measured mobile dock. */
+html body .pos-main-container.pos-main-container--desktop {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	padding-bottom: 0;
+}
+.pos-main-container--desktop > .v-row:not(.dynamic-main-row) {
+	flex: none;
+}
+.pos-main-container--desktop > .dynamic-main-row {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
 }
 
 /* ======================================================= full-height fit */
 html body .pos-main-container.pos-main-container--retail {
-	height: calc(100dvh - 56px);
+	height: 100%;
 	padding-bottom: 0 !important;
 	overflow: auto;
 }
@@ -1310,6 +1327,21 @@ html[data-theme="dark"] body .retail-totals {
 	border: 1px solid rgba(247, 143, 30, 0.35);
 }
 
+/* Keep cart rows visible below the status strip on short registers. */
+@media (max-height: 820px) {
+	html body .pos-main-container--retail .retail-sale-head {
+		margin-bottom: 0;
+	}
+	html body .pos-main-container--retail .retail-sale-head__copy {
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+	}
+	html body .pos-main-container--retail .retail-sale-head__copy .retail-eyebrow {
+		white-space: nowrap;
+	}
+}
+
 /* Keep customization and sale actions usable in the narrower invoice pane. */
 html body .retail-actions .workspace-buttons__item > .v-btn .v-btn__content { width: 100%; gap: 8px; }
 html body .retail-actions .workspace-buttons__item > .retail-pay .v-btn__content { justify-content: space-between; }
@@ -1343,6 +1375,10 @@ html body .invoice-shell--retail .invoice-card-layout--compact .invoice-items-ca
 html body .invoice-shell--retail .items-table-wrapper--retail {
  min-height: 0 !important;
  margin-top: 0;
+}
+/* The compact card already reserves space for the layout button. */
+html body .invoice-shell--retail .invoice-customer-section--compact .customer-input-wrapper {
+ padding-right: 0;
 }
 html body .invoice-shell--retail .invoice-customer-section--compact .v-field {
  --v-input-control-height: 38px;

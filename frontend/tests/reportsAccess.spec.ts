@@ -343,7 +343,7 @@ describe("Reports supervisor gating", () => {
 		expect(wrapper.text()).toContain("Refresh");
 	});
 
-	it("loads the dashboard with POS Profile scope, report month, limits, and fast-moving params", async () => {
+	it("lets the server choose the initial scope and sends profile limits and month", async () => {
 		vi.mocked(fetchDashboardData).mockResolvedValue(dashboardFixture());
 		const employeeStore = useEmployeeStore();
 		employeeStore.setCurrentCashier({
@@ -359,7 +359,7 @@ describe("Reports supervisor gating", () => {
 		expect(fetchDashboardData).toHaveBeenCalledWith(
 			expect.objectContaining({
 				pos_profile: "Main POS",
-				scope: "all",
+				scope: undefined,
 				profile_filter: undefined,
 				report_month: currentMonthToken(),
 				low_stock_threshold: 8,
@@ -380,6 +380,23 @@ describe("Reports supervisor gating", () => {
 				fast_moving_search: undefined,
 			}),
 		);
+	});
+
+	it("uses the site current-profile default without requesting company data", async () => {
+		vi.mocked(fetchDashboardData).mockResolvedValue({
+			...dashboardFixture(),
+			scope: "current",
+			default_scope: "current",
+		});
+		useEmployeeStore().setCurrentCashier({
+			user: "supervisor@example.com",
+			full_name: "Supervisor",
+			is_supervisor: true,
+		});
+		const wrapper = mountReports();
+		await flushPromises();
+		expect(wrapper.text()).toContain("Scope: Current Profile");
+		expect(fetchDashboardData).toHaveBeenCalledTimes(1);
 	});
 
 	it("renders loaded sales, payment, inventory, and supplier fixture data", async () => {

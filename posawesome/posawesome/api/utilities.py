@@ -926,6 +926,15 @@ def get_current_user_language():
         return {"success": False, "message": "Failed to get language"}
 
 
+def apply_user_language(lang_code):
+    """Apply a validated language in the current request's transaction."""
+    user = frappe.session.user
+    frappe.db.set_value("User", user, "language", lang_code, update_modified=False)
+    frappe.clear_cache(user=user)
+    _get_user_language_cached.cache_clear()
+    _set_active_session_language(lang_code)
+
+
 @frappe.whitelist()
 def set_current_user_language(lang_code):
     """Set language with optimized database operations."""
@@ -947,15 +956,7 @@ def set_current_user_language(lang_code):
                 "message": f"Language '{lang_code}' is not supported",
             }
 
-        # Batch database operations
-        frappe.db.set_value("User", user, "language", lang_code, update_modified=False)
-        frappe.db.commit()
-
-        # Clear specific caches
-        frappe.clear_cache(user=user)
-        _get_user_language_cached.cache_clear()
-        _set_active_session_language(lang_code)
-
+        apply_user_language(lang_code)
         return {
             "success": True,
             "message": f"Language set to {lang_code}",

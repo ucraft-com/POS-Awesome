@@ -73,31 +73,61 @@ export const counterGridItemNeedsSelection = (
 
 export function resolveCounterGridDirectEntry(
 	rawQuery: unknown,
-	lookup: CounterGridDirectEntryLookup,
+	...lookups: CounterGridDirectEntryLookup[]
 ): CounterGridDirectEntryResolution {
 	const query = String(rawQuery || "").trim();
 	if (!query) return { kind: "dialog", reason: "empty" };
 
-	const codeItem = lookup.getItemByCode(query) || null;
-	const barcodeItem = lookup.getItemByBarcode(query) || null;
-	if (!codeItem && !barcodeItem) {
-		return { kind: "dialog", reason: "not-found" };
-	}
+	const matches = lookups
+		.flatMap((lookup) => [
+			{
+				item: lookup.getItemByBarcode(query),
+				matchType: "barcode" as const,
+			},
+			{
+				item: lookup.getItemByCode(query),
+				matchType: "item-code" as const,
+			},
+		])
+		.filter((match) => match.item != null);
+	const item = matches[0]?.item;
+	if (!item) return { kind: "dialog", reason: "not-found" };
 
 	if (
-		codeItem &&
-		barcodeItem &&
-		itemIdentity(codeItem) !== itemIdentity(barcodeItem)
+		matches.some((match) => itemIdentity(match.item) !== itemIdentity(item))
 	) {
 		return { kind: "dialog", reason: "ambiguous" };
 	}
-
-	const item = barcodeItem || codeItem;
-	if (!item) return { kind: "dialog", reason: "not-found" };
-	const matchType = barcodeItem ? "barcode" : "item-code";
-	if (counterGridItemNeedsSelection(item, query, matchType)) {
+	if (
+		matches.some(
+			(match) =>
+				match.item &&
+				counterGridItemNeedsSelection(
+					match.item,
+					query,
+					match.matchType,
+				),
+		)
+	) {
 		return { kind: "dialog", reason: "selection-required", item };
 	}
 
+	const matchType = matches.some((match) => match.matchType === "barcode")
+		? "barcode"
+		: "item-code";
 	return { kind: "direct", item, matchType };
+}
+
+
+/** Search may return fuzzy matches: only an unambiguous exact code/barcode can add directly. */
+export function resolveCounterGridSearchResults(query: unknown, items: CounterGridDirectEntryItem[] = []): CounterGridDirectEntryResolution {
+	const term = String(query || "").trim().toLowerCase();
+	const lookups = items.map((item) => ({
+		getItemByCode: () => itemIdentity(item).toLowerCase() === term ? item : null,
+		getItemByBarcode: () => {
+			const barcodes = [item.barcode, ...(Array.isArray(item.item_barcode) ? item.item_barcode : []), ...(Array.isArray(item.barcodes) ? item.barcodes : [])];
+			return barcodes.some((row) => String(typeof row === "object" ? row?.barcode || "" : row || "").trim().toLowerCase() === term) ? item : null;
+		},
+	}));
+	return resolveCounterGridDirectEntry(query, ...lookups);
 }

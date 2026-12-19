@@ -60,6 +60,38 @@ describe("invoice offline fallbacks", () => {
 		]);
 	});
 
+	it("keeps zero-day profile returns and falls back only when profile validity is off", async () => {
+		const { useInvoiceDetails } = await import(
+			"../src/posapp/composables/pos/invoice/useInvoiceDetails"
+		);
+		const posProfile = ref({
+			posa_enable_return_validity: 1,
+			posa_return_validity_days: 0,
+		});
+		const details = useInvoiceDetails({
+			invoiceDoc: ref({}),
+			posProfile,
+			invoiceType: ref("Invoice"),
+			posSettings: ref({
+				posa_enable_return_validity: 1,
+				posa_return_validity_days: 2,
+			}),
+		});
+		const doc = { posting_date: "2028-02-28", posa_return_valid_upto: "" };
+		details.initializeReturnValidity(doc);
+		expect(doc.posa_return_valid_upto).toBe("2028-02-28");
+		posProfile.value.posa_return_validity_days = 1;
+		expect(details.calculateReturnValidUntil(doc.posting_date)).toBe(
+			"2028-02-29",
+		);
+		posProfile.value.posa_enable_return_validity = 0;
+		expect(details.calculateReturnValidUntil(doc.posting_date)).toBe(
+			"2028-03-01",
+		);
+		details.initializeReturnValidity(doc);
+		expect(doc.posa_return_valid_upto).toBe("2028-02-28");
+	});
+
 	it("uses cached customer addresses when address lookup fails", async () => {
 		const offlineCache = await import("../src/offline/cache");
 		offlineCache.saveCustomerAddressesCache("CUST-1", [
@@ -179,7 +211,9 @@ describe("invoice offline fallbacks", () => {
 
 	it("rebuilds cart rates from the original price-list rate when currency is toggled back", async () => {
 		const { useUIStore } = await import("../src/posapp/stores/uiStore");
-		const { useInvoiceStore } = await import("../src/posapp/stores/invoiceStore");
+		const { useInvoiceStore } = await import(
+			"../src/posapp/stores/invoiceStore"
+		);
 		const { useInvoiceCurrency } = await import(
 			"../src/posapp/composables/pos/invoice/useInvoiceCurrency"
 		);

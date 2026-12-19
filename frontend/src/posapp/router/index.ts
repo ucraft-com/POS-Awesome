@@ -7,28 +7,52 @@ import {
 	isDynamicImportFailure,
 	recoverFromChunkLoadError,
 } from "../utils/chunkLoadRecovery";
-import { resolvePosAppRouteFullPath } from "../../loader-utils";
+import {
+	resolvePosAppBasePath,
+	resolvePosAppRouteFullPath,
+} from "../../loader-utils";
 import OfflineRouteUnavailable from "../components/system/OfflineRouteUnavailable.vue";
 
 const OFFLINE_ROUTE_UNAVAILABLE_NAME = "offline-route-unavailable";
 
 const routes = [
+	{
+		path: "/settings",
+		component: () => import("../components/settings/SettingsCenter.vue"),
+		meta: {
+			title: "Settings Center",
+			layout: "settings",
+			loadingMessage: "Loading settings...",
+		},
+	},
 	{ path: "/", redirect: "/pos" },
 	{
 		path: "/pos",
 		component: () => import("../components/pos/shell/Pos.vue"),
-		meta: { title: "POS", layout: "default", loadingMessage: "Loading POS..." },
+		meta: {
+			title: "POS",
+			layout: "default",
+			loadingMessage: "Loading POS...",
+		},
 	},
 	{
 		path: "/orders",
 		component: () =>
 			import("../components/pos/purchase/PurchaseOrders.vue"),
-		meta: { title: "Orders", layout: "default", loadingMessage: "Loading orders..." },
+		meta: {
+			title: "Orders",
+			layout: "default",
+			loadingMessage: "Loading orders...",
+		},
 	},
 	{
 		path: "/payments",
 		component: () => import("../components/pos/shell/PayView.vue"),
-		meta: { title: "Payments", layout: "default", loadingMessage: "Loading payments..." },
+		meta: {
+			title: "Payments",
+			layout: "default",
+			loadingMessage: "Loading payments...",
+		},
 	},
 	{
 		path: "/gift-cards",
@@ -51,7 +75,11 @@ const routes = [
 	{
 		path: "/reports",
 		component: () => import("@/posapp/components/reports/Reports.vue"),
-		meta: { title: "Reports", layout: "default", loadingMessage: "Loading reports..." },
+		meta: {
+			title: "Reports",
+			layout: "default",
+			loadingMessage: "Loading reports...",
+		},
 	},
 	{
 		path: "/barcode",
@@ -149,7 +177,9 @@ export function resolveRouteLoadingMessage(
 }
 
 const createPosAppRouter = () => {
-	const history = createWebHistory("/app/posapp");
+	const history = createWebHistory(
+		resolvePosAppBasePath(window.location.pathname),
+	);
 	const router = createRouter({
 		history,
 		routes,

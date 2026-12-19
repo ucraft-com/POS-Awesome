@@ -1,0 +1,897 @@
+{
+  "revision": "316a03a7b660b672b40f23c75c920128a924669e",
+  "version": "ERPNext 16.63.0",
+  "purpose": "Metadata only, not site values. Runtime schema/version discovery is required for other v16 releases.",
+  "fields": [
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "general",
+      "metadata": {
+        "default": "0",
+        "fieldname": "disabled",
+        "fieldtype": "Check",
+        "label": "Disabled"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "customers",
+      "metadata": {
+        "fieldname": "customer",
+        "fieldtype": "Link",
+        "label": "Customer",
+        "options": "Customer"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "general",
+      "metadata": {
+        "fieldname": "company",
+        "fieldtype": "Link",
+        "label": "Company",
+        "options": "Company",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "general",
+      "metadata": {
+        "fetch_from": "company.country",
+        "fieldname": "country",
+        "fieldtype": "Read Only",
+        "label": "Country"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "general",
+      "metadata": {
+        "fieldname": "company_address",
+        "fieldtype": "Link",
+        "label": "Company Address",
+        "options": "Address"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "staff",
+      "metadata": {
+        "fieldname": "applicable_for_users",
+        "fieldtype": "Table",
+        "label": "Applicable for Users",
+        "options": "POS Profile User"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "payments",
+      "metadata": {
+        "fieldname": "payments",
+        "fieldtype": "Table",
+        "label": "Payment Methods",
+        "options": "POS Payment Method",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "stock",
+      "metadata": {
+        "description": "Only show Items from these Item Groups",
+        "fieldname": "item_groups",
+        "fieldtype": "Table",
+        "label": "Item Groups",
+        "options": "POS Item Group"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "customers",
+      "metadata": {
+        "description": "Only show Customer of these Customer Groups",
+        "fieldname": "customer_groups",
+        "fieldtype": "Table",
+        "label": "Customer Groups",
+        "options": "POS Customer Group"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "printing",
+      "metadata": {
+        "fieldname": "letter_head",
+        "fieldtype": "Link",
+        "label": "Letter Head",
+        "options": "Letter Head"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "printing",
+      "metadata": {
+        "fieldname": "tc_name",
+        "fieldtype": "Link",
+        "label": "Terms and Conditions",
+        "options": "Terms and Conditions"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "printing",
+      "metadata": {
+        "fieldname": "select_print_heading",
+        "fieldtype": "Link",
+        "label": "Print Heading",
+        "options": "Print Heading"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "selling_price_list",
+        "fieldtype": "Link",
+        "label": "Price List",
+        "options": "Price List"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "currency",
+        "fieldtype": "Link",
+        "label": "Currency",
+        "options": "Currency",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "write_off_account",
+        "fieldtype": "Link",
+        "label": "Write Off Account",
+        "options": "Account",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "write_off_cost_center",
+        "fieldtype": "Link",
+        "label": "Write Off Cost Center",
+        "options": "Cost Center",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "account_for_change_amount",
+        "fieldtype": "Link",
+        "label": "Account for Change Amount",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "income_account",
+        "fieldtype": "Link",
+        "label": "Income Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "expense_account",
+        "fieldtype": "Link",
+        "label": "Expense Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "cost_center",
+        "fieldtype": "Link",
+        "label": "Cost Center",
+        "options": "Cost Center"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "taxes_and_charges",
+        "fieldtype": "Link",
+        "label": "Taxes and Charges",
+        "options": "Sales Taxes and Charges Template"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "default": "Grand Total",
+        "fieldname": "apply_discount_on",
+        "fieldtype": "Select",
+        "label": "Apply Discount On",
+        "options": "Grand Total\nNet Total"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "tax_category",
+        "fieldtype": "Link",
+        "label": "Tax Category",
+        "options": "Tax Category"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "printing",
+      "metadata": {
+        "fieldname": "print_format",
+        "fieldtype": "Link",
+        "label": "Print Format",
+        "options": "Print Format"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "stock",
+      "metadata": {
+        "depends_on": "update_stock",
+        "fieldname": "warehouse",
+        "fieldtype": "Link",
+        "label": "Warehouse",
+        "options": "Warehouse",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "fieldname": "ignore_pricing_rule",
+        "fieldtype": "Check",
+        "label": "Ignore Pricing Rule"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "stock",
+      "metadata": {
+        "default": "1",
+        "fieldname": "update_stock",
+        "fieldtype": "Check",
+        "label": "Update Stock",
+        "read_only": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "stock",
+      "metadata": {
+        "default": "0",
+        "fieldname": "hide_unavailable_items",
+        "fieldtype": "Check",
+        "label": "Hide Unavailable Items"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "layout",
+      "metadata": {
+        "default": "0",
+        "fieldname": "hide_images",
+        "fieldtype": "Check",
+        "label": "Hide Images"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "layout",
+      "metadata": {
+        "default": "0",
+        "fieldname": "auto_add_item_to_cart",
+        "fieldtype": "Check",
+        "label": "Automatically Add Filtered Item To Cart"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "fieldname": "allow_rate_change",
+        "fieldtype": "Check",
+        "label": "Allow User to Edit Rate"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "fieldname": "allow_discount_change",
+        "fieldtype": "Check",
+        "label": "Allow User to Edit Discount"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "stock",
+      "metadata": {
+        "default": "0",
+        "fieldname": "validate_stock_on_save",
+        "fieldtype": "Check",
+        "label": "Validate Stock on Save"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "accounting",
+      "metadata": {
+        "default": "1",
+        "description": "Auto write off precision loss while consolidation",
+        "fieldname": "write_off_limit",
+        "fieldtype": "Currency",
+        "label": "Write Off Limit",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "description": "If enabled, the consolidated invoices will have rounded total disabled",
+        "fieldname": "disable_rounded_total",
+        "fieldtype": "Check",
+        "label": "Disable Rounded Total"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "reports",
+      "metadata": {
+        "fieldname": "utm_campaign",
+        "fieldtype": "Link",
+        "label": "Campaign",
+        "options": "UTM Campaign"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "reports",
+      "metadata": {
+        "fieldname": "utm_source",
+        "fieldtype": "Link",
+        "label": "Source",
+        "options": "UTM Source"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "reports",
+      "metadata": {
+        "fieldname": "utm_medium",
+        "fieldtype": "Link",
+        "label": "Medium",
+        "options": "UTM Campaign"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "printing",
+      "metadata": {
+        "default": "0",
+        "fieldname": "print_receipt_on_order_complete",
+        "fieldtype": "Check",
+        "label": "Print Receipt on Order Complete"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "reports",
+      "metadata": {
+        "fieldname": "project",
+        "fieldtype": "Link",
+        "label": "Project",
+        "options": "Project"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "payments",
+      "metadata": {
+        "default": "1",
+        "fieldname": "set_grand_total_to_default_mop",
+        "fieldtype": "Check",
+        "label": "Set Grand Total to Default Payment Method"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "layout",
+      "metadata": {
+        "default": "Always Ask",
+        "fieldname": "action_on_new_invoice",
+        "fieldtype": "Select",
+        "label": "Action on New Invoice",
+        "options": "Always Ask\nSave Changes and Load New Invoice\nDiscard Changes and Load New Invoice"
+      }
+    },
+    {
+      "doctype": "POS Profile",
+      "source": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_profile/pos_profile.json",
+      "scope": "setup",
+      "category": "payments",
+      "metadata": {
+        "default": "0",
+        "description": "Applicable on POS Invoice",
+        "fieldname": "allow_partial_payment",
+        "fieldtype": "Check",
+        "label": "Allow Partial Payment"
+      }
+    },
+    {
+      "doctype": "POS Settings",
+      "source": "erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "invoice_fields",
+        "fieldtype": "Table",
+        "label": "POS Additional Fields",
+        "options": "POS Field"
+      }
+    },
+    {
+      "doctype": "POS Settings",
+      "source": "erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "pos_search_fields",
+        "fieldtype": "Table",
+        "label": "POS Search Fields",
+        "options": "POS Search Fields"
+      }
+    },
+    {
+      "doctype": "POS Settings",
+      "source": "erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "default": "Sales Invoice",
+        "description": "The system will create a Sales Invoice or a POS Invoice from the POS interface based on this setting. For high-volume transactions, it is recommended to use POS Invoice.",
+        "fieldname": "invoice_type",
+        "fieldtype": "Select",
+        "label": "Invoice Type Created via POS Screen",
+        "options": "Sales Invoice\nPOS Invoice"
+      }
+    },
+    {
+      "doctype": "POS Settings",
+      "source": "erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/pos_settings/pos_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "description": "If enabled, ledger entries will be posted for change amount in POS transactions",
+        "fieldname": "post_change_gl_entries",
+        "fieldtype": "Check",
+        "label": "Create Ledger Entries for Change Amount",
+        "options": "1"
+      }
+    },
+    {
+      "doctype": "Stock Settings",
+      "source": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "scope": "app",
+      "category": "stock",
+      "metadata": {
+        "fieldname": "stock_uom",
+        "fieldtype": "Link",
+        "label": "Default Stock UOM",
+        "options": "UOM"
+      }
+    },
+    {
+      "doctype": "Stock Settings",
+      "source": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "scope": "app",
+      "category": "stock",
+      "metadata": {
+        "fieldname": "valuation_method",
+        "fieldtype": "Select",
+        "label": "Default Valuation Method",
+        "options": "FIFO\nMoving Average\nLIFO\nStandard Cost"
+      }
+    },
+    {
+      "doctype": "Stock Settings",
+      "source": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/stock/doctype/stock_settings/stock_settings.json",
+      "scope": "app",
+      "category": "stock",
+      "metadata": {
+        "default": "0",
+        "description": "This can be enabled at specific Item level as well",
+        "fieldname": "allow_negative_stock",
+        "fieldtype": "Check",
+        "label": "Allow negative stock"
+      }
+    },
+    {
+      "doctype": "Selling Settings",
+      "source": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "customer_group",
+        "fieldtype": "Link",
+        "label": "Default Customer Group",
+        "options": "Customer Group"
+      }
+    },
+    {
+      "doctype": "Selling Settings",
+      "source": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "territory",
+        "fieldtype": "Link",
+        "label": "Default Territory",
+        "options": "Territory"
+      }
+    },
+    {
+      "doctype": "Selling Settings",
+      "source": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "fieldname": "selling_price_list",
+        "fieldtype": "Link",
+        "label": "Default Price List",
+        "options": "Price List"
+      }
+    },
+    {
+      "doctype": "Selling Settings",
+      "source": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/selling/doctype/selling_settings/selling_settings.json",
+      "scope": "app",
+      "category": "sales",
+      "metadata": {
+        "default": "0",
+        "description": "Enable this to block transactions where the selling price is less than the purchase or valuation rate",
+        "fieldname": "validate_selling_price",
+        "fieldtype": "Check",
+        "label": "Validate selling price for Item against purchase or valuation rate"
+      }
+    },
+    {
+      "doctype": "Accounts Settings",
+      "source": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "scope": "app",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "credit_controller",
+        "fieldtype": "Link",
+        "label": "Role allowed to bypass credit limit",
+        "options": "Role"
+      }
+    },
+    {
+      "doctype": "Accounts Settings",
+      "source": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "scope": "app",
+      "category": "accounting",
+      "metadata": {
+        "default": "1",
+        "fieldname": "add_taxes_from_item_tax_template",
+        "fieldtype": "Check",
+        "label": "Automatically add Taxes and Charges from Item Tax Template"
+      }
+    },
+    {
+      "doctype": "Accounts Settings",
+      "source": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+      "scope": "app",
+      "category": "accounting",
+      "metadata": {
+        "default": "0",
+        "description": "Payment Terms from orders will be fetched into the invoices as is",
+        "fieldname": "automatically_fetch_payment_terms",
+        "fieldtype": "Check",
+        "label": "Automatically fetch Payment Terms from Order/Quotation"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "default_currency",
+        "fieldtype": "Link",
+        "label": "Default Currency",
+        "options": "Currency",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "fieldname": "country",
+        "fieldtype": "Link",
+        "label": "Country",
+        "options": "Country",
+        "reqd": 1
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_bank_account",
+        "fieldtype": "Link",
+        "label": "Default Bank Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_cash_account",
+        "fieldtype": "Link",
+        "label": "Default Cash Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_receivable_account",
+        "fieldtype": "Link",
+        "label": "Default Receivable Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_payable_account",
+        "fieldtype": "Link",
+        "label": "Default Payable Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_expense_account",
+        "fieldtype": "Link",
+        "label": "Default Cost of Goods Sold Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "default_income_account",
+        "fieldtype": "Link",
+        "label": "Default Income Account",
+        "options": "Account"
+      }
+    },
+    {
+      "doctype": "Company",
+      "source": "erpnext/setup/doctype/company/company.json",
+      "url": "https://github.com/frappe/erpnext/blob/316a03a7b660b672b40f23c75c920128a924669e/erpnext/setup/doctype/company/company.json",
+      "scope": "company",
+      "category": "accounting",
+      "metadata": {
+        "depends_on": "eval:!doc.__islocal",
+        "fieldname": "cost_center",
+        "fieldtype": "Link",
+        "label": "Default Cost Center",
+        "options": "Cost Center"
+      }
+    }
+  ]
+}

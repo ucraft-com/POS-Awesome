@@ -6,6 +6,7 @@
 			{
 				'pos-main-container--counter-grid': counterGridActive,
 				'pos-main-container--retail': retailActive,
+				'pos-main-container--desktop': !counterGridActive && !useCompactPosSwitcher && !dialog,
 			},
 		]"
 		:style="[responsiveStyles, layoutStyleOverrides, rtlStyles]"
@@ -101,13 +102,19 @@
 			</section>
 		</v-dialog>
 		<v-row
-			v-if="!counterGridActive"
 			v-show="!dialog"
 			dense
-			class="ma-0 dynamic-main-row"
-			:class="{ 'dynamic-main-row--phone': isPhone, 'retail-main-row': retailActive }"
+			class="ma-0"
+			:class="{
+				'counter-grid-pos': counterGridActive,
+				'dynamic-main-row': !counterGridActive,
+				'dynamic-main-row--phone': !counterGridActive && isPhone,
+				'retail-main-row': retailActive,
+			}"
+			:data-testid="counterGridActive ? 'counter-grid-pos' : undefined"
 		>
 			<v-col
+				v-if="!counterGridActive"
 				v-show="(!useCompactPosSwitcher || compactPanel === 'selector') && activeView === 'items'"
 				:xl="useCompactPosSwitcher ? 12 : 5"
 				:lg="useCompactPosSwitcher ? 12 : 5"
@@ -119,6 +126,7 @@
 				<ItemsSelector context="pos" :presentation="retailActive ? 'retail' : 'classic'" />
 			</v-col>
 			<v-col
+				v-if="!counterGridActive"
 				v-show="(!useCompactPosSwitcher || compactPanel === 'selector') && activeView === 'offers'"
 				:xl="useCompactPosSwitcher ? 12 : 5"
 				:lg="useCompactPosSwitcher ? 12 : 5"
@@ -130,6 +138,7 @@
 				<PosOffers></PosOffers>
 			</v-col>
 			<v-col
+				v-if="!counterGridActive"
 				v-show="(!useCompactPosSwitcher || compactPanel === 'selector') && activeView === 'coupons'"
 				:xl="useCompactPosSwitcher ? 12 : 5"
 				:lg="useCompactPosSwitcher ? 12 : 5"
@@ -142,6 +151,7 @@
 			</v-col>
 			<v-col
 				v-if="
+					!counterGridActive &&
 					(!useCompactPosSwitcher || compactPanel === 'selector') &&
 					activeView === 'payment' &&
 					!usePaymentDialog
@@ -157,24 +167,28 @@
 			</v-col>
 
 			<v-col
-				v-show="!useCompactPosSwitcher || compactPanel === 'invoice'"
+				v-show="counterGridActive || !useCompactPosSwitcher || compactPanel === 'invoice'"
 				:xl="useCompactPosSwitcher ? 12 : 7"
 				:lg="useCompactPosSwitcher ? 12 : 7"
 				:md="useCompactPosSwitcher ? 12 : 7"
 				:sm="useCompactPosSwitcher ? 12 : 7"
 				cols="12"
-				class="pos dynamic-col dynamic-col--invoice"
+				:class="counterGridActive ? 'counter-grid-invoice-container' : 'pos dynamic-col dynamic-col--invoice'"
 			>
-				<Invoice ref="invoicePanel" :presentation="retailActive ? 'retail' : 'classic'"></Invoice>
+				<Invoice ref="invoicePanel" :presentation="counterGridActive ? 'counter-grid' : retailActive ? 'retail' : 'classic'" />
 			</v-col>
-		</v-row>
-		<section v-else v-show="!dialog" class="counter-grid-pos" data-testid="counter-grid-pos">
-			<Invoice ref="invoicePanel" presentation="counter-grid" />
 			<CounterGridHealthStrip
+				v-if="counterGridActive"
 				:warehouse="posProfile?.warehouse"
 				:price-list="posProfile?.selling_price_list"
 			/>
-		</section>
+		</v-row>
+		<CounterGridHealthStrip
+			v-if="!counterGridActive && !useCompactPosSwitcher && !dialog && posProfile?.name"
+			:layout="retailActive ? 'retail' : 'classic'"
+			:warehouse="posProfile.warehouse"
+			:price-list="posProfile.selling_price_list"
+		/>
 		<div v-if="showBottomDock" ref="mobileDock" class="mobile-pos-stack">
 			<div class="mobile-sale-dock">
 				<div class="mobile-sale-dock__copy">
@@ -287,6 +301,12 @@
 					<span>{{ __("Pay") }}</span>
 				</button>
 			</div>
+			<CounterGridHealthStrip
+				v-if="posProfile?.name"
+				layout="classic"
+				:warehouse="posProfile.warehouse"
+				:price-list="posProfile.selling_price_list"
+			/>
 		</div>
 	</div>
 </template>
@@ -312,7 +332,9 @@ import { inject, ref, onMounted, onBeforeUnmount, computed, watch, nextTick } fr
 import { usePosShift } from "../../../composables/pos/shared/usePosShift";
 import { useOffers } from "../../../composables/pos/shared/useOffers";
 // Import the cache cleanup function
-import { clearExpiredCustomerBalances } from "../../../../offline/index";
+import { createLayoutRefresh } from "../../../utils/layoutRefresh";
+import api from "../../../services/api";
+import { clearExpiredCustomerBalances, getOpeningStorage, setOpeningStorage, isOffline } from "../../../../offline/index";
 import { useResponsive } from "../../../composables/core/useResponsive";
 import { useRtl } from "../../../composables/core/useRtl";
 import { useUIStore } from "../../../stores/uiStore.js";
@@ -738,7 +760,34 @@ export default {
 			eventBus,
 		});
 
+		const layout = createLayoutRefresh(
+			() => ({
+				profile: posProfile.value,
+				shift: uiStore.posOpeningShift,
+				user: frappe.session?.user,
+				opening: getOpeningStorage(),
+				idle:
+					!isOffline() && !document.hidden && !uiStore.isLoading && !dialog.value &&
+					activeView.value === "items" && !paymentDialogOpen.value && !itemsCount.value &&
+					!invoiceDoc.value?.items?.length && !invoiceDoc.value?.name &&
+					!invoiceStore.exchangeSession && !invoiceStore.invoiceToLoad && !invoiceStore.orderToLoad &&
+					!counterDirectEntryPending.value && !counterItemSearchOpen.value &&
+					!document.querySelector(".v-overlay--active, dialog[open]"),
+			}),
+			() => api.call("posawesome.posawesome.api.shifts.get_opening_layout", {}, { silent: true }),
+			setOpeningStorage,
+		);
+		let layoutTimer;
+		let lastCheck = 0;
+		const refreshLayout = () => {
+			if (Date.now() - lastCheck < 10000) return;
+			lastCheck = Date.now();
+			void layout.refresh();
+		};
 		onMounted(() => {
+			layoutTimer = window.setInterval(refreshLayout, 120000);
+			window.addEventListener("focus", refreshLayout);
+			window.addEventListener("online", refreshLayout);
 			document.addEventListener("keydown", handlePosTabFocus, true);
 			if (typeof window !== "undefined" && "ResizeObserver" in window) {
 				mobileDockObserver = new ResizeObserver(() => {
@@ -766,6 +815,10 @@ export default {
 		});
 
 		onBeforeUnmount(() => {
+			layout.stop();
+			window.clearInterval(layoutTimer);
+			window.removeEventListener("focus", refreshLayout);
+			window.removeEventListener("online", refreshLayout);
 			document.removeEventListener("keydown", handlePosTabFocus, true);
 			if (mobileDockObserver) {
 				mobileDockObserver.disconnect();
@@ -1018,18 +1071,28 @@ export default {
 	--counter-rugged-surface: var(--pos-card-bg);
 	--counter-rugged-muted: var(--pos-surface-muted);
 	padding: 0;
-	height: calc(100vh - 64px);
-	height: calc(100dvh - 64px);
+	height: 100%;
+	max-height: 100%;
 	min-height: 0;
 	overflow: hidden;
 }
 
+/* Closed dialog wrappers are empty v-rows whose negative gutters must not shift the screen. */
+.pos-main-container > :deep(.v-row) {
+	margin: 0 !important;
+}
+
 .counter-grid-pos {
+	width: 100%;
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) 34px;
 	height: 100%;
 	min-height: 0;
 	background: var(--pos-surface-muted);
+}
+
+.counter-grid-invoice-container {
+	display: contents;
 }
 
 .counter-item-search-surface,

@@ -86,7 +86,7 @@
 							isRtl ? 'rtl-offline-btn' : 'ltr-offline-btn',
 							{ 'has-pending': pendingInvoices > 0 },
 						]"
-						:aria-label="__('View offline invoices') + ` (${pendingInvoices})`"
+						:aria-label="__('View invoice sync') + ` (${pendingInvoices})`"
 						@click="$emit('show-offline-invoices')"
 					>
 						<v-badge v-if="pendingInvoices > 0" :content="pendingInvoices" color="error" floating>
@@ -94,7 +94,7 @@
 						</v-badge>
 						<v-icon v-else class="pos-text-primary">mdi-file-document-multiple-outline</v-icon>
 						<v-tooltip activator="parent" location="bottom">
-							{{ __("Offline Invoices") }} ({{ pendingInvoices }})
+							{{ __("Invoice Sync") }} ({{ pendingInvoices }})
 						</v-tooltip>
 					</v-btn>
 
@@ -191,10 +191,9 @@
 							isRtl ? 'rtl-offline-btn' : 'ltr-offline-btn',
 							{ 'has-pending': pendingInvoices > 0 },
 						]"
-						:aria-label="__('View offline invoices') + ` (${pendingInvoices})`"
+						:aria-label="__('View invoice sync') + ` (${pendingInvoices})`"
 						:aria-describedby="'offline-invoices-tooltip'"
 						@click="$emit('show-offline-invoices')"
-						@keydown.enter="$emit('show-offline-invoices')"
 						tabindex="0"
 					>
 						<v-badge v-if="pendingInvoices > 0" :content="pendingInvoices" color="error" floating>
@@ -208,7 +207,7 @@
 							:open-delay="500"
 							:close-delay="200"
 						>
-							{{ __("Offline Invoices") }} ({{ pendingInvoices }})
+							{{ __("Invoice Sync") }} ({{ pendingInvoices }})
 						</v-tooltip>
 					</v-btn>
 

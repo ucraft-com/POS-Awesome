@@ -4,6 +4,9 @@
 			<v-card-title>{{ __("Safe Refresh") }}</v-card-title>
 			<v-card-text>
 				<v-alert v-if="error" type="error" variant="tonal">{{ error }}</v-alert>
+				<v-alert v-if="navigationNotice" type="info" variant="tonal" role="status">{{
+					navigationNotice
+				}}</v-alert>
 				<div v-if="summary">
 					<p>
 						{{
@@ -14,6 +17,15 @@
 					</p>
 					<p>{{ __("Pending invoices") }}: {{ summary.pendingInvoices }}</p>
 					<p>{{ __("Other pending transactions") }}: {{ summary.pendingOtherWrites }}</p>
+					<p>{{ __("Saved carts on this device") }}: {{ summary.savedCarts }}</p>
+					<p>{{ __("Submission recovery records") }}: {{ summary.submissionIntents }}</p>
+					<p v-if="summary.savedCarts || summary.submissionIntents">
+						{{
+							__(
+								"These recovery records can block cache clearing even when pending invoices are 0. Review saved carts and invoice recovery before clearing cache.",
+							)
+						}}
+					</p>
 					<p>
 						{{
 							__(
@@ -29,7 +41,13 @@
 					:loading="checking || running"
 					:disabled="checking || running"
 					@click="confirmRefresh"
-					>{{ error ? __("Retry checks") : __("Refresh safely") }}</v-btn
+					>{{
+						error
+							? __("Retry checks")
+							: navigationNotice
+								? __("Retry refresh")
+								: __("Refresh safely")
+					}}</v-btn
 				>
 			</v-card-actions>
 		</v-card>
@@ -52,18 +70,26 @@ const ui = useUIStore(),
 const visible = ref(false),
 	checking = ref(false),
 	running = ref(false),
-	error = ref("");
+	error = ref(""),
+	navigationNotice = ref("");
 const summary = ref<Awaited<ReturnType<typeof prepareSafeRefresh>> | null>(null);
 let request: RefreshRequest = {};
 let generation = 0;
+let leaving = false;
+let actionPending = false;
 let navigationTimer: ReturnType<typeof setTimeout> | undefined;
 function allowRetryIfNavigationStops(message: string) {
+	if (leaving) return;
 	clearTimeout(navigationTimer);
 	navigationTimer = setTimeout(() => {
 		if (!visible.value || !running.value) return;
 		running.value = false;
-		error.value = message;
+		navigationNotice.value = message;
 	}, 5000);
+}
+function onPageHide() {
+	leaving = true;
+	clearTimeout(navigationTimer);
 }
 // Do not instantiate the invoice store before Frappe/offline bootstrap is ready.
 const busy = () =>
@@ -78,6 +104,7 @@ async function check() {
 	const run = generation;
 	checking.value = true;
 	error.value = "";
+	navigationNotice.value = "";
 	summary.value = null;
 	try {
 		const result = await prepareSafeRefresh(busy);
@@ -95,17 +122,18 @@ async function confirmRefresh() {
 	await check(); // Recheck at action time; work may have changed while reviewing.
 	if (!summary.value || retry || run !== generation || !visible.value) return;
 	running.value = true;
-	if (!request.update)
-		allowRetryIfNavigationStops(
-			__("The browser did not finish reloading. Cancel or retry Safe Refresh."),
-		);
+	actionPending = true;
 	try {
 		await (request.action || (() => window.location.reload()))();
-		if (request.update && !update.reloading)
+		actionPending = false;
+		if (!request.update || !update.reloading)
 			allowRetryIfNavigationStops(
-				__("The update did not reload the app. Cancel or retry the refresh checks."),
+				__(
+					"Reload is taking longer than usual. If this page stays open, retry the refresh or cancel.",
+				),
 			);
 	} catch (reason: any) {
+		actionPending = false;
 		clearTimeout(navigationTimer);
 		error.value = reason?.message || String(reason);
 		running.value = false;
@@ -117,15 +145,11 @@ function open(event: Event) {
 	if (visible.value) return;
 	request = (event as CustomEvent<RefreshRequest>).detail || {};
 	generation++;
+	leaving = false;
 	visible.value = true;
 	void check();
 }
 function shortcut(event: KeyboardEvent) {
-	if (running.value) {
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		return;
-	}
 	// Browser chrome/address-bar shortcuts remain browser controlled.
 	if (
 		event.defaultPrevented ||
@@ -137,26 +161,30 @@ function shortcut(event: KeyboardEvent) {
 		return;
 	event.preventDefault();
 	event.stopImmediatePropagation();
-	requestSafeRefresh();
+	if (!running.value) requestSafeRefresh();
 }
 watch(
 	() => update.reloading,
 	(value) => {
-		if (!value && running.value && request.update) {
+		if (!value && running.value && request.update && !actionPending) {
 			allowRetryIfNavigationStops(
-				__("The update did not reload the app. Cancel or retry the refresh checks."),
+				__(
+					"Reload is taking longer than usual. If this page stays open, retry the refresh or cancel.",
+				),
 			);
 		}
 	},
 );
 onMounted(() => {
 	window.addEventListener(SAFE_REFRESH_REQUEST, open);
+	window.addEventListener("pagehide", onPageHide);
 	window.addEventListener("keydown", shortcut, true);
 });
 onUnmounted(() => {
 	generation++;
 	clearTimeout(navigationTimer);
 	window.removeEventListener(SAFE_REFRESH_REQUEST, open);
+	window.removeEventListener("pagehide", onPageHide);
 	window.removeEventListener("keydown", shortcut, true);
 });
 </script>

@@ -40,6 +40,7 @@ type SupportedSyncProfile = SyncScopedProfile & {
 type CallOfflineSyncMethod = (
 	_method: string,
 	_args?: Record<string, any>,
+	_options?: { silent: boolean },
 ) => Promise<any>;
 
 type RunSupportedOfflineSyncResourceArgs = {

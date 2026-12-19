@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { watch } from "vue";
@@ -49,6 +51,7 @@ vi.mock("../src/offline/index", () => ({
 describe("customersStore profile and customer dto handling", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
+		localStorage.clear();
 		setCustomerStorageMock.mockClear();
 		saveStoredValueSnapshotMock.mockClear();
 		customerTableToArrayMock.mockClear();
@@ -146,6 +149,7 @@ describe("customersStore profile and customer dto handling", () => {
 	});
 
 	it("falls back to the server when a mobile match is not in the local cache", async () => {
+		localStorage.setItem("posa_customers_profile_scope", "Main POS");
 		const store = useCustomersStore();
 		store.setPosProfile({ name: "Main POS", company: "Test Co" });
 		customerTableToArrayMock.mockResolvedValue([]);
@@ -174,6 +178,7 @@ describe("customersStore profile and customer dto handling", () => {
 	});
 
 	it("falls back to the server for a tax ID missing from the local cache", async () => {
+		localStorage.setItem("posa_customers_profile_scope", "Main POS");
 		const store = useCustomersStore();
 		store.setPosProfile({ name: "Main POS", company: "Test Co" });
 		customerTableToArrayMock.mockResolvedValue([]);
@@ -202,6 +207,7 @@ describe("customersStore profile and customer dto handling", () => {
 	});
 
 	it("merges server matches when the local cache only has another match", async () => {
+		localStorage.setItem("posa_customers_profile_scope", "Main POS");
 		const store = useCustomersStore();
 		store.setPosProfile({ name: "Main POS", company: "Test Co" });
 		customerTableToArrayMock.mockResolvedValue([
@@ -231,6 +237,40 @@ describe("customersStore profile and customer dto handling", () => {
 			"CUST-LOCAL",
 			"CUST-REMOTE",
 		]);
+	});
+
+	it("returns online matches without reading or writing another profile's cache", async () => {
+		const store = useCustomersStore();
+		store.setPosProfile({ name: "New POS", company: "Test Co" });
+		localStorage.setItem("posa_customers_profile_scope", "Old POS");
+		(globalThis as any).frappe.call.mockImplementation((request: any) => {
+			expect(JSON.parse(request.args.pos_profile).name).toBe("New POS");
+			request.callback({ message: [{ name: "ALLOWED-CUSTOMER" }] });
+		});
+
+		await store.queueSearch("customer");
+
+		expect(store.customers).toEqual([{ name: "ALLOWED-CUSTOMER" }]);
+		expect(customerTableToArrayMock).not.toHaveBeenCalled();
+		expect(setCustomerStorageMock).not.toHaveBeenCalled();
+	});
+
+	it("discards an in-flight response when the cashier changes profiles", async () => {
+		const store = useCustomersStore();
+		store.setPosProfile({ name: "Previous POS", company: "Test Co" });
+		let respond!: (response: unknown) => void;
+		(globalThis as any).frappe.call.mockImplementation((request: any) => {
+			respond = request.callback;
+		});
+
+		const search = store.queueSearch("customer");
+		await vi.waitFor(() => expect(respond).toBeTypeOf("function"));
+		store.setPosProfile({ name: "Current POS", company: "Test Co" });
+		respond({ message: [{ name: "OTHER-CUSTOMER" }] });
+		await search;
+
+		expect(store.customers).toEqual([]);
+		expect(setCustomerStorageMock).not.toHaveBeenCalled();
 	});
 
 	it("loads customers in five parallel 200-row pages with smooth progress", async () => {

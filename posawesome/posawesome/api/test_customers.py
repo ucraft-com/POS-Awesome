@@ -297,5 +297,93 @@ class TestCustomerBalance(unittest.TestCase):
         self.dashboard.assert_not_called()
 
 
+class TestCustomerCreditSummary(unittest.TestCase):
+    def setUp(self):
+        modules = sys.modules.copy()
+
+        def restore_modules():
+            for key in tuple(sys.modules):
+                if key not in modules:
+                    sys.modules.pop(key, None)
+            sys.modules.update(modules)
+
+        self.addCleanup(restore_modules)
+        _install_stubs()
+        self.module = _load_module()
+        self.frappe = self.module.frappe
+        self.frappe.session = SimpleNamespace(user="cashier")
+        self.frappe.get_roles = Mock(return_value=["Sales User"])
+        self.frappe.has_permission = Mock(return_value=True)
+        self.frappe.get_cached_value = Mock(return_value="USD")
+        self.customer = SimpleNamespace(name="CUST-001", disabled=False, customer_group="Retail", check_permission=Mock())
+        self.frappe.get_doc = Mock(return_value=self.customer)
+        permissions = types.ModuleType("frappe.permissions")
+        permissions.get_user_permissions = Mock(return_value={})
+        sys.modules["frappe.permissions"] = permissions
+        access = types.ModuleType("posawesome.posawesome.api.pos_access")
+        self.authorize = access.get_authorized_pos_profile = Mock(return_value=AttrDict(company="Company A"))
+        access.require_pos_profile_feature = Mock()
+        sys.modules[access.__name__] = access
+
+    def test_aggregates_each_account_currency_and_uses_company_in_all_queries(self):
+        self.frappe.get_list = Mock(side_effect=[
+            [AttrDict(party_account_currency="USD", amount=50), AttrDict(party_account_currency="EUR", amount=20)],
+            [AttrDict(party_account_currency="EUR", amount=10)],
+            [AttrDict(posting_date="2026-05-20", paid_amount=5, paid_from_account_currency="EUR")],
+        ])
+
+        result = self.module.get_customer_credit_summary("CUST-001", "Profile A", "Company A")
+
+        self.assertEqual(result["outstanding"], {"USD": 50, "EUR": 20})
+        self.assertEqual(result["overdue"], {"EUR": 10})
+        self.assertEqual(result["last_payment"], {"date": "2026-05-20", "amount": 5, "currency": "EUR"})
+        self.assertIsNone(result["available_credit"])
+        self.authorize.assert_called_once_with("Profile A", company="Company A")
+        self.customer.check_permission.assert_called_once_with("read")
+        for call in self.frappe.get_list.call_args_list:
+            self.assertEqual(call.kwargs["filters"]["company"], "Company A")
+
+    def test_withholds_values_when_document_permissions_are_missing(self):
+        self.frappe.has_permission.return_value = False
+        self.frappe.get_list = Mock()
+
+        result = self.module.get_customer_credit_summary("CUST-001", "Profile A")
+
+        for key in ("outstanding", "overdue", "last_payment", "available_credit"):
+            self.assertIsNone(result[key])
+        self.frappe.get_list.assert_not_called()
+
+    def test_available_credit_supports_earlier_and_current_v16_helpers(self):
+        self.frappe.session.user = "Administrator"
+        self.frappe.get_list = Mock(return_value=[])
+        customer_api = types.ModuleType("erpnext.selling.doctype.customer.customer")
+        customer_api.get_credit_limit = Mock(return_value=100)
+        customer_api.get_customer_outstanding = Mock(return_value=30)
+        package = types.ModuleType("erpnext.selling.doctype.customer")
+        package.customer = customer_api
+        sys.modules[package.__name__] = package
+        sys.modules[customer_api.__name__] = customer_api
+
+        legacy = self.module.get_customer_credit_summary("CUST-001", "Profile A")
+        self.assertEqual(legacy["available_credit"], 70)
+        customer_api.get_customer_outstanding.assert_called_with(
+            "CUST-001", "Company A", ignore_outstanding_sales_order=False
+        )
+
+        customer_api.get_credit_limit_settings = Mock(return_value=(120, True))
+        current = self.module.get_customer_credit_summary("CUST-001", "Profile A")
+        self.assertEqual(current["available_credit"], 90)
+        customer_api.get_customer_outstanding.assert_called_with(
+            "CUST-001", "Company A", ignore_outstanding_sales_order=True
+        )
+        customer_api.get_credit_limit.assert_called_once()
+
+        customer_api.get_credit_limit_settings.return_value = (0, False)
+        customer_api.get_customer_outstanding.reset_mock()
+        unlimited = self.module.get_customer_credit_summary("CUST-001", "Profile A")
+        self.assertIsNone(unlimited["available_credit"])
+        customer_api.get_customer_outstanding.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

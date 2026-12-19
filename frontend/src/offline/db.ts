@@ -1326,6 +1326,15 @@ export function toggleManualOffline() {
 	setManualOffline(!memory.manual_offline);
 }
 
+/** Device-wide journals also protect carts from other cashier/profile sessions. */
+export function getLocalRecoveryJournalCounts() {
+	const keys = typeof localStorage === "undefined" ? [] : Object.keys(localStorage);
+	return {
+		savedCarts: keys.filter((key) => key.startsWith("posa_cart_recovery_v1:")).length,
+		submissionIntents: keys.filter((key) => key.startsWith("posa_invoice_intent_")).length,
+	};
+}
+
 export async function assertOfflineDataCanBeCleared() {
 	if (
 		typeof window !== "undefined" &&
@@ -1346,16 +1355,10 @@ export async function assertOfflineDataCanBeCleared() {
 		writes.some((row) => row.status !== "synced") ||
 		outbox.some((row) => row.status !== "acknowledged") ||
 		legacy.some((row) => Array.isArray(row.value) && row.value.length);
-	const journals =
-		typeof localStorage !== "undefined" &&
-		Object.keys(localStorage).some(
-			(key) =>
-				key.startsWith("posa_invoice_intent_") ||
-				key.startsWith("posa_cart_recovery_v1:"),
-		);
-	if (pending || journals)
+	const { savedCarts, submissionIntents } = getLocalRecoveryJournalCounts();
+	if (pending || savedCarts || submissionIntents)
 		throw new Error(
-			"Cache was kept because unsynced transactions or saved cashier carts exist. Reconcile transactions and review/export recovery data before clearing.",
+			`Cache was kept because unsynced transactions or saved cashier carts exist. Saved carts on this device: ${savedCarts}. Submission recovery records: ${submissionIntents}. Reconcile transactions and review/export recovery data before clearing. Safe Refresh can reload without clearing this data.`,
 		);
 }
 

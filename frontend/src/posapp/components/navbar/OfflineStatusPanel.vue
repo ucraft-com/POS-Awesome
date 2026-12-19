@@ -165,6 +165,7 @@
 				</button>
 				<button
 					type="button"
+					v-if="canMaintain"
 					data-test="offline-status-action-rebuild"
 					@click="$emit('rebuild-offline-data')"
 				>
@@ -172,6 +173,7 @@
 				</button>
 				<button
 					type="button"
+					v-if="canMaintain"
 					data-test="offline-status-action-clear-cache"
 					@click="$emit('clear-cache')"
 				>
@@ -204,6 +206,7 @@ defineOptions({
 
 const props = defineProps<{
 	modelValue: boolean;
+	canMaintain?: boolean;
 }>();
 
 defineEmits<{

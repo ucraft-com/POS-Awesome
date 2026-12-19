@@ -164,6 +164,8 @@ export function useInvoiceItems(invoiceType: Ref<string>) {
 				(column) =>
 					!column.required &&
 					(column.key === "price_list_rate" ||
+						(column.key === "uom" &&
+							parseBooleanSetting(pos_profile.value?.posa_default_card_view)) ||
 						(column.key === "discount_percentage" &&
 							pos_profile.value
 								?.posa_display_discount_percentage) ||

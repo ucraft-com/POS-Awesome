@@ -665,12 +665,6 @@ const request_payment_field = computed(() => {
 	);
 });
 
-const returnValidityEnabled = computed(() => {
-	return Boolean(
-		pos_profile.value?.posa_enable_return_validity || pos_settings.value?.posa_enable_return_validity,
-	);
-});
-
 const returnValidityMinDate = computed(() => {
 	const postingDate = invoice_doc.value?.posting_date || frappe.datetime?.nowdate?.();
 	if (!postingDate) {
@@ -888,6 +882,7 @@ const {
 	update_credit_due_date,
 	applyDuePreset,
 	applyCustomDays,
+	returnValidityEnabled,
 	initializeReturnValidity,
 	updateReturnValidUpto,
 	formatDateDisplay,

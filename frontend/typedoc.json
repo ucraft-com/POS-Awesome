@@ -56,7 +56,8 @@
     "ItemBarcodeEntry",
     "ItemSerialEntry",
     "AuthoritativeTerminalState",
-    "SearchItemsOptions"
+    "SearchItemsOptions",
+    "RecordData"
   ],
   "categorizeByGroup": true,
   "groupOrder": ["Functions", "Classes", "Interfaces", "Type Aliases", "Variables"],

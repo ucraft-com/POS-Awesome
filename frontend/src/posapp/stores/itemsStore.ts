@@ -7,6 +7,7 @@ import { defineStore } from "pinia";
 import { ref, computed, watch } from "vue";
 import type { Item, POSProfile } from "../types/models";
 import itemService from "../services/itemService";
+import { resolveCounterGridDirectEntry } from "../utils/counterGridDirectEntry";
 import {
 	getItemsLastSync,
 	isOffline,
@@ -702,6 +703,26 @@ export const useItemsStore = defineStore("items", () => {
 		return isMatchingActiveGroup(exact) ? exact : undefined;
 	};
 
+	const resolveCounterGridEntry = (query: unknown) => {
+		const catalog = { getItemByCode, getItemByBarcode };
+		if (
+			!fastCounterEnabled.value ||
+			!hotItemsLoaded.value ||
+			hotCatalogScopeKey.value !== buildHotCatalogScopeKey()
+		) {
+			return resolveCounterGridDirectEntry(query, catalog);
+		}
+
+		const lookupScopedHotItem = (item: Item | undefined) =>
+			isMatchingActiveGroup(item) ? item : undefined;
+		return resolveCounterGridDirectEntry(query, catalog, {
+			getItemByCode: (code) =>
+				lookupScopedHotItem(hotSearch.getItemByCode(code)),
+			getItemByBarcode: (barcode) =>
+				lookupScopedHotItem(hotSearch.getItemByBarcode(barcode)),
+		});
+	};
+
 	const dedupeItems = (itemLists: Item[][], limit = DEFAULT_PAGE_SIZE) => {
 		const seen = new Set<string>();
 		const merged: Item[] = [];
@@ -887,7 +908,7 @@ export const useItemsStore = defineStore("items", () => {
 		let operation: Promise<void>;
 		operation = runInitialization(profile, cust, priceList)
 			.then(() => {
-				if (generation === initializationGeneration) {
+				if (generation === initializationGeneration && itemsLoaded.value) {
 					completedInitializationKey = key;
 				}
 			})
@@ -898,6 +919,13 @@ export const useItemsStore = defineStore("items", () => {
 			});
 		initializationInFlight = { key, promise: operation };
 		return operation;
+	};
+
+	const resumeCatalogInitialization = async () => {
+		await initializationInFlight?.promise;
+		if (!posProfile.value || itemsLoaded.value || isOffline()) return;
+
+		await initialize(posProfile.value, customer.value, customerPriceList.value);
 	};
 
 	const loadCachedItems = async () => {
@@ -2187,6 +2215,7 @@ export const useItemsStore = defineStore("items", () => {
 		initialize,
 		loadItems,
 		loadItemGroups,
+		resumeCatalogInitialization,
 		loadCachedItems,
 		searchItems,
 		filterByGroup,
@@ -2200,6 +2229,7 @@ export const useItemsStore = defineStore("items", () => {
 		backgroundSyncItems: triggerBackgroundSync, // mapped
 		getItemByCode,
 		getItemByBarcode,
+		resolveCounterGridEntry,
 		addScannedItem,
 		upsertCatalogItem,
 		refreshModifiedItems,

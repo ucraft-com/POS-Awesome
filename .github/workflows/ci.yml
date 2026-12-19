@@ -31,6 +31,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v3
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Stop Default MySQL
         run: sudo service mysql stop
 
@@ -60,13 +65,13 @@ jobs:
 
       - name: Install Frappe Bench CLI
         run: |
-          pip3 install --upgrade pip
-          pip3 install frappe-bench
+          python -m pip install --upgrade pip
+          python -m pip install frappe-bench
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Initialize Frappe Bench (v15)
         run: |
-          bench init --frappe-branch version-15 --python python3 frappe-bench
+          bench init --frappe-branch version-15 --python python frappe-bench
 
       - name: Start Frappe Redis services
         run: |

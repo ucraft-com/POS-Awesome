@@ -38,7 +38,8 @@ export async function prepareSafeRefresh(isBusy: () => boolean) {
 	if (isBusy())
 		throw new Error("Finish the current operation before refreshing.");
 	const cart = flushCartForRefresh();
-	const { db, flushPersistQueue } = await import("../../offline/db");
+	const { db, flushPersistQueue, getLocalRecoveryJournalCounts } =
+		await import("../../offline/db");
 	const { ensureOfflineQueueReady, SYNCING_LEASE_MS } = await import(
 		"../../offline/writeQueue"
 	);
@@ -67,7 +68,9 @@ export async function prepareSafeRefresh(isBusy: () => boolean) {
 		);
 		// Match durable delivery's five-minute lease. A crashed, expired worker
 		// must not permanently prevent an offline terminal from refreshing.
-		return !Number.isFinite(started) || Date.now() - started < SYNCING_LEASE_MS;
+		return (
+			!Number.isFinite(started) || Date.now() - started < SYNCING_LEASE_MS
+		);
 	};
 	if (
 		isBusy() ||
@@ -86,6 +89,7 @@ export async function prepareSafeRefresh(isBusy: () => boolean) {
 			"A POS operation started during refresh checks. Wait and retry.",
 		);
 	return {
+		...getLocalRecoveryJournalCounts(),
 		hasCart: cart.hasCart || latestCart.hasCart,
 		pendingInvoices,
 		pendingOtherWrites: writes.filter(

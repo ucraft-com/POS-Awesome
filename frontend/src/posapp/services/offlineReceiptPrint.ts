@@ -61,6 +61,7 @@ export async function printLocalReceipt(
 					});
 				else
 					await printHtmlViaQz(html, {
+						localOnly: true,
 						printerName: profile.posa_qz_printer_name,
 					});
 				popup?.close();

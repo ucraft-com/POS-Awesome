@@ -52,7 +52,7 @@
 						ref="debounce_search"
 					>
 						<template v-if="isRetail" v-slot:append-inner>
-							<kbd class="retail-key-hint" :title="__('Focus item search')">F2</kbd>
+							<kbd class="retail-key-hint" :title="__('Focus item search')">{{ boundKey('F2') }}</kbd>
 						</template>
 						<template v-else v-slot:append-inner>
 							<v-btn
@@ -83,6 +83,7 @@
 								color="primary"
 								variant="text"
 								@click.stop="toolsOpen = !toolsOpen"
+								:aria-expanded="toolsOpen"
 								:aria-label="toolsOpen ? __('Hide search tools') : __('Show search tools')"
 							>
 							</v-btn>
@@ -173,7 +174,8 @@
 						variant="text"
 						color="primary"
 						prepend-icon="mdi-plus"
-						@click="$emit('open-new-item')"
+						data-test="open-new-item"
+						@click="emit('open-new-item')"
 						class="settings-btn"
 					>
 						{{ __("New Item") }}
@@ -216,6 +218,7 @@
 </template>
 
 <script setup>
+import { boundKey } from "../../../utils/registerShortcuts";
 import { workspaceCustomization } from "../../../composables/core/workspaceCustomization";
 import { computed, ref } from "vue";
 

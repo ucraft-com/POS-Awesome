@@ -28,6 +28,10 @@ export const pinia = createPinia();
 export { useCustomersStore } from "./customersStore";
 export { useEmployeeStore } from "./employeeStore";
 export { useItemsStore } from "./itemsStore";
+export type {
+	CounterGridDirectEntryItem,
+	CounterGridDirectEntryResolution,
+} from "../utils/counterGridDirectEntry";
 export { useInvoiceStore } from "./invoiceStore";
 export { useUpdateStore, formatBuildVersion } from "./updateStore";
 export { usePricingRulesStore } from "./pricingRulesStore";

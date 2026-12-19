@@ -1,5 +1,5 @@
 <template>
-	<v-row align="center" class="items px-3 py-2" :class="{ 'invoice-customer-section--compact': compact }">
+	<v-row align="center" class="items px-3 py-2 invoice-customer-section" :class="{ 'invoice-customer-section--compact': compact }">
 		<v-col :cols="pos_profile.posa_allow_sales_order ? 9 : 12" class="pb-0 pr-0">
 			<!-- Customer selection component -->
 			<Customer ref="customerComponent" :compact="compact" />

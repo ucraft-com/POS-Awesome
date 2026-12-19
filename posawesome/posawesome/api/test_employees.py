@@ -159,6 +159,12 @@ class TestEmployeesApi(unittest.TestCase):
             has_column=lambda *args, **kwargs: False,
         )
 
+    def test_unconfigured_cashier_pin_does_not_raise_a_framework_message(self):
+        user = types.SimpleNamespace(get_password=Mock(return_value=None))
+
+        self.assertEqual(self.employees._get_user_pin(user), "")
+        user.get_password.assert_called_once_with("posa_pos_pin", raise_exception=False)
+
     def test_get_terminal_employees_returns_profile_users_with_current_flag(self):
         self.employees.frappe.session.user = "cashier@example.com"
         self.employees.frappe.get_roles = lambda user=None: []
@@ -190,7 +196,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self, name):
                 self.name = name
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234" if self.name == "cashier@example.com" else "123456"
 
         self.employees.frappe.get_doc = lambda doctype, name: FakeUserDoc(name)
@@ -297,7 +303,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.posa_is_pos_supervisor = 0
                 self.flags = types.SimpleNamespace()
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.last_password_field = fieldname
                 return "1234"
 
@@ -343,7 +349,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234"
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -434,7 +440,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self):
                 self.password_reads = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.password_reads += 1
                 return "1234"
 
@@ -474,7 +480,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.full_name = name
                 self.pin = pin
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return self.pin
 
         user_docs = {
@@ -523,7 +529,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "1234"
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -563,7 +569,7 @@ class TestEmployeesApi(unittest.TestCase):
             enabled = 1
             posa_is_pos_supervisor = 0
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 raise AssertionError("PIN must not be read without the attempt lock")
 
         self.employees.frappe.get_all = lambda doctype, **kwargs: (
@@ -595,7 +601,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.enabled = 1
                 self.posa_is_pos_supervisor = 1
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 self.last_password_field = fieldname
                 return "4321"
 
@@ -622,7 +628,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.saved = False
                 self.saved_value = None
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return self.saved_value or ""
 
             def set(self, fieldname, value):
@@ -677,7 +683,7 @@ class TestEmployeesApi(unittest.TestCase):
             flags=types.SimpleNamespace(),
             pin=pin,
         )
-        user_doc.get_password = lambda fieldname: user_doc.pin
+        user_doc.get_password = lambda fieldname, raise_exception=True: user_doc.pin
         user_doc.set = lambda fieldname, value: setattr(user_doc, "pin", value)
         user_doc.save = Mock()
         self.employees.frappe.get_doc = lambda doctype, name: user_doc
@@ -794,7 +800,7 @@ class TestEmployeesApi(unittest.TestCase):
                 self.posa_is_pos_supervisor = 0
                 self.flags = types.SimpleNamespace()
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return "4321"
 
             def set(self, fieldname, value):
@@ -872,7 +878,7 @@ class TestEmployeesApi(unittest.TestCase):
             def __init__(self):
                 self.saved_value = None
 
-            def get_password(self, fieldname):
+            def get_password(self, fieldname, raise_exception=True):
                 return ""
 
             def set(self, fieldname, value):

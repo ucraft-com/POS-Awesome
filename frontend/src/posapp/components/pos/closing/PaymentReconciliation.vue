@@ -167,8 +167,8 @@ const varianceClass = (item) => {
 	border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
-.pos-themed-input :deep(.v-field__outline__start),
-.pos-themed-input :deep(.v-field__outline__end) {
+.pos-themed-input :deep(.v-field:not(.v-field--focused, .v-field--error) .v-field__outline__start),
+.pos-themed-input :deep(.v-field:not(.v-field--focused, .v-field--error) .v-field__outline__end) {
 	border-color: rgba(var(--v-border-color), var(--v-border-opacity)) !important;
 }
 

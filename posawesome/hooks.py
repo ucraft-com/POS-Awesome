@@ -14,6 +14,10 @@ source_link = "https://github.com/defendicon/POS-Awesome-V15"
 # and many `from erpnext...` imports). Declare the hard dependency so bench
 # installs/loads ERPNext first and refuses to install without it.
 required_apps = ["erpnext"]
+extend_bootinfo = [
+    "posawesome.posawesome.settings.terminal.extend_bootinfo",
+    "posawesome.posawesome.settings.access.extend_bootinfo",
+]
 
 # Includes in <head>
 # ------------------
@@ -21,7 +25,7 @@ required_apps = ["erpnext"]
 # include js, css files in header of desk.html
 # POS assets are loaded on-demand from the POS page bootstrap so the Desk shell
 # does not retain stale bundles across bench builds.
-app_include_js = []
+app_include_js = ["/assets/posawesome/js/settings_shortcut.js"]
 app_include_css = []
 
 # include js, css files in header of web template
@@ -79,7 +83,13 @@ after_uninstall = "posawesome.uninstall.after_uninstall"
 # destroying any user customization. The three that previously lived only here
 # (add_gift_card_pos_profile_settings, migrate_pos_supervisor_to_role,
 # remove_item_barcode_posa_uom) have been moved into patches.txt.
-after_migrate = []
+after_migrate = ["posawesome.posawesome.settings.storage.backfill_layout"]
+after_sync = [
+    "posawesome.patches.ensure_payment_currency_fields.execute",
+    "posawesome.patches.ensure_profile_controls.execute",
+    "posawesome.patches.ensure_site_controls.execute",
+    "posawesome.posawesome.settings.storage.backfill_layout",
+]
 
 # Desk Notifications
 # ------------------
@@ -105,6 +115,8 @@ after_migrate = []
 
 doc_events = {
     "POS Profile": {
+        "on_update": "posawesome.posawesome.settings.storage.sync_profile",
+        "on_trash": "posawesome.posawesome.settings.storage.remove_profile_settings",
         "validate": "posawesome.posawesome.api.offline_cashier.validate_offline_cashier_settings",
     },
     "Item": {
@@ -207,7 +219,7 @@ override_doctype_class = {
 extend_doctype_class = {
     "Sales Invoice": [
         "posawesome.posawesome.overrides.multi_currency_payments.MultiCurrencyPOSPaymentsMixin",
-        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin"
+        "posawesome.posawesome.overrides.sales_invoice_subcontracting.SalesInvoiceSubcontractingGuardMixin",
     ],
 }
 
@@ -431,7 +443,7 @@ fixtures = [
     },
     {
         "doctype": "Role",
-        "filters": [["name", "in", ("POS Awesome Supervisor",)]],
+        "filters": [["name", "in", ("POS Awesome Supervisor", "POS Awesome Settings Manager")]],
     },
     {
         "doctype": "Property Setter",

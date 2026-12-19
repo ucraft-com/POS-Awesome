@@ -236,6 +236,17 @@ class TestPurchaseOrdersApi(unittest.TestCase):
         self.assertEqual(self.module._normalize_date_for_backend("invalid date", fallback), fallback)
         self.assertEqual(self.module._normalize_date_for_backend("2026-02-30", fallback), fallback)
 
+    def test_explicit_purchase_order_line_is_not_reused_for_another_line_with_the_same_item(self):
+        by_detail, by_code = self.module._build_po_items_map(
+            [{"po_detail": "POI-002", "item_code": "ITEM-001", "received_qty": 1}]
+        )
+
+        first = AttrDict(name="POI-001", item_code="ITEM-001")
+        second = AttrDict(name="POI-002", item_code="ITEM-001")
+
+        self.assertFalse(self.module._resolve_po_input_row(by_detail, by_code, first))
+        self.assertEqual(self.module._resolve_po_input_row(by_detail, by_code, second)["received_qty"], 1)
+
     def test_create_purchase_receipt_defaults_missing_payload_row(self):
         po_doc = AttrDict(
             {
@@ -283,6 +294,38 @@ class TestPurchaseOrdersApi(unittest.TestCase):
         self.assertEqual(receipt_doc.items[0].qty, 2)
         self.assertTrue(receipt_doc.inserted)
         self.assertTrue(receipt_doc.submitted)
+
+        # An explicitly skipped row stays skipped even if its legacy quantity
+        # field still contains the original ordered amount.
+        second_item = AttrDict(po_doc.items[0])
+        second_item.name = "POI-002"
+        second_item.item_code = "ITEM-002"
+        second_item.received_qty = 1
+        second_item.uom = "Box"
+        second_item.conversion_factor = 12
+        po_doc.items.append(second_item)
+        receipt_doc = FakeDoc({"doctype": "Purchase Receipt", "name": "PREC-002"})
+        self.module.frappe.get_doc = lambda *_args, **_kwargs: receipt_doc
+        try:
+            self.module._create_purchase_receipt(
+                po_doc,
+                {
+                    "receive": 1,
+                    "items": [
+                        {"po_detail": "POI-001", "received_qty": 0, "qty": 2},
+                        {"po_detail": "POI-002", "received_qty": 1, "qty": 2},
+                    ],
+                },
+                "Stores - TC",
+                "2026-04-17",
+            )
+        finally:
+            self.module.frappe.get_doc = original_get_doc
+
+        self.assertEqual(len(receipt_doc.items), 1)
+        self.assertEqual(receipt_doc.items[0].purchase_order_item, "POI-002")
+        self.assertEqual(receipt_doc.items[0].qty, 1)
+        self.assertEqual(receipt_doc.items[0].conversion_factor, 12)
 
     def test_create_purchase_invoice_defaults_missing_payload_row(self):
         po_doc = AttrDict(

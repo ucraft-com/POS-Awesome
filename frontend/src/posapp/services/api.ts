@@ -105,7 +105,10 @@ function getServerTime(response: any): string | null {
 	);
 }
 
-function extractServerMessage(payload: any): string | null {
+export function extractServerMessage(
+	payload: any,
+	preferRaised = false,
+): string | null {
 	const serverMessages =
 		payload?._server_messages || payload?.server_messages;
 	if (!serverMessages) {
@@ -115,7 +118,19 @@ function extractServerMessage(payload: any): string | null {
 	try {
 		const parsed = JSON.parse(serverMessages);
 		if (Array.isArray(parsed) && parsed.length) {
-			const first = parsed[0];
+			const first = preferRaised
+				? (parsed.find((entry) => {
+						try {
+							const message =
+								typeof entry === "string"
+									? JSON.parse(entry)
+									: entry;
+							return message?.raise_exception && message.message;
+						} catch {
+							return false;
+						}
+					}) ?? parsed[0])
+				: parsed[0];
 			if (typeof first === "string") {
 				try {
 					const messageObject = JSON.parse(first);
