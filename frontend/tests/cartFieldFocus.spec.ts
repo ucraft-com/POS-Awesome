@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
 	CART_GRID_DIRECT_EDIT_COLUMNS,
@@ -78,6 +78,8 @@ const createContainer = () => {
 	document.body.appendChild(container);
 	return container;
 };
+
+afterEach(() => document.body.replaceChildren());
 
 describe("focusCartItemField", () => {
 	it("focuses and clicks the quantity input for the requested row", () => {

@@ -60,6 +60,8 @@ describe("ERP safe refresh confirmation", () => {
 			hasCart: true,
 			pendingInvoices: 2,
 			pendingOtherWrites: 1,
+			savedCarts: 0,
+			submissionIntents: 0,
 		});
 	});
 	afterEach(() => {
@@ -77,6 +79,26 @@ describe("ERP safe refresh confirmation", () => {
 		await wrapper.findAll("button")[1]!.trigger("click");
 		await flushPromises();
 		expect(prepareSafeRefresh).toHaveBeenCalledTimes(2);
+		expect(reload).toHaveBeenCalledOnce();
+	});
+	it("explains saved recovery data when pending invoices are zero without blocking refresh", async () => {
+		vi.mocked(prepareSafeRefresh).mockResolvedValue({
+			hasCart: false,
+			pendingInvoices: 0,
+			pendingOtherWrites: 0,
+			savedCarts: 1,
+			submissionIntents: 1,
+		});
+		const wrapper = mountDialog(),
+			reload = vi.fn();
+		requestSafeRefresh({ action: reload });
+		await flushPromises();
+		expect(wrapper.text()).toContain("Pending invoices: 0");
+		expect(wrapper.text()).toContain("Saved carts on this device: 1");
+		expect(wrapper.text()).toContain("Submission recovery records: 1");
+		expect(wrapper.text()).toContain("can block cache clearing");
+		await wrapper.findAll("button")[1]!.trigger("click");
+		await flushPromises();
 		expect(reload).toHaveBeenCalledOnce();
 	});
 	it("keeps the app open after a failed save and allows checks to be retried", async () => {
@@ -109,7 +131,7 @@ describe("ERP safe refresh confirmation", () => {
 		await wrapper.findAll("button")[0]!.trigger("click");
 		expect(wrapper.text()).toBe("");
 	});
-	it("unlocks the dialog if the browser cancels navigation after confirmation", async () => {
+	it("offers retry for a delayed or cancelled reload without claiming a browser failure", async () => {
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		const wrapper = mountDialog();
 		requestSafeRefresh({ action: vi.fn() });
@@ -120,9 +142,75 @@ describe("ERP safe refresh confirmation", () => {
 			wrapper.findAll("button")[0]!.attributes("disabled"),
 		).toBeDefined();
 		await vi.advanceTimersByTimeAsync(5000);
-		expect(wrapper.text()).toContain("browser did not finish reloading");
+		expect(wrapper.text()).toContain("Reload is taking longer than usual");
+		expect(wrapper.text()).not.toContain(
+			"browser did not finish reloading",
+		);
+		expect(wrapper.find('[role="status"]').exists()).toBe(true);
+		const typing = new KeyboardEvent("keydown", {
+			key: "a",
+			cancelable: true,
+		});
+		expect(window.dispatchEvent(typing)).toBe(true);
 		expect(
 			wrapper.findAll("button")[0]!.attributes("disabled"),
 		).toBeUndefined();
+	});
+	it("does not start the reload watchdog while an asynchronous action is still running", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		let finish!: () => void;
+		const reload = vi.fn(
+			() =>
+				new Promise<void>((resolve) => {
+					finish = resolve;
+				}),
+		);
+		const wrapper = mountDialog();
+		requestSafeRefresh({ action: reload });
+		await flushPromises();
+		await wrapper.findAll("button")[1]!.trigger("click");
+		await flushPromises();
+		await vi.advanceTimersByTimeAsync(6000);
+		expect(wrapper.text()).not.toContain("Reload is taking longer");
+		expect(
+			wrapper.findAll("button")[1]!.attributes("disabled"),
+		).toBeDefined();
+		const typing = new KeyboardEvent("keydown", {
+			key: "a",
+			cancelable: true,
+		});
+		expect(window.dispatchEvent(typing)).toBe(true);
+		finish();
+		await flushPromises();
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(wrapper.text()).toContain("Reload is taking longer");
+		await wrapper.findAll("button")[1]!.trigger("click");
+		await flushPromises();
+		expect(reload).toHaveBeenCalledTimes(2);
+		expect(prepareSafeRefresh).toHaveBeenCalledTimes(3);
+	});
+	it("stops the watchdog when navigation commits", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		const wrapper = mountDialog();
+		requestSafeRefresh({ action: vi.fn() });
+		await flushPromises();
+		await wrapper.findAll("button")[1]!.trigger("click");
+		await flushPromises();
+		window.dispatchEvent(new Event("pagehide"));
+		await vi.advanceTimersByTimeAsync(6000);
+		expect(wrapper.text()).not.toContain("Reload is taking longer");
+	});
+	it("still reports actual reload errors", async () => {
+		const wrapper = mountDialog();
+		requestSafeRefresh({
+			action: () => {
+				throw new Error("Navigation denied");
+			},
+		});
+		await flushPromises();
+		await wrapper.findAll("button")[1]!.trigger("click");
+		await flushPromises();
+		expect(wrapper.text()).toContain("Navigation denied");
+		expect(wrapper.text()).toContain("Retry checks");
 	});
 });

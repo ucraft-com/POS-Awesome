@@ -719,7 +719,12 @@ describe("Sales report sections", () => {
 						item_code: "ITEM-LOW",
 						item_name: "Low Coffee",
 						urgency: "critical",
+						warehouse: "West",
+						stock_uom: "Kg",
 						current_qty: 2,
+						inbound_qty: 3,
+						reorder_level: 14,
+						target_stock: 25,
 						suggested_qty: 20,
 						avg_daily_sales: 3.5,
 						lead_time_days: 4,
@@ -743,7 +748,8 @@ describe("Sales report sections", () => {
 		expect(wrapper.text()).toContain("Est. Purchase: PKR 5000.00");
 		expect(wrapper.text()).toContain("Low Coffee");
 		expect(wrapper.text()).toContain("Critical");
-		expect(wrapper.text()).toContain("ITEM-LOW . Current: 2 . Suggested: 20");
+		expect(wrapper.text()).toContain("West · ITEM-LOW (Kg) · Current: 2");
+		expect(wrapper.text()).toContain("On order: 3 · Reorder level: 14 · Target: 25 · Suggested: 20");
 		expect(wrapper.text()).toContain("Daily Sales: 3.5 . Lead Time: 4.0 days . Cover: 1.2 days");
 		expect(wrapper.text()).toContain("Supplier: Bean Supplier . Est. Value: PKR 2500.00");
 	});

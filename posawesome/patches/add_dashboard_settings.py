@@ -30,8 +30,8 @@ def _upsert_custom_field(field):
         )
 
 
-def execute():
-    fields = [
+def profile_fields():
+    return [
         {
             "fieldname": "posa_section_awesome_dashboard",
             "label": "Awesome Dashboard",
@@ -67,7 +67,9 @@ def execute():
         },
     ]
 
-    for field in fields:
+
+def execute():
+    for field in profile_fields():
         _upsert_custom_field(field)
 
     frappe.clear_cache(doctype="POS Profile")

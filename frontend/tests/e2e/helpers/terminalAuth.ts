@@ -137,7 +137,6 @@ async function unlockVisibleTerminalDialog(
 		{ timeout: 5_000 },
 	);
 	await lockDialog.getByRole("textbox", { name: "Cashier PIN" }).fill(pin);
-	await page.getByRole("button", { name: /^Unlock POS$/ }).click();
 	await expect(lockDialog).toBeHidden({ timeout: 30_000 });
 }
 

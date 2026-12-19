@@ -29,9 +29,9 @@ describe("DefaultLayout bootstrap warning presentation", () => {
 		expect(source).toContain("<v-snackbar");
 		expect(source).toContain('v-model="bootstrapSnackbarVisible"');
 		expect(source).toContain('location="top center"');
-		expect(source).toContain("Settings > Offline & Sync");
+		expect(source).toContain("Quick Tools > Offline & Sync");
 		expect(source).toContain(
-			"Refresh Offline Data or Rebuild Offline Data",
+			"Ask a settings manager if a rebuild is needed",
 		);
 		expect(source).not.toContain("<v-alert");
 	});

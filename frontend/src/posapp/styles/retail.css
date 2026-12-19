@@ -1,0 +1,711 @@
+/* Retail and Counter Grid share this palette. Classic keeps the base
+   theme, including when the viewport is too narrow for a desktop layout. */
+html.posa-branded {
+	--pos-bg-primary: #f4f3f0;
+	--pos-bg-secondary: #f4f3f0;
+	--pos-bg-tertiary: #fef1e1;
+	--pos-surface-variant: #f1efeb;
+	--pos-surface-container: #f8f7f4;
+	--pos-text-primary: #14171a;
+	--pos-text-secondary: #4b5058;
+	--pos-text-disabled: #a3a7ae;
+	--pos-text-hint: #b8bcc2;
+	--pos-text-muted: #6b7079;
+	--pos-primary: #15181c;
+	--pos-primary-variant: #050708;
+	--pos-primary-container: #ecebe7;
+	--pos-secondary: #f78f1e;
+	--pos-secondary-variant: #d9740a;
+	--pos-secondary-container: #fef1e1;
+	--pos-on-secondary: #050708;
+	--pos-accent: #f78f1e;
+	--pos-accent-variant: #d9740a;
+	--pos-success: #1e9e5a;
+	--pos-success-container: #e6f5ec;
+	--pos-warning: #e39a13;
+	--pos-warning-container: #fdf3e1;
+	--pos-error: #d64545;
+	--pos-error-container: #fbeaea;
+	--pos-info: #2f6fdb;
+	--pos-info-container: #e8effb;
+	--pos-border: rgba(14, 16, 19, 0.1);
+	--pos-border-light: rgba(14, 16, 19, 0.06);
+	--pos-divider: rgba(14, 16, 19, 0.07);
+	--pos-outline: rgba(14, 16, 19, 0.16);
+	--pos-shadow: rgba(14, 16, 19, 0.08);
+	--pos-shadow-dark: rgba(14, 16, 19, 0.16);
+	--pos-shadow-light: rgba(14, 16, 19, 0.04);
+	--pos-hover-bg: rgba(247, 143, 30, 0.08);
+	--pos-pressed-bg: rgba(247, 143, 30, 0.14);
+	--pos-selected-bg: rgba(247, 143, 30, 0.16);
+	--pos-focus-bg: rgba(247, 143, 30, 0.1);
+	--pos-input-bg: #f6f5f2;
+	--pos-surface-muted: #f8f7f4;
+	--pos-tooltip-border: rgba(14, 16, 19, 0.12);
+	--pos-tooltip-shadow: rgba(14, 16, 19, 0.14);
+	--pos-brand-ink: #050708;
+	--pos-brand-orange: #f78f1e;
+	--pos-brand-orange-deep: #d9740a;
+	--pos-brand-orange-soft: #fef1e1;
+	--pos-font-family: var(--font-stack, "InterVariable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif);
+	--pos-radius-sm: 8px;
+	--pos-radius-md: 12px;
+	--pos-radius-lg: 16px;
+	--pos-sidebar-bg: #f8f7f4;
+	--pos-table-header-bg: #f8f7f4;
+	--pos-table-row-hover: rgba(247, 143, 30, 0.06);
+}
+
+html.posa-branded[data-theme="dark"],
+html.posa-branded[data-theme-mode="dark"],
+html.posa-branded .v-theme--dark {
+	--pos-bg-primary: #0b0c0e;
+	--pos-bg-secondary: #0b0c0e;
+	--pos-bg-tertiary: #2a1e10;
+	--pos-surface: #15171a;
+	--pos-surface-variant: #22252a;
+	--pos-surface-container: #1c1f23;
+	--pos-text-primary: #f4f3f0;
+	--pos-text-secondary: #c9ccd1;
+	--pos-text-disabled: #6e737b;
+	--pos-text-hint: #7d838b;
+	--pos-text-muted: #9aa0a8;
+	--pos-primary: #f78f1e;
+	--pos-primary-variant: #d9740a;
+	--pos-primary-container: #3a2610;
+	--pos-on-primary: #050708;
+	--pos-secondary: #ffb25e;
+	--pos-secondary-variant: #f78f1e;
+	--pos-secondary-container: #3a2610;
+	--pos-on-secondary: #050708;
+	--pos-accent: #f78f1e;
+	--pos-accent-variant: #d9740a;
+	--pos-success: #3cc47c;
+	--pos-success-container: #13311f;
+	--pos-warning: #f2b33d;
+	--pos-warning-container: #3a2c10;
+	--pos-error: #ef6a6a;
+	--pos-error-container: #3a1616;
+	--pos-info: #6a9bf0;
+	--pos-info-container: #16243d;
+	--pos-border: rgba(255, 255, 255, 0.1);
+	--pos-border-light: rgba(255, 255, 255, 0.06);
+	--pos-divider: rgba(255, 255, 255, 0.07);
+	--pos-outline: rgba(255, 255, 255, 0.18);
+	--pos-shadow: rgba(0, 0, 0, 0.45);
+	--pos-shadow-light: rgba(0, 0, 0, 0.25);
+	--pos-hover-bg: rgba(247, 143, 30, 0.12);
+	--pos-pressed-bg: rgba(247, 143, 30, 0.18);
+	--pos-selected-bg: rgba(247, 143, 30, 0.2);
+	--pos-focus-bg: rgba(247, 143, 30, 0.14);
+	--pos-card-bg: #15171a;
+	--pos-input-bg: #1c1f23;
+	--pos-button-bg: #1c1f23;
+	--pos-menu-bg: #15171a;
+	--pos-dialog-bg: #15171a;
+	--pos-surface-raised: #1c1f23;
+	--pos-surface-muted: #181a1e;
+	--pos-tooltip-bg: #1c1f23;
+	--pos-tooltip-border: rgba(255, 255, 255, 0.14);
+	--pos-tooltip-shadow: rgba(0, 0, 0, 0.45);
+	--pos-navbar-bg: #15171a;
+	--pos-sidebar-bg: #0b0c0e;
+	--pos-invoice-bg: #15171a;
+	--pos-table-header-bg: #1c1f23;
+	--pos-table-row-hover: rgba(247, 143, 30, 0.06);
+}
+
+/* ---------------------------------------------------------------- type */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]),
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container {
+	font-family: var(--pos-font-family);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application [class*="text-h"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application [class*="text-subtitle"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application [class*="text-body"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application [class*="text-caption"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application [class*="text-button"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-overlay-container [class*="text-h"],
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-btn,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-field,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-label,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-table,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-card-title,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-list-item-title,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-toolbar-title {
+	font-family: var(--pos-font-family) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-btn {
+	text-transform: none;
+	letter-spacing: 0.01em;
+	font-weight: 600;
+}
+
+/* --------------------------------------------------------------- canvas */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-application,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-main {
+	background: var(--pos-bg-primary) !important;
+}
+
+/* --------------------------------------------------------------- navbar */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced {
+	background: var(--pos-navbar-bg) !important;
+	box-shadow: none !important;
+	border-bottom: 1px solid var(--pos-border) !important;
+}
+
+/* ---------------------------------------------------------------- cards */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-themed-card:not(.pos-navbar-enhanced),
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-main .v-card {
+	border-radius: var(--pos-radius-md);
+	border: 1px solid var(--pos-border);
+	box-shadow: 0 1px 2px var(--pos-shadow-light) !important;
+}
+
+/* ------------------------------------------------------- active sale hero */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero {
+	background: var(--pos-brand-ink);
+	border: 1px solid var(--pos-brand-ink);
+	border-radius: var(--pos-radius-md);
+	color: #f4f3f0;
+	box-shadow: 0 8px 24px rgba(5, 7, 8, 0.16);
+	position: relative;
+	overflow: hidden;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 4px;
+	background: var(--pos-brand-orange);
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero__eyebrow {
+	color: var(--pos-brand-orange);
+	letter-spacing: 0.08em;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero__amount {
+	color: #ffffff;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero__meta {
+	color: rgba(244, 243, 240, 0.7);
+}
+
+[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-theme--dark .summary-hero {
+	background: #1c1f23;
+	border-color: rgba(247, 143, 30, 0.35);
+}
+
+/* --------------------------------------------------------------- tables */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-table > .v-table__wrapper > table > thead > tr > th {
+	font-size: 0.72rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--pos-text-muted) !important;
+	background: var(--pos-table-header-bg) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-table > .v-table__wrapper > table > tbody > tr:hover > td {
+	background: var(--pos-table-row-hover) !important;
+}
+
+/* --------------------------------------------------------------- focus */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-btn:focus-visible {
+	outline: 2px solid var(--pos-brand-orange);
+	outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ selection */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) ::selection {
+	background: rgba(247, 143, 30, 0.28);
+}
+
+/* ------------------------------------------------------ navbar controls */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced :is(.status-btn-enhanced, .info-gadgets-btn, .offline-invoices-btn, .notification-btn, [class*="notification"].v-btn) {
+	width: 40px !important;
+	height: 40px !important;
+	border-radius: 10px !important;
+	background: var(--pos-surface-variant) !important;
+	border: 1px solid var(--pos-border) !important;
+	box-shadow: none !important;
+	color: var(--pos-text-primary) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced :is(.status-btn-enhanced, .info-gadgets-btn, .offline-invoices-btn, [class*="notification"].v-btn):hover {
+	background: var(--pos-hover-bg) !important;
+	border-color: var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced :is(.info-gadgets-btn, .offline-invoices-btn) .v-icon {
+	color: var(--pos-text-primary) !important;
+}
+
+/* status: keep semantic green/red on the icon only */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .status-title-inline {
+	font-weight: 600;
+	font-size: 0.78rem;
+}
+
+/* profile / cashier chip */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .profile-chip {
+	height: 40px !important;
+	border-radius: 10px !important;
+	background: var(--pos-surface-variant) !important;
+	border: 1px solid var(--pos-border) !important;
+	box-shadow: none !important;
+	color: var(--pos-text-primary) !important;
+	padding-inline: 12px !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .profile-chip .v-chip__overlay {
+	background: var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .profile-chip :is(.v-chip__content, .profile-chip__content, .profile-chip__title, .v-icon) {
+	color: var(--pos-text-primary) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .profile-chip .v-icon {
+	color: var(--pos-brand-orange) !important;
+}
+
+/* Menu: solid ink */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .menu-btn-compact {
+	height: 40px !important;
+	border-radius: 10px !important;
+	background: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	padding-inline: 16px !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .menu-btn-compact .v-icon,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .menu-btn-compact .v-btn__content {
+	color: #ffffff !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .menu-btn-compact {
+	background: var(--pos-brand-orange) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .menu-btn-compact :is(.v-icon, .v-btn__content) {
+	color: var(--pos-brand-ink) !important;
+}
+
+/* drawer toggle */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-navbar-enhanced .nav-icon {
+	border-radius: 10px !important;
+	background: transparent !important;
+	color: var(--pos-text-primary) !important;
+}
+
+/* ------------------------------------------------------- flat fields */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.v-field--variant-solo, .v-field--variant-solo-filled, .v-field--variant-solo-inverted) {
+	box-shadow: none !important;
+	background: var(--pos-input-bg) !important;
+	border: 1px solid var(--pos-border);
+	border-radius: 10px !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .v-field--variant-solo.v-field--focused {
+	border-color: var(--pos-brand-orange);
+	background: var(--pos-surface) !important;
+}
+
+/* discount field sitting on the ink sale panel */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero .v-field {
+	background: rgba(255, 255, 255, 0.07) !important;
+	border: 1px solid rgba(255, 255, 255, 0.16) !important;
+	color: #f4f3f0 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero .v-field .v-field__overlay {
+	opacity: 0 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero .v-field--disabled {
+	opacity: 1 !important;
+	border-style: dashed !important;
+	background: transparent !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero .v-field :is(.v-label, .v-field__input, input, .v-icon, .v-text-field__prefix, .v-field__prepend-inner) {
+	color: rgba(244, 243, 240, 0.72) !important;
+	opacity: 1 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-hero .v-field--disabled :is(.v-label, .v-icon, input) {
+	color: rgba(244, 243, 240, 0.45) !important;
+}
+
+/* ------------------------------------------------------------- payment */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-method-action-btn {
+	background-color: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-method-action-btn:is(:hover, :focus-visible) {
+	background-color: var(--pos-brand-orange) !important;
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-method-card__badge:not(.payment-method-card__badge--refund) {
+	background: var(--pos-brand-orange-soft) !important;
+	color: var(--pos-brand-orange-deep) !important;
+	border: 1px solid rgba(247, 143, 30, 0.35) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-footer-btn {
+	border-radius: 12px !important;
+	min-height: 52px !important;
+	font-size: 1rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.01em !important;
+	box-shadow: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-submit-print-btn {
+	background-color: var(--pos-brand-orange) !important;
+	color: var(--pos-brand-ink) !important;
+	box-shadow: 0 6px 16px rgba(247, 143, 30, 0.28) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-submit-print-btn:is(:hover, :focus-visible, :active) {
+	background-color: var(--pos-brand-orange-deep) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-submit-print-btn :is(.v-btn__content, .v-icon, span) {
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-submit-btn {
+	background-color: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-submit-btn:is(:hover, :focus-visible, :active) {
+	background-color: #23272c !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-cancel-btn {
+	background-color: transparent !important;
+	color: rgb(var(--v-theme-error)) !important;
+	border: 1px solid rgba(var(--v-theme-error), 0.45) !important;
+	min-height: 44px !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-cancel-btn :is(.v-btn__content, .v-icon) {
+	color: rgb(var(--v-theme-error)) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-cancel-btn:is(:hover, :focus-visible) {
+	background-color: rgba(var(--v-theme-error), 0.08) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.payment-submit-btn, .payment-method-action-btn) {
+	background-color: #2a2d33 !important;
+	border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+/* -------------------------------------------------------- shift dialogs */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn {
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	font-weight: 700 !important;
+	text-transform: none !important;
+	letter-spacing: 0.01em !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn.submit-action-btn {
+	background: var(--pos-brand-orange) !important;
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn.submit-action-btn :is(.v-btn__content, .v-icon) {
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn.submit-action-btn:is(:hover, :focus-visible) {
+	background: var(--pos-brand-orange-deep) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn:is(.cancel-action-btn, .logout-action-btn) {
+	background: transparent !important;
+	color: var(--pos-text-primary) !important;
+	border: 1px solid var(--pos-outline) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn:is(.cancel-action-btn, .logout-action-btn) :is(.v-btn__content, .v-icon) {
+	color: var(--pos-text-primary) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .pos-action-btn:is(.cancel-action-btn, .logout-action-btn):is(:hover, :focus-visible) {
+	border-color: var(--pos-brand-orange) !important;
+	background: var(--pos-hover-bg) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .header-icon-wrapper {
+	background: var(--pos-brand-orange-soft) !important;
+	border: 1px solid rgba(247, 143, 30, 0.3) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .header-icon-wrapper .v-icon,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .opening-dialog-header :is(.text-primary, .header-icon) {
+	color: var(--pos-brand-orange-deep) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .payment-method-card__badge:not(.payment-method-card__badge--refund) {
+	background: rgba(247, 143, 30, 0.14) !important;
+	color: var(--pos-brand-orange) !important;
+}
+
+/* ------------------------------------------------ tablet / mobile docks */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock {
+	background: var(--pos-brand-ink) !important;
+	border: 1px solid var(--pos-brand-ink) !important;
+	color: #f4f3f0 !important;
+	box-shadow: 0 10px 28px rgba(5, 7, 8, 0.22) !important;
+	border-left: 4px solid var(--pos-brand-orange) !important;
+	backdrop-filter: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock__eyebrow {
+	color: var(--pos-brand-orange) !important;
+	letter-spacing: 0.08em;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock__amount {
+	color: #ffffff !important;
+	font-variant-numeric: tabular-nums;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock__meta {
+	color: rgba(244, 243, 240, 0.7) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock .v-field {
+	background: rgba(255, 255, 255, 0.07) !important;
+	border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock .v-field .v-field__overlay {
+	opacity: 0 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock .v-field :is(.v-label, .v-field__input, input, .v-icon, .v-text-field__prefix) {
+	color: rgba(244, 243, 240, 0.72) !important;
+	opacity: 1 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__item--active {
+	background: var(--pos-brand-orange-soft) !important;
+	color: var(--pos-brand-orange-deep) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__pill {
+	position: absolute !important;
+	top: 6px !important;
+	left: calc(50% + 6px) !important;
+	right: auto !important;
+	width: auto !important;
+	min-width: 18px !important;
+	height: 18px !important;
+	padding: 0 5px !important;
+	border-radius: 9px !important;
+	background: var(--pos-brand-orange) !important;
+	color: var(--pos-brand-ink) !important;
+	font-size: 0.68rem !important;
+	font-weight: 800 !important;
+	line-height: 18px !important;
+	text-align: center !important;
+	box-shadow: 0 0 0 2px var(--pos-card-bg) !important;
+	z-index: 1;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__item--pay,
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__item--pay.mobile-pos-dock__item--active {
+	background: var(--pos-brand-orange) !important;
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__item--pay .v-icon {
+	color: var(--pos-brand-ink) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-sale-dock {
+	background: #1c1f23 !important;
+	border-color: rgba(247, 143, 30, 0.35) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .mobile-pos-dock__item--active:not(.mobile-pos-dock__item--pay) {
+	background: rgba(247, 143, 30, 0.14) !important;
+	color: var(--pos-brand-orange) !important;
+}
+
+/* ---------------------------------------------------------------- menu */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .menu-profile-card {
+	background: var(--pos-surface-variant) !important;
+	border: 1px solid var(--pos-border) !important;
+	border-left: 3px solid var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.menu-profile-card__icon, .settings-launch-card__icon, .settings-action__icon, .primary-icon) {
+	background: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.menu-profile-card__icon, .settings-launch-card__icon, .settings-action__icon, .primary-icon) .v-icon {
+	color: #ffffff !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .settings-action--warning .settings-action__icon {
+	background: var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .settings-action--warning .settings-action__icon .v-icon {
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .settings-action--danger .settings-action__icon {
+	background: rgb(var(--v-theme-error)) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .menu-item-compact:hover::before {
+	background: var(--pos-hover-bg) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .menu-item-compact:focus-visible {
+	outline-color: var(--pos-brand-orange) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.menu-profile-card__icon, .settings-launch-card__icon, .settings-action__icon:not(.settings-action--danger .settings-action__icon), .primary-icon) {
+	background: #2a2d33 !important;
+}
+
+/* -------------------------------------------------------------- drawer */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.drawer-header, .drawer-header-mini) {
+	background: var(--pos-surface) !important;
+	border-bottom: 1px solid var(--pos-border);
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-company {
+	color: var(--pos-text-primary) !important;
+	font-weight: 700 !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-custom .active-item {
+	background: var(--pos-brand-orange-soft) !important;
+	border-right: 3px solid var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-custom .active-item :is(.v-icon, .drawer-icon, .drawer-item-title, .v-list-item-title) {
+	color: var(--pos-brand-orange-deep) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-footer-action__icon {
+	background: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-custom .active-item {
+	background: rgba(247, 143, 30, 0.14) !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-custom .active-item :is(.v-icon, .drawer-icon, .drawer-item-title, .v-list-item-title) {
+	color: var(--pos-brand-orange) !important;
+}
+
+/* quick action tiles in the Menu */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card__icon, .secondary-icon, .info-icon, .neutral-icon) {
+	background: var(--pos-brand-ink) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card__icon, .secondary-icon, .info-icon, .neutral-icon) .v-icon {
+	color: #ffffff !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card--warning .quick-action-card__icon, .warning-icon) {
+	background: var(--pos-brand-orange) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card--warning .quick-action-card__icon, .warning-icon) .v-icon {
+	color: var(--pos-brand-ink) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card--danger .quick-action-card__icon, .danger-icon) {
+	background: rgb(var(--v-theme-error)) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .quick-action-card:is(:hover, :focus-visible) {
+	border-color: var(--pos-brand-orange) !important;
+	background: var(--pos-hover-bg) !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .drawer-footer-action__icon .v-icon {
+	color: #ffffff !important;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.quick-action-card__icon, .secondary-icon, .info-icon, .neutral-icon, .drawer-footer-action__icon):not(.quick-action-card--warning .quick-action-card__icon):not(.quick-action-card--danger .quick-action-card__icon) {
+	background: #2a2d33 !important;
+}
+
+/* ------------------------------------------- invoice management tiles */
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile {
+	background: var(--pos-card-bg) !important;
+	border: 1px solid var(--pos-border) !important;
+	border-top: 3px solid var(--pos-brand-ink) !important;
+	box-shadow: none !important;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile--primary { border-top-color: var(--pos-brand-orange) !important; }
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile--success { border-top-color: rgb(var(--v-theme-success)) !important; }
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.summary-tile--warning, .summary-tile--warning-strong) { border-top-color: rgb(var(--v-theme-warning)) !important; }
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile--danger { border-top-color: rgb(var(--v-theme-error)) !important; }
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile__value {
+	color: var(--pos-text-primary) !important;
+	font-variant-numeric: tabular-nums;
+}
+
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile__label {
+	color: var(--pos-text-muted) !important;
+	letter-spacing: 0.06em;
+}
+
+html[data-theme="dark"] body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-tile--history {
+	border-top-color: #f4f3f0 !important;
+}
+
+/* Shared action tokens cover current cashier and payment components. */
+html.posa-branded, html.posa-branded .v-theme--dark {
+ --pos-action-pay: #f78f1e;
+ --pos-action-pay-hover: #d9740a;
+ --pos-action-primary: #15181c;
+ --pos-action-primary-hover: #050708;
+ --pos-focus-ring: #f78f1e;
+ --pos-focus-halo: rgba(247, 143, 30, .2);
+}
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-btn:not(.pay-btn):not(.summary-btn--danger) {
+ background: var(--pos-card-bg) !important; border-color: var(--pos-outline) !important; color: var(--pos-text-primary) !important; box-shadow: none !important;
+}
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) .summary-btn:not(.pay-btn) .v-icon { color: var(--pos-brand-orange); }
+body:where(.posa-branded *):is([data-route^="posapp"], [data-page-route^="posapp"]) :is(.pay-btn, .payment-submit-btn, .summary-action-btn--primary) { color: var(--pos-brand-ink) !important; }

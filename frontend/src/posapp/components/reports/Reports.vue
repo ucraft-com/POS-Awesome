@@ -35,6 +35,16 @@
 				<DashboardTabs v-model:active-tab="activeDashboardTab" :tabs="dashboardTabItems" />
 
 				<template v-if="activeDashboardTab === 'sales'">
+					<OwnerActions
+						v-if="dashboardData.owner_actions && !loading && !errorMessage"
+						:data="dashboardData.owner_actions"
+						:month="selectedReportMonth"
+						:low-stock="Number(inventoryStatusSummary.low_stock_count || 0)"
+						:reorders="Number(reorderSummary.suggestion_count || 0)"
+						@sync="eventBus?.emit('open_invoice_sync')"
+						@inventory="activeDashboardTab = 'inventory'"
+						@procurement="activeDashboardTab = 'procurement'"
+					/>
 					<SalesOverviewCards :metrics="salesMetrics" :format-money="formatMoney" />
 
 					<SalesSummarySection
@@ -301,7 +311,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue";
 import { useUIStore } from "@/posapp/stores/uiStore";
 import { useEmployeeStore } from "@/posapp/stores/employeeStore";
 import { createReportFormatters } from "@/posapp/composables/useReportFormatters";
@@ -364,6 +374,7 @@ import InventoryInsightsSection from "./components/InventoryInsightsSection.vue"
 import InventoryStatusSection from "./components/InventoryStatusSection.vue";
 import PaymentBreakdownSection from "./components/PaymentBreakdownSection.vue";
 import ProductInsightsSection from "./components/ProductInsightsSection.vue";
+import OwnerActions from "./components/OwnerActions.vue";
 import ReorderSuggestionsSection from "./components/ReorderSuggestionsSection.vue";
 import SalesOverviewCards from "./components/SalesOverviewCards.vue";
 import SalesSummarySection from "./components/SalesSummarySection.vue";
@@ -377,6 +388,7 @@ defineOptions({
 	name: "Reports",
 });
 
+const eventBus = inject<{ emit: (name: string) => void }>("eventBus");
 const uiStore = useUIStore();
 const employeeStore = useEmployeeStore();
 
@@ -458,6 +470,9 @@ const disabledReasonText = computed(() => {
 		return __("Awesome Dashboard is visible only to POS supervisors.");
 	}
 	const reason = dashboardData.value.disabled_reason;
+	if (reason === "site_disabled") {
+		return __("Awesome Dashboard is disabled in site settings.");
+	}
 	if (reason === "profile_disabled") {
 		return __("Awesome Dashboard is disabled for the selected POS Profile.");
 	}
@@ -1421,7 +1436,11 @@ function logDashboardError(error: any) {
 	console.groupEnd();
 }
 
+let requestId = 0;
 function resetDashboardState() {
+	requestId++;
+	loading.value = false;
+	scopeInitialized.value = false;
 	dashboardData.value = createEmptyDashboard();
 	errorMessage.value = "";
 	isDashboardEnabledOnServer.value = true;
@@ -1434,6 +1453,7 @@ async function loadDashboard() {
 		return;
 	}
 
+	const id = ++requestId;
 	loading.value = true;
 	errorMessage.value = "";
 	logDashboardRequest();
@@ -1441,9 +1461,9 @@ async function loadDashboard() {
 	try {
 		const response = await fetchDashboardData({
 			pos_profile: profileName.value || undefined,
-			scope: dashboardScope.value,
+			scope: scopeInitialized.value ? dashboardScope.value : undefined,
 			profile_filter:
-				dashboardScope.value === "specific" ? selectedProfileFilter.value || undefined : undefined,
+				scopeInitialized.value && dashboardScope.value === "specific" ? selectedProfileFilter.value || undefined : undefined,
 			report_month: selectedReportMonth.value || undefined,
 			low_stock_threshold: configuredLowStockThreshold.value,
 			item_sales_limit: itemSalesLimit.value,
@@ -1462,6 +1482,7 @@ async function loadDashboard() {
 			fast_moving_page_size: fastMovingPageSize.value,
 			fast_moving_search: fastMovingSearch.value || undefined,
 		});
+		if (id !== requestId) return;
 		logDashboardResponse(response);
 		dashboardData.value = mergeDashboardPayload(response);
 		if (response.date_context?.report_month) {
@@ -1470,7 +1491,7 @@ async function loadDashboard() {
 		isDashboardEnabledOnServer.value = response.enabled !== false;
 		allowAllProfiles.value = Boolean(response.allow_all_profiles);
 		if (!scopeInitialized.value) {
-			const defaultScope = (response.default_scope || dashboardScope.value) as
+			const defaultScope = (response.scope || response.default_scope || dashboardScope.value) as
 				| "all"
 				| "current"
 				| "specific";
@@ -1486,10 +1507,11 @@ async function loadDashboard() {
 		}
 		lastUpdatedAt.value = new Date();
 	} catch (error: any) {
+		if (id !== requestId) return;
 		logDashboardError(error);
 		errorMessage.value = error?.message || __("Failed to load dashboard data.");
 	} finally {
-		loading.value = false;
+		if (id === requestId) loading.value = false;
 	}
 }
 
@@ -1511,6 +1533,7 @@ watch(
 		if (!newProfile || newProfile === oldProfile) {
 			return;
 		}
+		scopeInitialized.value = false;
 		void loadDashboard();
 	},
 );
@@ -1523,7 +1546,7 @@ watch(
 		} else if (!selectedProfileFilter.value) {
 			selectedProfileFilter.value = profileFilterItems.value[0]?.value || "";
 		}
-		void loadDashboard();
+		if (loading.value || scope !== dashboardData.value.scope) void loadDashboard();
 	},
 );
 
@@ -1543,7 +1566,7 @@ watch(
 watch(
 	() => selectedReportMonth.value,
 	(newMonth, oldMonth) => {
-		if (newMonth === oldMonth) {
+		if (newMonth === oldMonth || (!loading.value && newMonth === dashboardData.value.date_context?.report_month)) {
 			return;
 		}
 		if (fastMovingPage.value !== 1) {
@@ -1614,13 +1637,6 @@ onBeforeUnmount(() => {
 	}
 });
 
-onMounted(() => {
-	if (!isPosSupervisor.value) {
-		resetDashboardState();
-		return;
-	}
-	void loadDashboard();
-});
 </script>
 
 <style scoped>

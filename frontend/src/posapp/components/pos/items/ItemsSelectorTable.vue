@@ -1,12 +1,17 @@
 <template>
-	<div class="items-table-container">
+	<div ref="columnRoot" class="items-table-container pos-column-widths" :class="{ 'pos-column-widths--custom': columnWidths.hasWidths.value, 'pos-customization-editing': columnOrder.editing.value }" :style="columnWidths.tableStyle(effectiveHeaders)" @pointerdown.capture="handleColumnPointerDown" @keydown.capture="handleColumnKeydown" @dblclick.capture="columnWidths.onDoubleClick">
+		<v-alert v-if="columnWidths.error.value" type="warning" density="compact">{{ columnWidths.error.value }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnWidths.announcement.value }}</span>
+		<v-alert v-if="columnOrder.error.value" type="warning" density="compact">{{ __(columnOrder.error.value) }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnOrder.announcement.value }}</span>
 		<v-data-table-virtual
 			ref="tableRef"
+			v-model:sort-by="sortBy"
 			:headers="effectiveHeaders"
 			:items="displayedItems"
 			class="sleek-data-table overflow-y-auto"
 			:style="{ height: 'calc(100% - 80px)' }"
-			item-key="item_code"
+			item-value="item_code"
 			fixed-header
 			height="100%"
 			:header-props="headerProps"
@@ -17,13 +22,19 @@
 			@scroll.passive="handleListScroll"
 			@keydown="handleTableKeydown"
 		>
+			<template v-for="header in effectiveHeaders.filter((column) => !['row-reorder', 'item-select'].includes(column.key))" :key="header.key" v-slot:[`header.${header.key}`]="slotProps">
+				<ColumnOrderHeader :column="slotProps.column" :get-sort-icon="slotProps.getSortIcon" />
+			</template>
+			<template #header.row-reorder="{ column }"><ColumnResizeHandle :column-key="column.key" :width="column.width" :label="__('Row controls')" /></template>
+			<template #item.row-reorder="{ item }"><RowReorderHandle :row-key="String(item.item_code)" :label="item.item_name || item.item_code" /></template>
 			<template v-if="multiSelect" v-slot:item.item-select="{ item }">
 				<v-checkbox-btn
 					:model-value="isItemSelected(item)"
 					@click.stop="emit('toggle-selection', item)"
 				/>
 			</template>
-			<template v-if="multiSelect" v-slot:header.item-select>
+			<template v-if="multiSelect" v-slot:header.item-select="{ column }">
+				<ColumnResizeHandle :column-key="column.key" :width="column.width" :label="__('Selection')" />
 				<v-checkbox-btn :model-value="allSelected" @click.stop="emit('select-all', !allSelected)" />
 			</template>
 			<template v-slot:item.rate="{ item }">
@@ -121,7 +132,12 @@
 </template>
 
 <script setup>
+import ColumnResizeHandle from "../../ui/ColumnResizeHandle.vue";
+import { useColumnWidths } from "../../../composables/core/useColumnWidths";
+import ColumnOrderHeader from "../../ui/ColumnOrderHeader.vue";
+import { useColumnOrder, columnOrderStorageKey } from "../../../composables/core/useColumnOrder";
 import { ref, computed, nextTick, watch } from "vue";
+import RowReorderHandle from "../../ui/RowReorderHandle.vue";
 import ItemRateInfoMenu from "./ItemRateInfoMenu.vue";
 import { priceListToSelectedCurrency } from "../../../utils/erpnextCurrency";
 
@@ -131,6 +147,7 @@ const props = defineProps({
 	headerProps: { type: Object, default: () => ({}) },
 	context: { type: String, default: "pos" },
 	posProfile: { type: Object, default: () => ({}) },
+	preferenceUser: { type: String, default: "" },
 	selectedCurrency: { type: String, default: "" },
 	selectedExchangeRate: { type: Number, default: 1 },
 	selectedConversionRate: { type: Number, default: 1 },
@@ -152,9 +169,15 @@ const props = defineProps({
 
 const emit = defineEmits(["row-click", "list-scroll", "toggle-selection", "select-all"]);
 
+const __ = window.__ || ((text) => text);
+const columnRoot = ref(null);
+const columnOrder = useColumnOrder(columnRoot, computed(() => props.headers), computed(() => columnOrderStorageKey(props.posProfile, props.preferenceUser, `selector:${props.context}`)), { section: "selector", label: "Item selector" });
+const columnWidths = useColumnWidths(columnRoot, computed(() => columnOrderStorageKey(props.posProfile, props.preferenceUser, `selector:${props.context}`)), { section: "selector", label: "Item selector" });
+function handleColumnPointerDown(event) { if (!columnWidths.onPointerDown(event)) columnOrder.onPointerDown(event); }
+function handleColumnKeydown(event) { if (!columnWidths.onKeydown(event)) columnOrder.onKeydown(event); }
 const effectiveHeaders = computed(() => {
-	if (!props.multiSelect) return props.headers;
-	return [{ key: "item-select", title: "", sortable: false, width: "48px" }, ...props.headers];
+	const drag = { key: "row-reorder", title: "", sortable: false, width: "32px" };
+	return columnWidths.apply([drag, ...(props.multiSelect ? [{ key: "item-select", title: "", sortable: false, width: "48px" }] : []), ...columnOrder.headers.value]);
 });
 
 function isItemSelected(item) {
@@ -207,6 +230,7 @@ watch(
 );
 
 const handleTableKeydown = (event) => {
+	if (event.target?.closest?.("[data-row-reorder-key], [data-column-reorder-key], [data-column-width-key]")) return;
 	const key = event.key || "";
 	if (key !== "Enter" && key !== " ") {
 		return;
@@ -256,6 +280,8 @@ const secondaryRate = (item) =>
 	);
 
 const tableRef = ref(null);
+const sortBy = ref([]);
+const clearSort = () => { sortBy.value = []; };
 
 const getTableElement = () => {
 	const ref = tableRef.value;
@@ -283,7 +309,7 @@ const scrollToIndex = (index) => {
 	return false;
 };
 
-defineExpose({ scrollToIndex, getTableElement, tableRef });
+defineExpose({ clearSort, scrollToIndex, getTableElement, tableRef });
 </script>
 
 <style scoped>

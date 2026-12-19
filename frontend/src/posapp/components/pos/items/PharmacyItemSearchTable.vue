@@ -1,5 +1,9 @@
 <template>
-	<div class="pharmacy-search-results" data-testid="pharmacy-item-search-results">
+	<div ref="columnRoot" @pointerdown.capture="handleColumnPointerDown" @keydown.capture="handleColumnKeydown" @dblclick.capture="columnWidths.onDoubleClick" class="pharmacy-search-results pos-column-widths" :class="{ 'pos-column-widths--custom': columnWidths.hasWidths.value, 'pos-customization-editing': columnOrder.editing.value }" :style="columnWidths.tableStyle(sizedHeaders)" data-testid="pharmacy-item-search-results">
+		<v-alert v-if="columnWidths.error.value" type="warning" density="compact">{{ columnWidths.error.value }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnWidths.announcement.value }}</span>
+		<v-alert v-if="columnOrder.error.value" type="warning" density="compact">{{ __(columnOrder.error.value) }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnOrder.announcement.value }}</span>
 		<div class="pharmacy-search-controls">
 			<div
 				v-if="mode === 'alternates'"
@@ -80,7 +84,7 @@
 				ref="tableRef"
 				:id="resultsGridId"
 				:aria-label="__('Item search results')"
-				:headers="headers"
+				:headers="sizedHeaders"
 				:items="tableItems"
 				item-value="item_code"
 				fixed-header
@@ -92,9 +96,12 @@
 				@click:row="handleRowClick"
 				@scroll.passive="emit('list-scroll', $event)"
 			>
+				<template v-for="header in sizedHeaders" :key="header.key" v-slot:[`header.${header.key}`]="slotProps">
+					<ColumnOrderHeader :column="slotProps.column" :get-sort-icon="slotProps.getSortIcon" />
+				</template>
 				<template #item.item_name="{ item }">
 					<div class="pharmacy-product-cell">
-						<strong>{{ cleanPharmacyText(item.item_name) || item.item_code }}</strong>
+						<div class="d-flex align-center"><RowReorderHandle :row-key="String(item.item_code)" :label="item.item_name || item.item_code" /><strong>{{ cleanPharmacyText(item.item_name) || item.item_code }}</strong></div>
 						<span v-if="cleanPharmacyText(item.retailmind_short_name)">
 							{{ cleanPharmacyText(item.retailmind_short_name) }}
 						</span>
@@ -168,6 +175,10 @@
 </template>
 
 <script setup lang="ts">
+import { useColumnWidths } from "../../../composables/core/useColumnWidths";
+import ColumnOrderHeader from "../../ui/ColumnOrderHeader.vue";
+import { useColumnOrder, columnOrderStorageKey } from "../../../composables/core/useColumnOrder";
+import RowReorderHandle from "../../ui/RowReorderHandle.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 
 import {
@@ -188,6 +199,7 @@ const props = defineProps({
 	includeZeroStock: { type: Boolean, default: false },
 	highlightedItemCode: { type: String, default: "" },
 	posProfile: { type: Object, default: () => ({}) },
+	preferenceUser: { type: String, default: "" },
 	selectedCurrency: { type: String, default: "" },
 	currencySymbol: { type: Function, required: true },
 	formatCurrency: { type: Function, required: true },
@@ -271,6 +283,7 @@ const getPharmacyRowProps = (rowData: any) => {
 		"aria-rowindex": rowIndex >= 0 ? rowIndex + 2 : undefined,
 		"aria-selected": highlighted ? "true" : "false",
 		"data-item-code": itemCode,
+		"data-row-reorder-id": itemCode,
 		"data-pharmacy-active": highlighted ? "true" : "false",
 		class: [stripHighlightClass(baseProps.class), { "item-row-highlighted": highlighted }],
 	};
@@ -322,6 +335,13 @@ const headers = computed(() => [
 		: []),
 ]);
 
+const columnRoot = ref<HTMLElement | null>(null);
+const columnOrder = useColumnOrder(columnRoot, headers, computed(() => columnOrderStorageKey(props.posProfile, props.preferenceUser, "selector:pharmacy")), { section: "selector", label: "Counter Grid search" });
+
+const columnWidths = useColumnWidths(columnRoot, computed(() => columnOrderStorageKey(props.posProfile, props.preferenceUser, "selector:pharmacy")), { section: "selector", label: "Counter Grid search" });
+const sizedHeaders = computed(() => columnWidths.apply(columnOrder.headers.value));
+function handleColumnPointerDown(event: PointerEvent) { if (!columnWidths.onPointerDown(event)) columnOrder.onPointerDown(event); }
+function handleColumnKeydown(event: KeyboardEvent) { if (!columnWidths.onKeydown(event)) columnOrder.onKeydown(event); }
 const alternateEmptyText = computed(() => {
 	if (props.alternateReason === "missing_generic") {
 		return __("This item has no generic mapping.");
@@ -391,6 +411,7 @@ const isSearchNavigationBoundary = (event: KeyboardEvent) => {
 };
 
 const handleTableKeydown = (event: KeyboardEvent) => {
+	if ((event.target as Element | null)?.closest("[data-row-reorder-key], [data-column-reorder-key], [data-column-width-key]")) return;
 	if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(event.key)) {
 		if (isSearchNavigationBoundary(event)) {
 			event.preventDefault();

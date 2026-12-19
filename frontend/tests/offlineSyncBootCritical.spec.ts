@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const cacheMocks = vi.hoisted(() => ({
+	getOpeningStorage: vi.fn(),
+	setOpeningStorage: vi.fn(),
 	getBootstrapSnapshot: vi.fn(() => ({
 		build_version: "build-1",
 		profile_name: "POS-1",
@@ -360,5 +362,72 @@ describe("boot-critical offline sync adapters", () => {
 				watermark: null,
 			}),
 		);
+	});
+});
+
+describe("offline opening layout", () => {
+	const profile = {
+		name: "POS-1",
+		company: "Test Co",
+		modified: "2026-04-09T10:05:00",
+		posa_input_qty: 1,
+	};
+	const opening = {
+		pos_profile: profile,
+		pos_opening_shift: { name: "SHIFT-1", user: "cashier" },
+	};
+	const data = {
+		profile_name: profile.name,
+		company: profile.company,
+		profile_modified: profile.modified,
+		layout: {
+			posa_input_qty: 0,
+			posa_new_line: 1,
+			warehouse: "Other",
+			posa_default_card_view: 2,
+		},
+	};
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.stubGlobal("frappe", { session: { user: "cashier" } });
+		cacheMocks.getOpeningStorage.mockReturnValue(opening);
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	async function sync(overrides = {}) {
+		return syncBootstrapConfigResource({
+			posProfile: profile,
+			fetcher: async () => ({
+				changes: [
+					{
+						key: "bootstrap_config",
+						data: { ...data, ...overrides },
+					},
+				],
+			}),
+		});
+	}
+
+	it("updates only binary layout switches without mutating the current sale", async () => {
+		await sync();
+		expect(cacheMocks.setOpeningStorage).toHaveBeenCalledWith({
+			...opening,
+			pos_profile: { ...profile, posa_input_qty: 0, posa_new_line: 1 },
+		});
+		expect(profile.posa_input_qty).toBe(1);
+	});
+
+	it("ignores a different profile, company, revision, session or replaced shift", async () => {
+		await sync({ company: "Other" });
+		await sync({ profile_name: "POS-2" });
+		await sync({ profile_modified: "newer" });
+		await sync({ layout: undefined });
+		cacheMocks.getOpeningStorage
+			.mockReturnValueOnce(opening)
+			.mockReturnValueOnce({ ...opening });
+		await sync();
+		vi.stubGlobal("frappe", { session: { user: "other" } });
+		await sync();
+		expect(cacheMocks.setOpeningStorage).not.toHaveBeenCalled();
 	});
 });

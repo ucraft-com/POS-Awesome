@@ -177,7 +177,11 @@ describe("exchangeReceiptPrint", () => {
 
 		expect(printHtmlViaQz).toHaveBeenCalledWith(
 			expect.stringContaining("Item Exchange Receipt"),
-			{ printerName: "Counter Printer" },
+			{
+				profile: expect.objectContaining({
+					posa_qz_printer_name: "Counter Printer",
+				}),
+			},
 		);
 		expect(sendRawToQz).not.toHaveBeenCalled();
 	});
@@ -190,7 +194,8 @@ describe("exchangeReceiptPrint", () => {
 
 		expect(sendRawToQz).toHaveBeenCalledWith(
 			expect.stringContaining("ITEM EXCHANGE RECEIPT"),
-			"Raw Printer",
+			undefined,
+			expect.objectContaining({ posa_qz_printer_name: "Raw Printer" }),
 		);
 		expect(printHtmlViaQz).not.toHaveBeenCalled();
 	});

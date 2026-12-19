@@ -48,22 +48,18 @@ describe("safe refresh persistence gate", () => {
 		}
 	});
 	it("reports pending invoices and non-invoice writes without changing them", async () => {
-		await db
-			.table("invoice_outbox")
-			.add({
-				client_request_id: "pending-1",
-				status: "pending",
-				invoice: {},
-				created_at: new Date().toISOString(),
-			});
-		await db
-			.table("write_queue")
-			.add({
-				entity_type: "payment",
-				idempotency_key: "payment-1",
-				payload: {},
-				status: "dead_letter",
-			});
+		await db.table("invoice_outbox").add({
+			client_request_id: "pending-1",
+			status: "pending",
+			invoice: {},
+			created_at: new Date().toISOString(),
+		});
+		await db.table("write_queue").add({
+			entity_type: "payment",
+			idempotency_key: "payment-1",
+			payload: {},
+			status: "dead_letter",
+		});
 		const before = await db.table("invoice_outbox").toArray();
 		expect(await prepareSafeRefresh(() => false)).toMatchObject({
 			hasCart: false,
@@ -75,22 +71,42 @@ describe("safe refresh persistence gate", () => {
 	it.each(["write_queue", "invoice_outbox", "sync_state"])(
 		"blocks an active delivery in %s",
 		async (table) => {
-			await db
-				.table(table)
-				.add({
-					key: "active",
-					client_request_id: "active",
-					entity_type: "invoice",
-					idempotency_key: "invoice:active",
-					payload: { invoice: { posa_client_request_id: "active" } },
-					status: "syncing",
-					invoice: {},
-				});
+			await db.table(table).add({
+				key: "active",
+				client_request_id: "active",
+				entity_type: "invoice",
+				idempotency_key: "invoice:active",
+				payload: { invoice: { posa_client_request_id: "active" } },
+				status: "syncing",
+				invoice: {},
+			});
 			await expect(prepareSafeRefresh(() => false)).rejects.toThrow(
 				"sync is running",
 			);
 		},
 	);
+	it("shows recovery journals even when no invoices are pending, without deleting them", async () => {
+		localStorage.setItem(
+			"posa_cart_recovery_v1:other-profile",
+			"saved cart",
+		);
+		localStorage.setItem("posa_invoice_intent_old", "submission");
+		expect(await prepareSafeRefresh(() => false)).toMatchObject({
+			pendingInvoices: 0,
+			pendingOtherWrites: 0,
+			savedCarts: 1,
+			submissionIntents: 1,
+		});
+		await expect(offlineDb.assertOfflineDataCanBeCleared()).rejects.toThrow(
+			"Saved carts on this device: 1",
+		);
+		expect(
+			localStorage.getItem("posa_cart_recovery_v1:other-profile"),
+		).toBe("saved cart");
+		expect(localStorage.getItem("posa_invoice_intent_old")).toBe(
+			"submission",
+		);
+	});
 	it("blocks UI operations before touching persisted work", async () => {
 		await expect(prepareSafeRefresh(() => true)).rejects.toThrow(
 			"Finish the current operation",
@@ -112,15 +128,13 @@ describe("safe refresh persistence gate", () => {
 	});
 	it("retains an expired sync claim without permanently blocking an offline reload", async () => {
 		const old = new Date(Date.now() - 6 * 60_000).toISOString();
-		await db
-			.table("invoice_outbox")
-			.add({
-				client_request_id: "expired",
-				status: "syncing",
-				updated_at: old,
-				created_at: old,
-				invoice: {},
-			});
+		await db.table("invoice_outbox").add({
+			client_request_id: "expired",
+			status: "syncing",
+			updated_at: old,
+			created_at: old,
+			invoice: {},
+		});
 		expect(await prepareSafeRefresh(() => false)).toMatchObject({
 			pendingInvoices: 1,
 		});

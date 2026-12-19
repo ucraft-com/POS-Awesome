@@ -34,7 +34,7 @@ import {
 import { useInvoiceStore } from "../src/posapp/stores/invoiceStore";
 import { useUIStore } from "../src/posapp/stores/uiStore";
 
-describe("usePosShift closing warnings", () => {
+describe("usePosShift", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		offlineState.openingStorage = null;
@@ -51,6 +51,49 @@ describe("usePosShift closing warnings", () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	it("restores the resolved switches offline and replaces them on the next authorized opening", async () => {
+		const call = (globalThis as any).frappe.call;
+		const shift = {
+			name: "SHIFT-1",
+			user: "test@example.com",
+			pos_profile: "A",
+		};
+		const profile = {
+			name: "A",
+			company: "Example",
+			modified: "v1",
+			posa_input_qty: 0,
+			posa_new_line: 1,
+		};
+		call.mockResolvedValueOnce({
+			message: { pos_profile: profile, pos_opening_shift: shift },
+		});
+		await usePosShift().check_opening_entry();
+		expect(offlineState.openingStorage.pos_profile).toEqual(profile);
+
+		offlineState.openingStorage = JSON.parse(
+			JSON.stringify(offlineState.openingStorage),
+		);
+		call.mockRejectedValueOnce(new Error("offline"));
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		const resumed = usePosShift();
+		await resumed.check_opening_entry();
+		expect(resumed.pos_profile.value).toEqual(profile);
+
+		const updated = {
+			...profile,
+			modified: "v2",
+			posa_input_qty: 1,
+			posa_new_line: 0,
+		};
+		call.mockResolvedValueOnce({
+			message: { pos_profile: updated, pos_opening_shift: shift },
+		});
+		await resumed.check_opening_entry();
+		expect(resumed.pos_profile.value).toEqual(updated);
+		expect(offlineState.openingStorage.pos_profile).toEqual(updated);
 	});
 
 	it("includes invoice and cancelled return reference details in the warning prompt", () => {

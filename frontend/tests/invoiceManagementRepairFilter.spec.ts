@@ -111,6 +111,7 @@ describe("InvoiceManagement repair candidate filter", () => {
 
 	it("recomputes history totals from the repair-candidate subset", () => {
 		const context = {
+			usesInvoicePages: () => false,
 			filteredHistoryInvoices: [
 				{
 					grand_total: 240,

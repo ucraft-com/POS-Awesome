@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from posawesome.posawesome.api.items import get_item_sales_history, get_items
+from posawesome.posawesome.api.items import get_customer_last_sale_rate, get_item_sales_history, get_items
 
 
 class TestNumericItemCodes(FrappeTestCase):
@@ -74,6 +74,72 @@ class TestNumericItemCodes(FrappeTestCase):
 
 
 class TestItemSalesHistory(unittest.TestCase):
+    def test_customer_last_sale_rate_uses_latest_readable_invoice_and_exact_uom(self):
+        invoice_rows = {
+            "Sales Invoice": SimpleNamespace(
+                name="SINV-1",
+                posting_date="2026-12-01",
+                posting_time="10:00:00",
+                creation="2026-12-01 10:00:01",
+                currency="PKR",
+            ),
+            "POS Invoice": SimpleNamespace(
+                name="POS-1",
+                posting_date="2026-12-01",
+                posting_time="11:00:00",
+                creation="2026-12-01 11:00:01",
+                currency="USD",
+            ),
+        }
+        customer = Mock()
+        customer.get.side_effect = {"customer_group": "Wholesale", "disabled": 0}.get
+        documents = {
+            "SINV-1": Mock(items=[SimpleNamespace(item_code="ITEM", uom="Box", rate=10)]),
+            "POS-1": Mock(
+                items=[
+                    SimpleNamespace(item_code="ITEM", uom="Each", rate=3),
+                    SimpleNamespace(item_code="ITEM", uom="Box", rate=21),
+                ],
+            ),
+        }
+        with (
+            patch(
+                "posawesome.posawesome.api.items.get_authorized_pos_profile",
+                return_value={"company": "Trading"},
+            ),
+            patch("posawesome.posawesome.api.items.get_authorized_pos_item") as authorize_item,
+            patch("posawesome.posawesome.api.customers.get_customer_groups", return_value=["Wholesale"]),
+            patch.object(frappe, "has_permission", return_value=True),
+            patch.object(
+                frappe, "get_doc", side_effect=lambda kind, name: customer if kind == "Customer" else documents[name]
+            ),
+            patch.object(
+                frappe, "get_list", side_effect=lambda kind, **kwargs: [invoice_rows[kind]]
+            ) as get_list,
+        ):
+            result = get_customer_last_sale_rate("CUST", "ITEM", "Box", "Counter")
+
+        self.assertEqual(
+            result,
+            {"rate": 21, "currency": "USD", "posting_date": "2026-12-01", "uom": "Box", "invoice": "POS-1"},
+        )
+        authorize_item.assert_called_once_with("ITEM", {"company": "Trading"})
+        customer.check_permission.assert_called_once_with("read")
+        for call in get_list.call_args_list:
+            doctype = call.args[0]
+            self.assertEqual(
+                call.kwargs["filters"],
+                [
+                    [doctype, "company", "=", "Trading"],
+                    [doctype, "customer", "=", "CUST"],
+                    [doctype, "docstatus", "=", 1],
+                    [doctype, "is_return", "=", 0],
+                    [f"{doctype} Item", "item_code", "=", "ITEM"],
+                    [f"{doctype} Item", "uom", "=", "Box"],
+                ],
+            )
+            self.assertEqual(call.kwargs["limit_page_length"], 1)
+
     def test_item_sales_history_uses_submitted_non_return_sales_and_pos_invoices(self):
         calls = []
 

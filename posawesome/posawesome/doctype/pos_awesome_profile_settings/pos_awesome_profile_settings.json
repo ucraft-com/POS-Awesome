@@ -1,0 +1,1103 @@
+{
+ "doctype": "DocType",
+ "name": "POS Awesome Profile Settings",
+ "module": "POSAwesome",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "pos_profile",
+  "posa_focus_cart_qty_after_item_add",
+  "posa_default_card_view",
+  "posa_display_item_code",
+  "posa_display_additional_notes",
+  "posa_new_line",
+  "posa_input_qty",
+  "posa_display_discount_percentage",
+  "posa_display_discount_amount",
+  "posa_allow_print_last_invoice",
+  "posa_allow_print_draft_invoices",
+  "posa_allow_select_print_format_in_payments",
+  "posa_open_print_in_new_tab",
+  "posa_show_custom_name_marker_on_print",
+  "printing_migrated",
+  "posa_fast_counter_mode",
+  "posa_hot_catalog_limit",
+  "posa_fast_counter_positive_stock_only",
+  "posa_force_server_items",
+  "posa_use_server_cache",
+  "posa_server_cache_duration",
+  "pose_use_limit_search",
+  "posa_search_limit",
+  "posa_force_reload_items",
+  "posa_smart_reload_mode",
+  "catalog_migrated",
+  "posa_allow_item_quick_edit",
+  "posa_auto_set_batch",
+  "posa_block_sale_beyond_available_qty",
+  "posa_camera_scan_type",
+  "posa_display_items_in_stock",
+  "posa_enable_camera_scanning",
+  "posa_hide_variants_items",
+  "posa_search_batch_no",
+  "posa_search_serial_no",
+  "posa_show_template_items",
+  "stock_migrated",
+  "posa_allow_credit_sale",
+  "posa_allow_customer_purchase_order",
+  "posa_allow_duplicate_customer_names",
+  "posa_fetch_coupon",
+  "posa_show_customer_balance",
+  "posa_allow_partial_payment",
+  "customers_migrated",
+  "posa_allow_make_new_payments",
+  "posa_allow_manual_payment_exchange_rate",
+  "posa_allow_mpesa_reconcile_payments",
+  "posa_allow_multi_currency",
+  "posa_allow_payment_currency_selection",
+  "posa_allow_reconcile_payments",
+  "posa_allow_write_off_change",
+  "posa_cash_mode_of_payment",
+  "posa_default_payment_currency",
+  "posa_enable_multi_currency_change",
+  "posa_enable_multi_currency_payments",
+  "posa_use_pos_awesome_payments",
+  "payments_migrated",
+  "posa_allow_change_posting_date",
+  "posa_allow_line_item_name_override",
+  "posa_allow_price_list_rate_change",
+  "posa_allow_user_to_edit_additional_discount",
+  "posa_allow_user_to_edit_item_discount",
+  "posa_allow_user_to_edit_rate",
+  "posa_allow_zero_rated_items",
+  "posa_apply_customer_discount",
+  "posa_below_cost_action",
+  "posa_display_authorization_code",
+  "posa_enable_below_cost_guard",
+  "posa_enable_price_list_dropdown",
+  "posa_force_price_from_customer_price_list",
+  "posa_max_discount_allowed",
+  "posa_minimum_margin_percentage",
+  "posa_missing_cost_action",
+  "posa_tax_inclusive",
+  "posa_use_percentage_discount",
+  "sales_migrated",
+  "custom_allow_create_quotation",
+  "custom_allow_select_sales_order",
+  "posa_allow_free_batch_return",
+  "posa_allow_item_exchange",
+  "posa_allow_return",
+  "posa_allow_return_without_invoice",
+  "posa_allow_sales_order",
+  "posa_create_only_sales_order",
+  "posa_default_sales_order",
+  "posa_enable_return_validity",
+  "posa_return_validity_days",
+  "returns_migrated",
+  "posa_allow_delete",
+  "posa_allow_delete_offline_invoice",
+  "posa_allow_offline_customer_credit",
+  "posa_allow_offline_sale_without_stock_verification",
+  "posa_allow_submissions_in_background_job",
+  "posa_local_storage",
+  "posa_offline_cache_max_age_hours",
+  "posa_offline_cashier_access_hours",
+  "posa_offline_stale_cache_action",
+  "offline_migrated",
+  "posa_brand_logo",
+  "posa_brand_name",
+  "posa_brand_short_name",
+  "posa_default_country",
+  "posa_enable_custom_branding",
+  "posa_language",
+  "posa_ui_template",
+  "general_migrated",
+  "posa_decimal_precision",
+  "precision_migrated",
+  "posa_allow_cancel_submitted_cash_movement",
+  "posa_allow_cash_deposit",
+  "posa_allow_delete_cancelled_cash_movement",
+  "posa_allow_pos_expense",
+  "posa_allow_source_account_override",
+  "posa_back_office_cash_account",
+  "posa_cash_movement_max_amount",
+  "posa_default_expense_account",
+  "posa_default_source_account",
+  "posa_enable_cash_movement",
+  "posa_require_cash_movement_remarks",
+  "cash_migrated",
+  "posa_allow_create_purchase_items",
+  "posa_allow_create_purchase_suppliers",
+  "posa_allow_purchase_order",
+  "posa_allow_purchase_receipt",
+  "posa_auto_set_delivery_charges",
+  "posa_use_delivery_charges",
+  "purchasing_migrated",
+  "posa_auto_open_customer_display",
+  "posa_enable_customer_display",
+  "posa_enable_print_audit",
+  "posa_qz_printer_name",
+  "posa_raw_print_width",
+  "posa_raw_printing",
+  "posa_silent_print",
+  "printer_migrated",
+  "posa_hide_closing_shift",
+  "staff_migrated",
+  "posa_allow_supervisor_manage_gift_cards",
+  "posa_gift_card_liability_account",
+  "posa_use_gift_cards",
+  "giftcards_migrated",
+  "posa_allow_company_dashboard_scope",
+  "posa_enable_awesome_dashboard",
+  "posa_low_stock_alert_threshold",
+  "reports_migrated",
+  "hide_expected_amount",
+  "use_customer_credit",
+  "use_cashback",
+  "create_pos_invoice_instead_of_sales_invoice",
+  "legacy_switches_migrated"
+ ],
+ "fields": [
+  {
+   "fieldname": "pos_profile",
+   "label": "POS Profile",
+   "fieldtype": "Link",
+   "options": "POS Profile",
+   "reqd": 1,
+   "unique": 1,
+   "set_only_once": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "posa_focus_cart_qty_after_item_add",
+   "fieldtype": "Check",
+   "label": "Focus Cart Qty After Item Add",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_card_view",
+   "fieldtype": "Check",
+   "label": "Default Card View",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_item_code",
+   "fieldtype": "Check",
+   "label": "Display Item Code",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_additional_notes",
+   "fieldtype": "Check",
+   "label": "Display Additional Notes",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_new_line",
+   "fieldtype": "Check",
+   "label": "Allow add New Items on New Line",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_input_qty",
+   "fieldtype": "Check",
+   "label": "Use QTY Input",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_discount_percentage",
+   "fieldtype": "Check",
+   "label": "Display Discount %",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_display_discount_amount",
+   "fieldtype": "Check",
+   "label": "Display Discount Amount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_print_last_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Print Last Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_print_draft_invoices",
+   "fieldtype": "Check",
+   "label": "Allow Print Draft Invoices",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_select_print_format_in_payments",
+   "fieldtype": "Check",
+   "label": "Allow Select Print Format in Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_open_print_in_new_tab",
+   "fieldtype": "Check",
+   "label": "Open Print in New Tab",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_custom_name_marker_on_print",
+   "fieldtype": "Check",
+   "label": "Show Custom Name Marker On Print",
+   "default": "0"
+  },
+  {
+   "fieldname": "printing_migrated",
+   "fieldtype": "Check",
+   "label": "Printing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_fast_counter_mode",
+   "fieldtype": "Check",
+   "label": "Fast Counter Mode",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_hot_catalog_limit",
+   "fieldtype": "Int",
+   "label": "Hot Catalog Limit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_fast_counter_positive_stock_only",
+   "fieldtype": "Check",
+   "label": "Fast Counter Positive Stock Only",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_server_items",
+   "fieldtype": "Check",
+   "label": "Force Server Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_server_cache",
+   "fieldtype": "Check",
+   "label": "Use Server Cache",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_server_cache_duration",
+   "fieldtype": "Int",
+   "label": "Server Cache Duration",
+   "default": "0"
+  },
+  {
+   "fieldname": "pose_use_limit_search",
+   "fieldtype": "Check",
+   "label": "Use Limit Search",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_limit",
+   "fieldtype": "Int",
+   "label": "Search Limit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_reload_items",
+   "fieldtype": "Check",
+   "label": "Force Reload Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_smart_reload_mode",
+   "fieldtype": "Check",
+   "label": "Smart Reload Mode",
+   "default": "0"
+  },
+  {
+   "fieldname": "catalog_migrated",
+   "fieldtype": "Check",
+   "label": "Catalog migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_item_quick_edit",
+   "fieldtype": "Check",
+   "label": "Allow Item Quick Edit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_auto_set_batch",
+   "fieldtype": "Check",
+   "label": "Auto Set Batch",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_block_sale_beyond_available_qty",
+   "fieldtype": "Check",
+   "label": "Block Sale Beyond Available Qty",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_camera_scan_type",
+   "fieldtype": "Select",
+   "label": "Camera Scan Type",
+   "options": "QR Code\nBarcode\nBoth"
+  },
+  {
+   "fieldname": "posa_display_items_in_stock",
+   "fieldtype": "Check",
+   "label": "Display Items In Stock",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_camera_scanning",
+   "fieldtype": "Check",
+   "label": "Enable Camera Scanning",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_hide_variants_items",
+   "fieldtype": "Check",
+   "label": "Hide Variants Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_batch_no",
+   "fieldtype": "Check",
+   "label": "Search Batch No",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_search_serial_no",
+   "fieldtype": "Check",
+   "label": "Search Serial No",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_template_items",
+   "fieldtype": "Check",
+   "label": "Show Template Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "stock_migrated",
+   "fieldtype": "Check",
+   "label": "Stock and barcode migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_credit_sale",
+   "fieldtype": "Check",
+   "label": "Allow Credit Sale",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_customer_purchase_order",
+   "fieldtype": "Check",
+   "label": "Allow Customer Purchase Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_duplicate_customer_names",
+   "fieldtype": "Check",
+   "label": "Allow Duplicate Customer Names",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_fetch_coupon",
+   "fieldtype": "Check",
+   "label": "Auto Fetch Coupon Gifts",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_show_customer_balance",
+   "fieldtype": "Check",
+   "label": "Show Customer Balance",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_partial_payment",
+   "fieldtype": "Check",
+   "label": "Allow Partial Payment",
+   "default": "0"
+  },
+  {
+   "fieldname": "customers_migrated",
+   "fieldtype": "Check",
+   "label": "Customer and credit migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_make_new_payments",
+   "fieldtype": "Check",
+   "label": "Allow Make New Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_manual_payment_exchange_rate",
+   "fieldtype": "Check",
+   "label": "Allow Manual Payment Exchange Rate",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_mpesa_reconcile_payments",
+   "fieldtype": "Check",
+   "label": "Allow Mpesa Reconcile Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_multi_currency",
+   "fieldtype": "Check",
+   "label": "Allow Multi Currency",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_payment_currency_selection",
+   "fieldtype": "Check",
+   "label": "Allow Payment Currency Selection",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_reconcile_payments",
+   "fieldtype": "Check",
+   "label": "Allow Reconcile Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_write_off_change",
+   "fieldtype": "Check",
+   "label": "Allow Write Off Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_cash_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Cash Mode Of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "posa_default_payment_currency",
+   "fieldtype": "Link",
+   "label": "Default Payment Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "posa_enable_multi_currency_change",
+   "fieldtype": "Check",
+   "label": "Enable Multi Currency Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_multi_currency_payments",
+   "fieldtype": "Check",
+   "label": "Enable Multi Currency Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_pos_awesome_payments",
+   "fieldtype": "Check",
+   "label": "Use Pos Awesome Payments",
+   "default": "0"
+  },
+  {
+   "fieldname": "payments_migrated",
+   "fieldtype": "Check",
+   "label": "Payment migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_change_posting_date",
+   "fieldtype": "Check",
+   "label": "Allow Change Posting Date",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_line_item_name_override",
+   "fieldtype": "Check",
+   "label": "Allow Line Item Name Override",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_price_list_rate_change",
+   "fieldtype": "Check",
+   "label": "Allow Price List Rate Change",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_additional_discount",
+   "fieldtype": "Check",
+   "label": "Allow user to edit Additional Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_item_discount",
+   "fieldtype": "Check",
+   "label": "Allow User to Edit Item Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_user_to_edit_rate",
+   "fieldtype": "Check",
+   "label": "Allow user to edit Rate",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_zero_rated_items",
+   "fieldtype": "Check",
+   "label": "Allow Zero Rated Items",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_apply_customer_discount",
+   "fieldtype": "Check",
+   "label": "Apply Customer Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_below_cost_action",
+   "fieldtype": "Select",
+   "label": "Below Cost Action",
+   "options": "Block\nPOS Supervisor Override\nWarning Only"
+  },
+  {
+   "fieldname": "posa_display_authorization_code",
+   "fieldtype": "Check",
+   "label": "Display Authorization Code",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_below_cost_guard",
+   "fieldtype": "Check",
+   "label": "Prevent Sales Below Cost Floor",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_price_list_dropdown",
+   "fieldtype": "Check",
+   "label": "Enable Price List Dropdown",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_force_price_from_customer_price_list",
+   "fieldtype": "Check",
+   "label": "Force Price from Customer Price List",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_max_discount_allowed",
+   "fieldtype": "Float",
+   "label": "Max Discount Percentage Allowed",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_minimum_margin_percentage",
+   "fieldtype": "Percent",
+   "label": "Minimum Margin Percentage",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_missing_cost_action",
+   "fieldtype": "Select",
+   "label": "Missing Cost Action",
+   "options": "Allow\nBlock"
+  },
+  {
+   "fieldname": "posa_tax_inclusive",
+   "fieldtype": "Check",
+   "label": "Tax Inclusive",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_percentage_discount",
+   "fieldtype": "Check",
+   "label": "Use Percentage Discount",
+   "default": "0"
+  },
+  {
+   "fieldname": "sales_migrated",
+   "fieldtype": "Check",
+   "label": "Sales and pricing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_allow_create_quotation",
+   "fieldtype": "Check",
+   "label": "Allow Create Quotation",
+   "default": "0"
+  },
+  {
+   "fieldname": "custom_allow_select_sales_order",
+   "fieldtype": "Check",
+   "label": "Allow Select Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_free_batch_return",
+   "fieldtype": "Check",
+   "label": "Allow Free Batch Return",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_item_exchange",
+   "fieldtype": "Check",
+   "label": "Allow Item Exchange",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_return",
+   "fieldtype": "Check",
+   "label": "Allow Return",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_return_without_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Return Without Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_sales_order",
+   "fieldtype": "Check",
+   "label": "Allow Create Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_create_only_sales_order",
+   "fieldtype": "Check",
+   "label": "Create Only Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_sales_order",
+   "fieldtype": "Check",
+   "label": "Default Sales Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_return_validity",
+   "fieldtype": "Check",
+   "label": "Enable Return Validity",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_return_validity_days",
+   "fieldtype": "Int",
+   "label": "Return Validity Days",
+   "default": "0"
+  },
+  {
+   "fieldname": "returns_migrated",
+   "fieldtype": "Check",
+   "label": "Returns and orders migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_delete",
+   "fieldtype": "Check",
+   "label": "Auto Delete Draft Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_delete_offline_invoice",
+   "fieldtype": "Check",
+   "label": "Allow Delete Offline Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_offline_customer_credit",
+   "fieldtype": "Check",
+   "label": "Allow Customer Credit Redemption Offline",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_offline_sale_without_stock_verification",
+   "fieldtype": "Check",
+   "label": "Allow Offline Sale Without Stock Verification",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_submissions_in_background_job",
+   "fieldtype": "Check",
+   "label": "Allow Submissions in background job",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_local_storage",
+   "fieldtype": "Check",
+   "label": "Use Browser Local Storage",
+   "default": "1"
+  },
+  {
+   "fieldname": "posa_offline_cache_max_age_hours",
+   "fieldtype": "Float",
+   "label": "Offline Cache Maximum Age (Hours)",
+   "default": "24"
+  },
+  {
+   "fieldname": "posa_offline_cashier_access_hours",
+   "fieldtype": "Int",
+   "label": "Offline Cashier Access Duration (Hours)",
+   "default": "24"
+  },
+  {
+   "fieldname": "posa_offline_stale_cache_action",
+   "fieldtype": "Select",
+   "label": "Offline Stale Cache Action",
+   "options": "Warn\nBlock"
+  },
+  {
+   "fieldname": "offline_migrated",
+   "fieldtype": "Check",
+   "label": "Offline and recovery migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_brand_logo",
+   "fieldtype": "Data",
+   "label": "Brand Logo"
+  },
+  {
+   "fieldname": "posa_brand_name",
+   "fieldtype": "Data",
+   "label": "Brand Name"
+  },
+  {
+   "fieldname": "posa_brand_short_name",
+   "fieldtype": "Data",
+   "label": "Brand Short Name"
+  },
+  {
+   "fieldname": "posa_default_country",
+   "fieldtype": "Link",
+   "label": "Default Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "posa_enable_custom_branding",
+   "fieldtype": "Check",
+   "label": "Enable Custom Branding",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_language",
+   "fieldtype": "Data",
+   "label": "POS Language"
+  },
+  {
+   "fieldname": "posa_ui_template",
+   "fieldtype": "Select",
+   "label": "POS Interface",
+   "options": "Classic\nPOS Awesome Counter Grid\nPOS Awesome Retail"
+  },
+  {
+   "fieldname": "general_migrated",
+   "fieldtype": "Check",
+   "label": "General migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_decimal_precision",
+   "fieldtype": "Select",
+   "label": "Decimal Precision",
+   "options": "0\n1\n2\n3\n4\n5"
+  },
+  {
+   "fieldname": "precision_migrated",
+   "fieldtype": "Check",
+   "label": "Precision migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_cancel_submitted_cash_movement",
+   "fieldtype": "Check",
+   "label": "Allow Cancel Submitted Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_cash_deposit",
+   "fieldtype": "Check",
+   "label": "Allow Cash Deposit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_delete_cancelled_cash_movement",
+   "fieldtype": "Check",
+   "label": "Allow Delete Cancelled Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_pos_expense",
+   "fieldtype": "Check",
+   "label": "Allow POS Expense",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_source_account_override",
+   "fieldtype": "Check",
+   "label": "Allow Source Account Selection",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_back_office_cash_account",
+   "fieldtype": "Link",
+   "label": "Back Office Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_cash_movement_max_amount",
+   "fieldtype": "Currency",
+   "label": "Cash Movement Max Amount",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_default_expense_account",
+   "fieldtype": "Link",
+   "label": "Default POS Expense Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_default_source_account",
+   "fieldtype": "Link",
+   "label": "Default POS Source Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_enable_cash_movement",
+   "fieldtype": "Check",
+   "label": "Enable Cash Movement",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_require_cash_movement_remarks",
+   "fieldtype": "Check",
+   "label": "Require Cash Movement Remarks",
+   "default": "0"
+  },
+  {
+   "fieldname": "cash_migrated",
+   "fieldtype": "Check",
+   "label": "Cash migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_create_purchase_items",
+   "fieldtype": "Check",
+   "label": "Allow Create Items from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_create_purchase_suppliers",
+   "fieldtype": "Check",
+   "label": "Allow Create Suppliers from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_purchase_order",
+   "fieldtype": "Check",
+   "label": "Allow Purchase Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_allow_purchase_receipt",
+   "fieldtype": "Check",
+   "label": "Allow Receive Stock from POS",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_auto_set_delivery_charges",
+   "fieldtype": "Check",
+   "label": "Auto Set Delivery Charges",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_use_delivery_charges",
+   "fieldtype": "Check",
+   "label": "Use Delivery Charges",
+   "default": "0"
+  },
+  {
+   "fieldname": "purchasing_migrated",
+   "fieldtype": "Check",
+   "label": "Purchasing migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_auto_open_customer_display",
+   "fieldtype": "Check",
+   "label": "Auto Open Customer Display",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_customer_display",
+   "fieldtype": "Check",
+   "label": "Enable Customer Display",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_print_audit",
+   "fieldtype": "Check",
+   "label": "Enable Print Audit",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_qz_printer_name",
+   "fieldtype": "Data",
+   "label": "QZ Tray Printer Name"
+  },
+  {
+   "fieldname": "posa_raw_print_width",
+   "fieldtype": "Int",
+   "label": "Raw Receipt Width",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_raw_printing",
+   "fieldtype": "Check",
+   "label": "Use Raw Receipt Printing",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_silent_print",
+   "fieldtype": "Check",
+   "label": "Use QZ Tray for Silent Print",
+   "default": "0"
+  },
+  {
+   "fieldname": "printer_migrated",
+   "fieldtype": "Check",
+   "label": "Printer migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_hide_closing_shift",
+   "fieldtype": "Check",
+   "label": "Hide Close Shift",
+   "default": "0"
+  },
+  {
+   "fieldname": "staff_migrated",
+   "fieldtype": "Check",
+   "label": "Staff migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_supervisor_manage_gift_cards",
+   "fieldtype": "Check",
+   "label": "Allow Supervisor Gift Card Management",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_gift_card_liability_account",
+   "fieldtype": "Link",
+   "label": "Gift Card Liability Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "posa_use_gift_cards",
+   "fieldtype": "Check",
+   "label": "Use Gift Cards",
+   "default": "0"
+  },
+  {
+   "fieldname": "giftcards_migrated",
+   "fieldtype": "Check",
+   "label": "Giftcards migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posa_allow_company_dashboard_scope",
+   "fieldtype": "Check",
+   "label": "Enable Company-Wide Dashboard Scope",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_enable_awesome_dashboard",
+   "fieldtype": "Check",
+   "label": "Enable Awesome Dashboard",
+   "default": "0"
+  },
+  {
+   "fieldname": "posa_low_stock_alert_threshold",
+   "fieldtype": "Int",
+   "label": "Low Stock Alert Threshold",
+   "default": "0"
+  },
+  {
+   "fieldname": "reports_migrated",
+   "fieldtype": "Check",
+   "label": "Reports migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hide_expected_amount",
+   "fieldtype": "Check",
+   "label": "Hide Expected Amount",
+   "default": "0"
+  },
+  {
+   "fieldname": "use_customer_credit",
+   "fieldtype": "Check",
+   "label": "Use Customer Credit",
+   "default": "0"
+  },
+  {
+   "fieldname": "use_cashback",
+   "fieldtype": "Check",
+   "label": "Use Cashback",
+   "default": "0"
+  },
+  {
+   "fieldname": "create_pos_invoice_instead_of_sales_invoice",
+   "fieldtype": "Check",
+   "label": "Create POS Invoice instead of Sales Invoice",
+   "default": "0"
+  },
+  {
+   "fieldname": "legacy_switches_migrated",
+   "fieldtype": "Check",
+   "label": "Legacy switches migration complete",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

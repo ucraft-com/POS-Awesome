@@ -269,12 +269,13 @@ def _build_po_items_map(items):
     items_by_detail = {}
     items_by_code = {}
     for row in items or []:
-        detail_name = row.get("po_detail") or row.get("purchase_order_item") or row.get("name")
+        explicit_detail = row.get("po_detail") or row.get("purchase_order_item")
+        detail_name = explicit_detail or row.get("name")
         if detail_name:
             items_by_detail[str(detail_name)] = row
 
         item_code = row.get("item_code")
-        if item_code:
+        if item_code and not explicit_detail:
             items_by_code.setdefault(item_code, []).append(row)
 
     return items_by_detail, items_by_code
@@ -481,19 +482,15 @@ def _create_purchase_receipt(po_doc, payload, default_warehouse, transaction_dat
         if remaining_qty <= 0:
             continue
 
-        if (
-            payload.get("receive")
-            and not payload_row_dict.get("received_qty")
-            and not payload_row_dict.get("receive_qty")
-        ):
-            payload_row_dict["receive_qty"] = remaining_qty
-            payload_row_dict["received_qty"] = remaining_qty
-        received_qty = flt(
-            payload_row_dict.get("received_qty")
-            or payload_row_dict.get("receive_qty")
-            or payload_row_dict.get("qty")
-            or remaining_qty
+        entered_qty = next(
+            (
+                payload_row_dict[key]
+                for key in ("received_qty", "receive_qty")
+                if payload_row_dict.get(key) not in (None, "")
+            ),
+            remaining_qty if payload.get("receive") else payload_row_dict.get("qty", remaining_qty),
         )
+        received_qty = flt(entered_qty)
         received_qty = min(received_qty, remaining_qty)
         if received_qty <= 0:
             continue
@@ -1008,11 +1005,11 @@ def _run_purchase_order_followup_flow(po_doc, payload, company, warehouse, trans
 
 @frappe.whitelist()
 def create_purchase_order(data):
+    from .pos_access import get_authorized_pos_profile
 
     payload = json.loads(data) if isinstance(data, str) else data
-    profile = _resolve_pos_profile(payload.get("pos_profile"))
-    company = payload.get("company") or profile.get("company") or frappe.defaults.get_default("company")
-    _assert_pos_write_allowed(profile, company=company)
+    profile = get_authorized_pos_profile(payload.get("pos_profile"), company=payload.get("company"))
+    company = profile.company
     _ensure_allowed(profile, "posa_allow_purchase_order", _("Purchase orders"))
 
     submit_order = cint(payload.get("submit", 1))
@@ -1376,10 +1373,11 @@ def get_purchase_management_order(purchase_order, pos_profile=None, company=None
 
 @frappe.whitelist()
 def process_purchase_management_action(data):
+    from .pos_access import get_authorized_pos_profile
+
     payload = json.loads(data) if isinstance(data, str) else data
-    profile = _resolve_pos_profile(payload.get("pos_profile"))
-    company = payload.get("company") or profile.get("company") or frappe.defaults.get_default("company")
-    _assert_pos_write_allowed(profile, company=company)
+    profile = get_authorized_pos_profile(payload.get("pos_profile"), company=payload.get("company"))
+    company = profile.company
     _ensure_allowed(profile, "posa_allow_purchase_order", _("Purchase orders"))
 
     action = str(payload.get("action") or "").strip().lower()
@@ -1449,6 +1447,7 @@ def process_purchase_management_action(data):
             }
 
         followup_payload = dict(payload)
+        followup_payload.pop("payments", None)
         followup_payload["receive"] = 1 if action in {"receipt", "receipt_and_invoice"} else 0
         followup_payload["create_invoice"] = 1 if action in {"invoice", "receipt_and_invoice"} else 0
         result = _run_purchase_order_followup_flow(

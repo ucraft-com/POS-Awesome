@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
-import { shallowMount } from "@vue/test-utils";
+import { flushPromises, shallowMount } from "@vue/test-utils";
 
 vi.mock("../src/posapp/composables/core/useRtl", () => ({
 	useRtl: () => ({
@@ -49,6 +49,7 @@ describe("Navbar supervisor access", () => {
 				website_settings: {},
 			},
 			call: vi.fn(async ({ method }: { method: string }) => {
+				if (method.endsWith("authorize_terminal_maintenance")) return { message: true };
 				if (method.endsWith("get_terminal_employees")) {
 					return {
 						message: [
@@ -90,6 +91,66 @@ describe("Navbar supervisor access", () => {
 		expect(vi.mocked(frappe.call).mock.calls.filter(([args]) => args.method.includes("api.employees."))).toEqual([]);
 		wrapper.unmount();
 	});
+
+	it.each([false, true])(
+		"loads authoritative cashiers on reconnect with offline verification %s",
+		async (verifiedOffline) => {
+			vi.mocked(isOffline).mockReturnValue(true);
+			const wrapper = shallowMount(Navbar, {
+				props: {
+					posProfile: { name: "Main POS" },
+					networkOnline: true,
+					serverOnline: false,
+				},
+				global: {
+					mocks: { __: (value: string) => value },
+					stubs: {
+						NavbarAppBar: true,
+						NavbarDrawer: true,
+						NavbarMenu: true,
+						NotificationBell: true,
+						StatusIndicator: true,
+						CacheUsageMeter: true,
+						AboutDialog: true,
+						EmployeeSwitchDialog: true,
+						OfflineInvoicesDialog: true,
+						ServerUsageGadget: true,
+						DatabaseUsageGadget: true,
+						VDialog: true,
+						VCard: true,
+						VCardTitle: true,
+						VCardText: true,
+						VSnackbar: true,
+						VBtn: true,
+						VProgressCircular: true,
+					},
+				},
+			});
+			const store = useEmployeeStore();
+			expect(store.terminalEmployees).toEqual([]);
+			expect(store.isLocked).toBe(true);
+
+			if (verifiedOffline) {
+				const cashier = { user: "offline@example.com", full_name: "Offline Cashier" };
+				store.setTerminalEmployees([cashier]);
+				store.applyOfflineCashier({ ...cashier, token: "fixture-grant" });
+			}
+
+			vi.mocked(isOffline).mockReturnValue(false);
+			await wrapper.setProps({ serverOnline: true });
+			await flushPromises();
+
+			expect(store.terminalEmployees.map((row) => row.user)).toEqual(["cashier@example.com"]);
+			expect(store.currentCashier?.user).toBe(verifiedOffline ? undefined : "cashier@example.com");
+			expect(store.isLocked).toBe(verifiedOffline);
+			if (verifiedOffline) {
+				await (wrapper.vm as any).fetchTerminalEmployees();
+				expect(store.isLocked).toBe(true);
+				expect(store.cashierVerifiedOffline).toBe(true);
+			}
+			wrapper.unmount();
+		},
+	);
 
 	it("shows the dashboard drawer item only for POS supervisors", async () => {
 		const employeeStore = useEmployeeStore();
@@ -244,7 +305,17 @@ describe("Navbar supervisor access", () => {
 
 		expect(
 			wrapper.get('[data-test="drawer-footer-action"]').text(),
-		).toContain("Settings");
+		).toContain("Quick Tools");
+		const vm = wrapper.vm as any;
+		expect(vm.items.some((item: any) => item.to === "/settings")).toBe(false);
+		expect(vm.settingsSections[0].actions.map((action: any) => action.id)).toEqual([
+			"refresh-offline-data",
+			"open-diagnostics",
+		]);
+		await vm.handleSettingsPanelAction("rebuild-offline-data");
+		await vm.clearCache();
+		expect(wrapper.emitted("rebuild-offline-data")).toBeUndefined();
+		expect(clearAllCaches).not.toHaveBeenCalled();
 
 		await wrapper
 			.get('[data-test="drawer-footer-action"]')
@@ -256,6 +327,7 @@ describe("Navbar supervisor access", () => {
 	});
 
 	it("shows an error toast instead of a false success toast when cache clearing fails", async () => {
+		(window as any).frappe.boot.posa_manage_settings = true;
 		const employeeStore = useEmployeeStore();
 		employeeStore.setCurrentCashier({
 			user: "cashier@example.com",
@@ -267,9 +339,11 @@ describe("Navbar supervisor access", () => {
 			clearAllCaches as unknown as ReturnType<typeof vi.fn>
 		).mockRejectedValueOnce(new Error("boom"));
 
+		const rebuild = vi.fn();
 		const wrapper = shallowMount(Navbar, {
 			props: {
 				posProfile: { name: "Main POS" },
+				onRebuildOfflineData: rebuild,
 			},
 			global: {
 				mocks: {
@@ -298,12 +372,23 @@ describe("Navbar supervisor access", () => {
 			},
 		});
 
-		await (wrapper.vm as any).clearCache();
+		const vm = wrapper.vm as any;
+		expect(vm.items.some((entry: any) => entry.to === "/settings")).toBe(true);
+		await flushPromises();
+		vi.mocked(frappe.call).mockResolvedValueOnce({ message: false });
+		await vm.handleRebuildOfflineDataAction();
+		expect(rebuild).not.toHaveBeenCalled();
+		await vm.handleRebuildOfflineDataAction();
+		expect(rebuild).toHaveBeenCalledTimes(1);
+		await vm.clearCache();
 
 		const shownTitles = (wrapper.vm as any).toastStore.history.map(
 			(entry: { title: string }) => entry.title,
 		);
 		expect(shownTitles).toContain("Failed to clear cache");
+		expect((wrapper.vm as any).toastStore.history.find(
+			(entry: { title: string }) => entry.title === "Failed to clear cache",
+		)?.detail).toBe("boom");
 		expect(shownTitles).not.toContain("Cache cleared successfully");
 	});
 

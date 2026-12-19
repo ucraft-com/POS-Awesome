@@ -248,6 +248,76 @@ def _normalize_item_sales_doctype_filter(value):
     return "All"
 
 
+@frappe.whitelist()
+def get_customer_last_sale_rate(customer, item_code, uom, pos_profile):
+    """Return the latest submitted sale line for the customer's exact UOM."""
+    if not customer or not item_code or not uom:
+        return None
+
+    from posawesome.posawesome.api.customers import get_customer_groups
+
+    profile = get_authorized_pos_profile(pos_profile)
+    get_authorized_pos_item(item_code, profile)
+    customer_doc = frappe.get_doc("Customer", customer)
+    customer_doc.check_permission("read")
+    allowed_groups = get_customer_groups(profile)
+    if cint(customer_doc.get("disabled")) or (
+        allowed_groups and customer_doc.get("customer_group") not in allowed_groups
+    ):
+        frappe.throw(_("This customer is not available in the POS Profile."), frappe.PermissionError)
+
+    latest = None
+    latest_key = None
+    for doctype in ("Sales Invoice", "POS Invoice"):
+        if not frappe.has_permission(doctype, "read"):
+            continue
+
+        child_doctype = f"{doctype} Item"
+        invoices = frappe.get_list(
+            doctype,
+            filters=[
+                [doctype, "company", "=", profile.get("company")],
+                [doctype, "customer", "=", customer],
+                [doctype, "docstatus", "=", 1],
+                [doctype, "is_return", "=", 0],
+                [child_doctype, "item_code", "=", item_code],
+                [child_doctype, "uom", "=", uom],
+            ],
+            fields=["name", "posting_date", "posting_time", "creation", "currency"],
+            order_by=", ".join(
+                f"`tab{doctype}`.`{field}` desc"
+                for field in ("posting_date", "posting_time", "creation", "name")
+            ),
+            limit_page_length=1,
+        )
+        if not invoices:
+            continue
+
+        invoice = invoices[0]
+        key = (
+            get_datetime(f"{invoice.posting_date} {invoice.posting_time or '00:00:00'}"),
+            invoice.creation,
+            invoice.name,
+        )
+        if latest_key is None or key > latest_key:
+            document = frappe.get_doc(doctype, invoice.name)
+            document.check_permission("read")
+            line = next(
+                (row for row in document.items if row.item_code == item_code and row.uom == uom), None
+            )
+            if line is not None:
+                latest_key = key
+                latest = {
+                    "rate": line.rate,
+                    "currency": invoice.currency,
+                    "posting_date": invoice.posting_date,
+                    "uom": line.uom,
+                    "invoice": invoice.name,
+                }
+
+    return latest
+
+
 def _item_sales_source_sql(doctype, item_code, company, search, from_date, to_date):
     child_doctype = "POS Invoice Item" if doctype == "POS Invoice" else "Sales Invoice Item"
     conditions = [

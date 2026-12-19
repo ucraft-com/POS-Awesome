@@ -244,8 +244,13 @@ export const useCustomersStore = defineStore("customers", () => {
 	}
 
 	function setPosProfile(profile: unknown) {
-		posProfile.value = normalizeProfile(profile);
-		customerProfileScope.value = getCustomerProfileScope(posProfile.value);
+		const nextProfile = normalizeProfile(profile);
+		const nextScope = getCustomerProfileScope(nextProfile);
+		if (nextScope !== customerProfileScope.value || nextProfile?.company !== posProfile.value?.company) {
+			resetPagination();
+		}
+		posProfile.value = nextProfile;
+		customerProfileScope.value = nextScope;
 	}
 
 	function setSelectedCustomer(name: string | null) {
@@ -461,48 +466,52 @@ export const useCustomersStore = defineStore("customers", () => {
 			.slice(requestedPage * PAGE_SIZE, requestedLimit);
 	}
 
+	async function searchLocalCustomers(requestedTerm: string, requestedPage: number) {
+		const isMobileSearch =
+			isCustomerMobileSearchTerm(requestedTerm) &&
+			buildCustomerMobileSearchKeys(requestedTerm).length > 0;
+		if (isMobileSearch) {
+			return searchIndexedMobileCustomers(requestedTerm, requestedPage);
+		}
+
+		let collection = db.table("customers");
+		if (requestedTerm) {
+			const searchParts = buildCustomerSearchParts(requestedTerm);
+			collection = collection.filter(
+				(customer: CustomerSummary) =>
+					customerMatchesSearchParts(customer, searchParts),
+			);
+		}
+		const offset = requestedPage * PAGE_SIZE;
+		return collection.offset(offset).limit(PAGE_SIZE).toArray();
+	}
+
 	async function performSearch({ append = false, allowRemote = false } = {}) {
 		const requestId = ++customerSearchRequestId;
 		const requestedTerm = normalizeCustomerSearchTerm(searchTerm.value);
 		const requestedPage = page.value;
+		const profile = posProfile.value;
+		const scope = customerProfileScope.value;
+		const isCurrent = () => requestId === customerSearchRequestId && profile === posProfile.value;
 		if (!append) {
 			searchingCustomers.value = true;
 		}
 
 		try {
 			await ensureDatabase();
-			const scope = customerProfileScope.value;
-			if (scope && getStoredCustomerScope() !== scope) return 0;
-			let results: CustomerSummary[];
-			const isMobileSearch =
-				isCustomerMobileSearchTerm(requestedTerm) &&
-				buildCustomerMobileSearchKeys(requestedTerm).length > 0;
-			if (isMobileSearch) {
-				results = await searchIndexedMobileCustomers(
-					requestedTerm,
-					requestedPage,
-				);
-			} else {
-				let collection = db.table("customers");
-				if (requestedTerm) {
-					const searchParts = buildCustomerSearchParts(requestedTerm);
-					collection = collection.filter(
-						(customer: CustomerSummary) =>
-							customerMatchesSearchParts(customer, searchParts),
-					);
-				}
-				const offset = requestedPage * PAGE_SIZE;
-				results = await collection
-					.offset(offset)
-					.limit(PAGE_SIZE)
-					.toArray();
-			}
+			let results = !scope || getStoredCustomerScope() === scope
+				? await searchLocalCustomers(requestedTerm, requestedPage)
+				: [];
+			if (scope && getStoredCustomerScope() !== scope) results = [];
 
-			if (!append && allowRemote && Boolean(requestedTerm)) {
+			if (!append && allowRemote && requestedTerm && isCurrent()) {
 				const remoteResults =
 					await fetchServerCustomerMatches(requestedTerm);
+				if (!isCurrent()) return 0;
 				if (remoteResults.length) {
-					await setCustomerStorage(remoteResults);
+					if (scope && getStoredCustomerScope() === scope) {
+						await setCustomerStorage(remoteResults);
+					}
 					const mergedResults = new Map<string, CustomerSummary>();
 					[...results, ...remoteResults].forEach((customer) => {
 						if (customer?.name) {
@@ -521,7 +530,7 @@ export const useCustomersStore = defineStore("customers", () => {
 			// background sync publishes a new batch. Only the latest request may
 			// replace the selector results.
 			if (
-				requestId !== customerSearchRequestId ||
+				!isCurrent() ||
 				requestedTerm !== normalizeCustomerSearchTerm(searchTerm.value)
 			) {
 				return 0;

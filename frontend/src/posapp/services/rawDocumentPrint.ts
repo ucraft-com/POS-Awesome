@@ -160,7 +160,10 @@ function itemRate(item: Record<string, any>) {
 	return item.rate ?? item.price_list_rate ?? item.base_rate ?? 0;
 }
 
-function taxAmount(row: Record<string, any>) {
+function taxAmount(row: Record<string, any>, hasDiscount: boolean) {
+	if (hasDiscount && row.tax_amount_after_discount_amount != null) {
+		return row.tax_amount_after_discount_amount;
+	}
 	return row.tax_amount ?? row.base_tax_amount ?? row.tax_amount_after_discount_amount ?? 0;
 }
 
@@ -253,12 +256,13 @@ function addPaymentEntryDetails(lines: string[], doc: Record<string, any>, width
 
 function addTotals(lines: string[], doc: Record<string, any>, width: number) {
 	const currency = doc.currency || doc.base_currency || "";
+	const hasDiscount = toNumber(doc.discount_amount) !== 0;
 	lines.push(line(width));
 
 	if (doc.net_total !== undefined || doc.total !== undefined) {
 		lines.push(leftRight(translate("Net Total"), formatAmount(doc.net_total ?? doc.total, currency), width));
 	}
-	if (toNumber(doc.discount_amount) !== 0) {
+	if (hasDiscount) {
 		lines.push(leftRight(translate("Discount"), formatAmount(doc.discount_amount, currency), width));
 	}
 	if (toNumber(doc.total_taxes_and_charges) !== 0) {
@@ -267,7 +271,7 @@ function addTotals(lines: string[], doc: Record<string, any>, width: number) {
 
 	const taxes = Array.isArray(doc.taxes) ? doc.taxes : [];
 	for (const tax of taxes) {
-		const amount = toNumber(taxAmount(tax));
+		const amount = toNumber(taxAmount(tax, hasDiscount));
 		if (amount === 0) continue;
 		lines.push(leftRight(`  ${tax.description || tax.account_head || translate("Tax")}`, formatAmount(amount, currency), width));
 	}
@@ -378,7 +382,9 @@ export async function printRawDocumentViaQz(options: RawDocumentPrintOptions) {
 
 	// Check the local printer before making a document API request so fallback is immediate.
 	const printerName = await prepareQzPrinter(
-		options.printerName || options.profile?.posa_qz_printer_name,
+		options.printerName,
+		options.profile,
+		options.localOnly,
 	);
 
 	const doc = await loadDocument(options);

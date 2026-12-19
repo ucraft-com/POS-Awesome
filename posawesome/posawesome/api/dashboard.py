@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import timedelta
 from math import ceil
-from collections import defaultdict
 from typing import Any
 
 import frappe
@@ -3209,12 +3209,14 @@ def _collect_item_totals(
     company: str,
     date_from: str,
     date_to: str,
-) -> dict[str, dict[str, Any]]:
+    *,
+    by_warehouse: bool = False,
+) -> dict[Any, dict[str, Any]]:
     if not profile_names:
         return {}
 
     profile_filter, profile_filter_params = _build_in_filter("inv.pos_profile", profile_names)
-    grouped_items: dict[str, dict[str, Any]] = defaultdict(
+    grouped_items: dict[Any, dict[str, Any]] = defaultdict(
         lambda: {
             "item_code": "",
             "item_name": "",
@@ -3266,10 +3268,12 @@ def _collect_item_totals(
         )
         stock_uom_expression = f"coalesce(item.{uom_field}, '')" if uom_field else "''"
 
+        warehouse_column = "item.warehouse" if by_warehouse else "''"
         rows = frappe.db.sql(
             f"""
             select
                 item.item_code as item_code,
+                {warehouse_column} as warehouse,
                 max({item_name_expression}) as item_name,
                 max({stock_uom_expression}) as stock_uom,
                 sum({qty_expression}) as sold_qty,
@@ -3285,7 +3289,7 @@ def _collect_item_totals(
               and inv.posting_date between %s and %s
               {profile_filter}
               {_extra_parent_filter(parent_doctype, "inv")}
-            group by item.item_code
+            group by item.item_code {", item.warehouse" if by_warehouse else ""}
             """,
             (company, date_from, date_to, *profile_filter_params),
             as_dict=True,
@@ -3296,7 +3300,8 @@ def _collect_item_totals(
             if not item_code:
                 continue
 
-            current = grouped_items[item_code]
+            key = (row.get("warehouse"), item_code) if by_warehouse else item_code
+            current = grouped_items[key]
             current["item_code"] = item_code
             current["item_name"] = cstr(row.get("item_name") or current.get("item_name") or item_code)
             current["stock_uom"] = cstr(row.get("stock_uom") or current.get("stock_uom") or "")
@@ -4170,6 +4175,80 @@ def _collect_stock_movement_report(
     return report
 
 
+def _owner_actions(profile_names, company, date_from, date_to):
+    """Return actionable exceptions, never customer contacts, costs or margins."""
+    actions = {"overdue": [], "cash": [], "sales_team": []}
+    if not profile_names:
+        return actions
+
+    filters = {"company": company, "pos_profile": ["in", profile_names], "docstatus": 1}
+    team = defaultdict(float)
+    for doctype, _child in _iter_invoice_sources():
+        if not frappe.has_permission(doctype, "read"):
+            continue
+        if frappe.db.has_column(doctype, "due_date"):
+            invoice_filters = {**filters, "due_date": ["<", nowdate()], "outstanding_amount": [">", 0]}
+            if _extra_parent_filter(doctype):
+                invoice_filters["consolidated_invoice"] = ["is", "not set"]
+            overdue = frappe.get_list(
+                doctype,
+                filters=invoice_filters,
+                fields=["name", "pos_profile", "due_date", "currency", "outstanding_amount"],
+                order_by="due_date asc, name asc",
+                limit_page_length=5,
+            )
+            actions["overdue"].extend(dict(row, doctype=doctype) for row in overdue)
+        if not frappe.get_meta(doctype).has_field("sales_team"):
+            continue
+        scope, values = _build_in_filter("inv.pos_profile", profile_names)
+        # Same authorized scope, returns and consolidation rules as the sales report.
+        rows = frappe.db.sql(
+            f"""
+            select st.sales_person, sum(inv.base_net_total * st.allocated_percentage / 100) as net
+            from `tab{doctype}` inv
+            join `tabSales Team` st on st.parent = inv.name and st.parenttype = %s
+            where inv.docstatus = 1 and inv.company = %s and inv.posting_date between %s and %s
+              {scope} {_extra_parent_filter(doctype)}
+            group by st.sales_person
+            """,
+            (doctype, company, date_from, date_to, *values),
+            as_dict=True,
+        )
+        for row in rows:
+            team[row.sales_person] += flt(row.net)
+
+    actions["overdue"] = sorted(actions["overdue"], key=lambda row: row["due_date"])[:5]
+    actions["sales_team"] = [
+        {"person": person, "net": net}
+        for person, net in sorted(team.items(), key=lambda pair: -pair[1])[:10]
+    ]
+    if frappe.has_permission("POS Closing Shift", "read"):
+        scope, values = _build_in_filter("s.pos_profile", profile_names)
+        differences = frappe.db.sql(
+            f"""
+            select s.name, s.pos_profile, d.mode_of_payment, d.difference
+            from `tabPOS Closing Shift` s
+            join `tabPOS Closing Shift Detail` d on d.parent = s.name
+            join `tabMode of Payment` m on m.name = d.mode_of_payment
+            where s.docstatus = 1 and s.company = %s and s.posting_date between %s and %s
+              and m.type = 'Cash' and abs(d.difference) > 0.000001 {scope}
+            order by s.posting_date desc, s.name desc limit 5
+            """,
+            (company, date_from, date_to, *values),
+            as_dict=True,
+        )
+        if differences:
+            allowed = set(
+                frappe.get_list(
+                    "POS Closing Shift",
+                    filters={"name": ["in", [row.name for row in differences]]},
+                    pluck="name",
+                )
+            )
+            actions["cash"] = [row for row in differences if row.name in allowed]
+    return actions
+
+
 def _collect_reorder_purchase_suggestions(
     profile_names: list[str],
     company: str,
@@ -4212,18 +4291,21 @@ def _collect_reorder_purchase_suggestions(
         f"""
         select
             bin.item_code as item_code,
+            bin.warehouse as warehouse,
+            sum(coalesce(bin.ordered_qty, 0)) as inbound_qty,
             max(item.item_name) as item_name,
             max(item.stock_uom) as stock_uom,
             sum(coalesce(bin.actual_qty, 0)) as actual_qty,
             {valuation_expression} as estimated_unit_cost
         from `tabBin` bin
         inner join `tabItem` item on item.name = bin.item_code
+        inner join `tabWarehouse` wh on wh.name = bin.warehouse and wh.company = %s
         where ifnull(item.disabled, 0) = 0
           and ifnull(item.is_stock_item, 0) = 1
           {warehouse_filter}
-        group by bin.item_code
+        group by bin.item_code, bin.warehouse
         """,
-        tuple(warehouse_params),
+        (company, *warehouse_params),
         as_dict=True,
     )
     if not stock_rows:
@@ -4241,6 +4323,7 @@ def _collect_reorder_purchase_suggestions(
         company=company,
         date_from=date_from,
         date_to=date_to,
+        by_warehouse=True,
     )
 
     item_fields = ["name", "item_name", "stock_uom"]
@@ -4257,7 +4340,7 @@ def _collect_reorder_purchase_suggestions(
     )
     item_map = {cstr(row.get("name")).strip(): row for row in item_rows if cstr(row.get("name")).strip()}
 
-    reorder_map: dict[str, dict[str, float]] = {}
+    reorder_map: dict[tuple[str, str], dict[str, float]] = {}
     if frappe.db.exists("DocType", "Item Reorder"):
         reorder_fields = ["parent"]
         has_reorder_level = frappe.db.has_column("Item Reorder", "warehouse_reorder_level")
@@ -4282,7 +4365,7 @@ def _collect_reorder_purchase_suggestions(
             row_warehouse = cstr(row.get("warehouse")).strip() if has_reorder_warehouse else ""
             if row_warehouse and row_warehouse not in warehouses:
                 continue
-            entry = reorder_map.setdefault(parent, {"reorder_level": 0.0, "reorder_qty": 0.0})
+            entry = reorder_map.setdefault((row_warehouse, parent), {"reorder_level": 0.0, "reorder_qty": 0.0})
             if has_reorder_level:
                 entry["reorder_level"] = max(
                     flt(entry.get("reorder_level")),
@@ -4319,8 +4402,10 @@ def _collect_reorder_purchase_suggestions(
             continue
 
         item_meta = item_map.get(item_code, {})
-        reorder_meta = reorder_map.get(item_code, {})
-        sales_meta = sales_by_item.get(item_code, {})
+        warehouse = stock_row.get("warehouse")
+        key = (warehouse, item_code)
+        reorder_meta = reorder_map.get(key, reorder_map.get(("", item_code), {}))
+        sales_meta = sales_by_item.get(key, {})
 
         current_qty = flt(stock_row.get("actual_qty"))
         sold_qty = max(0.0, flt(sales_meta.get("sold_qty")))
@@ -4342,7 +4427,9 @@ def _collect_reorder_purchase_suggestions(
         if current_qty > reorder_level:
             continue
 
-        suggested_qty = max(0.0, flt(target_stock - current_qty))
+        # ERPNext maintains outstanding purchase and subcontract quantities in stock UOM.
+        inbound_qty = max(0.0, flt(stock_row.get("inbound_qty")))
+        suggested_qty = max(0.0, round(target_stock - current_qty - inbound_qty, 6))
         if suggested_qty <= 0:
             continue
 
@@ -4370,6 +4457,8 @@ def _collect_reorder_purchase_suggestions(
                 "item_code": item_code,
                 "item_name": cstr(item_meta.get("item_name") or stock_row.get("item_name") or item_code),
                 "stock_uom": cstr(item_meta.get("stock_uom") or stock_row.get("stock_uom") or ""),
+                "warehouse": warehouse,
+                "inbound_qty": inbound_qty,
                 "current_qty": current_qty,
                 "sold_qty": sold_qty,
                 "avg_daily_sales": avg_daily_sales,
@@ -4621,7 +4710,11 @@ def get_dashboard_data(
             current_profile_doc.get("posa_allow_company_dashboard_scope"), True
         )
 
-    default_scope = DEFAULT_DASHBOARD_SCOPE
+    site = frappe.get_cached_doc("POS Settings")
+    global_enabled = _to_bool_setting(site.get("posa_enable_awesome_dashboard_global"), True)
+    default_scope = (
+        SCOPE_CURRENT if site.get("posa_dashboard_default_scope") == "Current Profile" else DEFAULT_DASHBOARD_SCOPE
+    )
     allow_all_profiles = _user_can_view_all_profiles(user) and profile_scope_enabled
     requested_scope = _normalize_scope(scope, default_scope, allow_all_profiles)
     profile_filter = cstr(profile_filter).strip()
@@ -4696,7 +4789,9 @@ def get_dashboard_data(
 
     single_profile = selected_profiles[0] if len(selected_profiles) == 1 else None
     profile_threshold = single_profile.get("posa_low_stock_alert_threshold") if single_profile else None
-    threshold_fallback = profile_threshold or DEFAULT_LOW_STOCK_THRESHOLD
+    threshold_fallback = (
+        profile_threshold or site.get("posa_dashboard_low_stock_alert_threshold") or DEFAULT_LOW_STOCK_THRESHOLD
+    )
     threshold = _coerce_threshold(low_stock_threshold, threshold_fallback)
 
     warehouses = [
@@ -4717,12 +4812,11 @@ def get_dashboard_data(
     current_today = getdate(nowdate())
     month_start, report_to_date, selected_report_month = _resolve_report_month(report_month, current_today)
     fast_moving_days = max(1, (report_to_date - month_start).days + 1)
-    global_enabled = True
-    # Keep dashboard operational whenever scoped profiles are available.
-    # Global flag is kept in payload for backward compatibility.
-    enabled = bool(selected_profiles)
+    enabled = global_enabled and bool(selected_profiles)
     disabled_reason = None
-    if not selected_profiles:
+    if not global_enabled:
+        disabled_reason = "site_disabled"
+    elif not selected_profiles:
         disabled_reason = "profile_disabled" if selected_profiles_before_override else "no_profiles_in_scope"
     profile_label = single_profile.get("name") if single_profile else None
     warehouse_label = warehouses[0] if len(warehouses) == 1 else _("Multiple Warehouses")
@@ -5192,6 +5286,10 @@ def get_dashboard_data(
         date_to=str(report_to_date),
         limit=stock_movement_limit,
     )
+    payload["owner_actions"] = _owner_actions(
+        selected_profile_names, company, str(month_start), str(report_to_date)
+    )
+    payload["owner_actions"]["currency"] = company_currency
     payload["reorder_purchase_suggestions"] = _collect_reorder_purchase_suggestions(
         profile_names=selected_profile_names,
         company=company,
@@ -5217,7 +5315,7 @@ def get_dashboard_data(
         "page_size": fast_moving_page_size,
         "total_count": fast_moving_total_count,
         "total_pages": (
-            int(ceil(fast_moving_total_count / fast_moving_page_size)) if fast_moving_total_count else 0
+            ceil(fast_moving_total_count / fast_moving_page_size) if fast_moving_total_count else 0
         ),
         "search": fast_moving_search,
     }

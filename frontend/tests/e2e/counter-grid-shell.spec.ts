@@ -411,7 +411,10 @@ test.describe("Counter Grid shell", () => {
 			expect(routes).toContain(route);
 		}
 
-		await drawer.locator('[data-test="drawer-footer-action"]').click();
+		const manager = routes.includes("Settings Center");
+		const tools = drawer.locator('[data-test="drawer-footer-action"]');
+		await expect(tools).toContainText("Quick Tools");
+		await tools.click();
 		const settings = page.locator('[data-test="navbar-settings-panel"]');
 		await expect(settings).toBeVisible();
 		await expect(
@@ -419,11 +422,11 @@ test.describe("Counter Grid shell", () => {
 				'[data-test="settings-panel-action-refresh-offline-data"]',
 			),
 		).toBeVisible();
-		await expect(
-			settings.locator(
-				'[data-test="settings-panel-action-rebuild-offline-data"]',
-			),
-		).toBeVisible();
+		for (const action of ["rebuild-offline-data", "clear-cache"]) {
+			await expect(
+				settings.locator(`[data-test="settings-panel-action-${action}"]`),
+			).toBeVisible({ visible: manager });
+		}
 		await settings
 			.locator('[data-test="settings-panel-category-personal"]')
 			.click();

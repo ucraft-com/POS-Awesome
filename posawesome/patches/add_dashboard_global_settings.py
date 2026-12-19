@@ -30,8 +30,8 @@ def _upsert_custom_field(doctype, field):
         )
 
 
-def execute():
-    fields = [
+def dashboard_fields():
+    return [
         {
             "fieldname": "posa_section_dashboard",
             "label": "Awesome Dashboard",
@@ -68,7 +68,9 @@ def execute():
         },
     ]
 
-    for field in fields:
+
+def execute():
+    for field in dashboard_fields():
         _upsert_custom_field("POS Settings", field)
 
     frappe.clear_cache(doctype="POS Settings")

@@ -1,20 +1,96 @@
 <template>
 	<div
 		ref="tableContainer"
-		class="my-0 py-0 overflow-y-auto posa-items-table-container posa-responsive-table-container pos-themed-card"
-		:style="containerStyles"
-		:class="[containerClasses, gridContainerClasses]"
+		class="pos-column-widths my-0 py-0 overflow-y-auto posa-items-table-container posa-responsive-table-container pos-themed-card"
+		:style="[containerStyles, columnWidths.tableStyle(presentation === 'retail' ? retailColumns : finalVisibleColumns)]"
+		:class="[containerClasses, gridContainerClasses, { 'pos-column-widths--custom': columnWidths.hasWidths.value, 'pos-customization-editing': columnOrder.editing.value }]"
 		role="region"
 		:aria-label="__('Invoice Items')"
-		@keydown.capture="handleGridKeydown"
+		@keydown.capture="handleReorderOrGridKeydown"
+		@pointerdown.capture="handleTablePointerDown"
+		@dblclick.capture="columnWidths.onDoubleClick"
 		@dragover="onDragOverFromSelector($event)"
 		@drop="onDropFromSelector($event)"
 		@dragenter="onDragEnterFromSelector"
 		@dragleave="onDragLeaveFromSelector"
 	>
-		<v-data-table-virtual
+		<v-alert v-if="columnWidths.error.value" type="warning" density="compact">{{ columnWidths.error.value }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnWidths.announcement.value }}</span>
+		<v-alert v-if="columnOrder.error.value" type="warning" density="compact">{{ __(columnOrder.error.value) }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ columnOrder.announcement.value }}</span>
+		<div v-if="presentation === 'retail'" class="retail-inline-cart">
+			<header class="retail-inline-cart__header">
+				<strong>{{ __("Items") }}</strong>
+				<span>{{ items.length }} {{ __("lines") }}</span>
+                <v-btn size="x-small" variant="text" prepend-icon="mdi-tune-variant" :aria-label="__('Cart columns')" @click="workspaceCustomization.open('invoice')">{{ __("Columns") }}</v-btn>
+			</header>
+            <div class="retail-inline-cart__viewport">
+            <div class="retail-inline-cart__grid" :style="retailGridStyle">
+                <div class="retail-inline-cart__columns" role="row">
+                    <div v-for="column in retailColumns" :key="column.key" role="columnheader" :data-column-width-id="column.key" :data-column-reorder-id="column.key">
+                        <ColumnOrderHeader v-if="column.key !== 'data-table-expand'" :column="column" />
+                        <ColumnResizeHandle v-else :column-key="column.key" :width="column.width" :label="__('History')" />
+                    </div>
+                </div>
+			<ul class="retail-inline-cart__list">
+				<CartItemRow
+					v-for="item in items"
+					:key="item.posa_row_id"
+					presentation="retail"
+					:item="item"
+					:row-index="getItemIndex(item)"
+					:visible-columns="retailColumns"
+					:posProfile="pos_profile"
+					:isReturnInvoice="isReturnInvoice"
+					:invoiceType="invoiceType"
+					:displayCurrency="displayCurrency"
+					:formatFloat="memoizedFormatFloat"
+					:formatCurrency="memoizedFormatCurrency"
+					:currencySymbol="currencySymbol"
+					:isNumber="isNumber"
+					:isNegative="memoizedIsNegative"
+					:hideQtyDecimals="hide_qty_decimals"
+					:isRTL="isRtl"
+					:keyboard-mode="gridMode"
+					:active-row="isGridRowActive(item)"
+					:active-cell-key="activeCellKey || ''"
+					@update-qty="handleQtyUpdate"
+					@qty-edit-submitted="handleQtyEditSubmitted"
+					@minus-click="handleMinusClick"
+					@add-one="addOne"
+					@calc-uom="calcUom"
+					@update-rate="handleRateUpdate"
+					@rate-edit-submitted="(submittedItem) => handleGridEditorSubmitted(submittedItem, 'rate')"
+					@update-discount-percent="handleDiscountPercentUpdate"
+					@update-discount-amount="handleDiscountAmountUpdate"
+					@discount-percent-edit-submitted="
+						(submittedItem) => handleGridEditorSubmitted(submittedItem, 'discount_percentage')
+					"
+					@discount-amount-edit-submitted="
+						(submittedItem) => handleGridEditorSubmitted(submittedItem, 'discount_amount')
+					"
+					@open-name-dialog="openNameDialog"
+					@reset-item-name="resetItemName"
+					@toggle-offer="toggleOffer"
+					@toggle-expand="openItemHistory(item)"
+					@open-batch-serial="openBatchSerialSelector"
+					@remove-item="removeItem"
+				/>
+			</ul>
+            </div>
+            </div>
+			<div v-if="!items.length" class="retail-inline-cart__empty" role="status">
+				<span class="retail-inline-cart__empty-icon" aria-hidden="true">
+					<v-icon :icon="emptyStateIcon" size="24" />
+				</span>
+				<strong class="retail-inline-cart__empty-title">{{ emptyStateTitle }}</strong>
+				<p class="retail-inline-cart__empty-description">{{ emptyStateSubtitle }}</p>
+			</div>
+		</div>
+		<v-data-table-virtual v-else
 			ref="virtualTable"
-			:headers="responsiveHeaders"
+			v-model:sort-by="rowSortBy"
+			:headers="finalVisibleColumns"
 			:items="displayItems"
 			show-expand
 			item-value="posa_row_id"
@@ -31,6 +107,10 @@
 			:search="counterGrid ? '' : itemSearch"
 			:custom-filter="customItemFilter"
 		>
+			<template v-for="header in finalVisibleColumns.filter((column) => column.key !== 'data-table-expand')" :key="header.key" v-slot:[`header.${header.key}`]="slotProps">
+				<ColumnOrderHeader :column="slotProps.column" :get-sort-icon="slotProps.getSortIcon" />
+			</template>
+			<template #header.data-table-expand="{ column }"><ColumnResizeHandle :column-key="column.key || 'data-table-expand'" :width="column.width" :label="__('Details')" /></template>
 			<template #no-data>
 				<div class="posa-cart-empty-state">
 					<div class="posa-cart-empty-state__icon-wrap">
@@ -95,6 +175,7 @@
 			</template>
 		</v-data-table-virtual>
 
+		<span class="sr-only" role="status" aria-live="polite">{{ rowReorder.announcement.value }}</span>
 		<BatchSerialSelectionDialog
 			v-model="batchSerialDialog"
 			:item="batchSerialTarget"
@@ -107,6 +188,7 @@
 		<ItemSalesHistoryModal
 			v-model="itemHistoryDialog"
 			:item="itemHistoryTarget"
+			:rate-customer="counterGrid ? customer : undefined"
 			:pos-profile="pos_profile"
 			:invoice-type="invoiceType"
 			:is-return-invoice="isReturnInvoice"
@@ -155,13 +237,21 @@
 </template>
 
 <script setup lang="ts">
+import ColumnResizeHandle from "../../ui/ColumnResizeHandle.vue";
+import { useColumnWidths } from "../../../composables/core/useColumnWidths";
+import ColumnOrderHeader from "../../ui/ColumnOrderHeader.vue";
+import { useColumnOrder, columnOrderStorageKey } from "../../../composables/core/useColumnOrder";
 import { ref, computed, nextTick, onBeforeUnmount, onMounted, watch, getCurrentInstance } from "vue";
+import { useRowReorder } from "../../../composables/core/useRowReorder";
+import { reorderRows } from "../../../utils/rowOrder";
 import { useInvoiceStore } from "../../../stores/invoiceStore";
 import BatchSerialSelectionDialog from "./BatchSerialSelectionDialog.vue";
 import {
 	createBatchAllocationLines,
 	type BatchAllocation,
 } from "../../../composables/pos/shared/batchAllocation";
+import { workspaceCustomization } from "../../../composables/core/workspaceCustomization";
+import { getRetailCartLayout } from "../../../utils/retailCartColumns";
 import { loadItemSelectorSettings } from "../../../utils/itemSelectorSettings";
 import { logComponentRender } from "../../../utils/perf";
 import CartItemRow from "./CartItemRow.vue";
@@ -202,6 +292,7 @@ import "./items-table-styles.css";
 declare const __: (_str: string, _args?: any[]) => string;
 
 interface Props {
+	presentation?: "classic" | "retail";
 	headers?: any[];
 	expanded?: any[];
 	itemsPerPage?: number;
@@ -210,6 +301,7 @@ interface Props {
 	invoiceType?: string;
 	stock_settings?: any;
 	displayCurrency?: string;
+	customer?: string;
 	formatFloat: (_value: number, _precision?: number | string) => string;
 	formatCurrency: (_value: number, _precision?: number | string) => string;
 	currencySymbol: (_currency?: string) => string;
@@ -230,9 +322,11 @@ interface Props {
 	changePriceListRate: (_item: any) => void;
 	isNegative: (_value: any) => boolean;
 	counterGrid?: boolean;
+	preferenceUser?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+	presentation: "classic",
 	headers: () => [],
 	expanded: () => [],
 	isReturnInvoice: false,
@@ -245,6 +339,7 @@ const emit = defineEmits<{
 	"item-dropped": [val: boolean];
 	"edit-item": [item: any];
 	"batch-serial-changed": [item: any];
+	"reorder-items": [data: { rowIds: string[] }];
 }>();
 
 const { proxy } = getCurrentInstance() as any;
@@ -281,9 +376,16 @@ const { memoizedFormatFloat, memoizedFormatCurrency, clearFormatCache } = useFor
 	formatCurrency: props.formatCurrency,
 });
 
+const columnOrder = useColumnOrder(tableContainer, computed(() => props.headers || []), computed(() => columnOrderStorageKey(props.pos_profile, props.preferenceUser || "", "invoice")), { section: "invoice", label: "Invoice table" });
+const columnWidths = useColumnWidths(tableContainer, computed(() => columnOrderStorageKey(props.pos_profile, props.preferenceUser || "", "invoice")), { section: "invoice", label: "Invoice table" });
+function handleTablePointerDown(event: PointerEvent) {
+	if (columnWidths.onPointerDown(event)) return;
+	columnOrder.onPointerDown(event);
+	rowReorder.onPointerDown(event);
+}
 const responsive = useItemsTableResponsive(
 	tableContainer,
-	computed(() => props.headers || []),
+	columnOrder.headers,
 );
 const merge = useItemsTableMerge(computed(() => invoiceStore.items));
 const nameEdit = useItemsTableNameEdit();
@@ -293,16 +395,29 @@ const items = computed(() => invoiceStore.items);
 const displayItems = computed(() =>
 	props.counterGrid ? [...items.value, counterGridEntryItem] : items.value,
 );
+const rowSortBy = ref<any[]>([]);
+const rowReorder = useRowReorder(tableContainer, (drop) => {
+	const reordered = reorderRows(items.value, (item) => String(item.posa_row_id), drop.source, drop.target, drop.after, drop.visibleKeys);
+	if (!reordered) return;
+	rowSortBy.value = [];
+	emit("reorder-items", { rowIds: reordered.map((item) => String(item.posa_row_id)) });
+});
+function handleReorderOrGridKeydown(event: KeyboardEvent) {
+	if (columnWidths.onKeydown(event)) return;
+	if ((event.target as Element | null)?.closest("[data-column-reorder-key], [data-column-order-control]")) { columnOrder.onKeydown(event); return; }
+	if ((event.target as Element | null)?.closest("[data-row-reorder-key]")) { rowReorder.onKeydown(event); return; }
+	handleGridKeydown(event);
+}
 const invoice_doc = computed(() => invoiceStore.invoiceDoc || {});
 const hasItemSearch = computed(() => !!props.itemSearch?.trim());
-const emptyStateIcon = computed(() => (hasItemSearch.value ? "mdi-cart-search" : "mdi-cart-outline"));
+const emptyStateIcon = computed(() => (hasItemSearch.value ? "mdi-text-search" : "mdi-cart-outline"));
 const emptyStateTitle = computed(() =>
-	hasItemSearch.value ? __("No matching items in cart") : __("No items in cart"),
+	hasItemSearch.value ? __("No matching items in cart") : __("Your cart is empty"),
 );
 const emptyStateSubtitle = computed(() =>
 	hasItemSearch.value
 		? __("Try a different search term or clear the cart search.")
-		: __("Add items from the selector to start building this sale."),
+		: __("Scan a barcode or select an item to begin."),
 );
 
 const memoizedIsNegative = computed(() => {
@@ -327,13 +442,17 @@ const dynamicHeaderProps = computed(() => ({
 	class: `responsive-header container-${breakpoint.value}`,
 }));
 
-const finalVisibleColumns = computed(() => [...responsiveHeaders.value, DATA_TABLE_EXPAND_COLUMN]);
-const navigableGridColumnKeys = computed(() => getNavigableCartColumnKeys(finalVisibleColumns.value));
+const finalVisibleColumns = computed(() => columnWidths.apply([...responsiveHeaders.value, DATA_TABLE_EXPAND_COLUMN]));
+// Classic and Retail share the same selected columns, ordering and saved widths.
+const retailColumns = computed(() => columnWidths.apply([...columnOrder.headers.value, DATA_TABLE_EXPAND_COLUMN]));
+const retailGridStyle = computed(() => getRetailCartLayout(retailColumns.value));
+const navigableGridColumnKeys = computed(() => getNavigableCartColumnKeys(props.presentation === "retail" ? retailColumns.value : finalVisibleColumns.value));
 const gridContainerClasses = computed(() => ({
 	"posa-cart-grid-active": gridMode.value !== "inactive",
 	"posa-cart-grid-row-mode": gridMode.value === "row",
 	"posa-cart-grid-cell-mode": gridMode.value === "cell",
 	"posa-items-table-container--counter-grid": props.counterGrid,
+	"posa-items-table-container--retail": props.presentation === "retail",
 }));
 const virtualScrollConfig = computed(() => {
 	const itemCount = items.value?.length || 0;
@@ -1236,5 +1355,72 @@ defineExpose({
 .posa-items-table-container--counter-grid :deep(.posa-cart-item-row--keyboard-active > td) {
 	background: #174a70 !important;
 	color: #ffffff !important;
+}
+
+.posa-items-table-container--retail {
+	min-height: 0 !important;
+	min-width: 0 !important;
+	height: 100%;
+	box-shadow: none;
+}
+.retail-inline-cart {
+	padding: 0 10px;
+}
+.retail-inline-cart__header {
+	gap: 8px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 12px;
+	color: var(--pos-text-secondary);
+	padding: 4px 0;
+}
+.retail-inline-cart__header > span { margin-inline-start: auto; }
+.retail-inline-cart__viewport { overflow-x: auto; max-width: 100%; }
+.retail-inline-cart__grid { min-width: var(--retail-cart-min-width); }
+.retail-inline-cart__columns { display: grid; grid-template-columns: var(--retail-cart-columns); gap: 4px; align-items: center; min-height: 26px; border-bottom: 1px solid var(--pos-border); font-size: 10px; color: var(--pos-text-secondary); }
+.retail-inline-cart__columns > div { min-width: 0; position: relative; }
+.retail-inline-cart__columns :deep(.pos-column-header) { min-height: 24px; gap: 0; }
+.retail-inline-cart__columns :deep(.pos-column-header > span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.retail-inline-cart__columns :deep(.pos-column-header__grip) { display: none; }
+.pos-customization-editing .retail-inline-cart__columns :deep(.pos-column-header__grip) { display: inline-flex; }
+.retail-inline-cart__list {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+.retail-inline-cart__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 132px;
+	padding: 20px 12px;
+	text-align: center;
+	color: var(--pos-text-primary);
+}
+.retail-inline-cart__empty-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin-bottom: 2px;
+	border-radius: 50%;
+	background: var(--pos-surface-muted);
+	color: var(--pos-text-secondary);
+}
+.retail-inline-cart__empty-title {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.retail-inline-cart__empty-description {
+	max-width: 260px;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--pos-text-secondary);
 }
 </style>

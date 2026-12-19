@@ -1,3 +1,4 @@
+import { shortcutAction } from "../../../utils/registerShortcuts";
 import { resolveReturnDefaultAmount } from "../../../utils/paymentInitialization";
 import { requestSafeRefresh } from "../../../services/safeRefresh";
 
@@ -232,7 +233,7 @@ const invoiceShortcuts: Record<string, unknown> & ThisType<InvoiceShortcutsVm> =
 				return;
 			}
 
-			const key = event.key;
+			const key = shortcutAction(event.key);
 
 			if (shouldEnterInvoiceGridFromArrow(event)) {
 				const count = this.items?.length || 0;

@@ -59,7 +59,20 @@ function hasVisibleDialog() {
 		if (!(dialog instanceof HTMLElement)) {
 			return false;
 		}
-		return Boolean(dialog.offsetWidth || dialog.offsetHeight || dialog.getClientRects().length);
+		// Desk drawers can keep their full layout size while translated off screen.
+		const rect = dialog.getBoundingClientRect();
+		const viewport = document.documentElement;
+		if (
+			rect.width <= 0 ||
+			rect.height <= 0 ||
+			rect.right <= 0 ||
+			rect.bottom <= 0 ||
+			rect.left >= viewport.clientWidth ||
+			rect.top >= viewport.clientHeight
+		) {
+			return false;
+		}
+		return window.getComputedStyle(dialog).visibility === "visible";
 	});
 }
 
@@ -85,8 +98,8 @@ export function registerItemsSelectorTypeToSearch({
 			getContext() !== "pos" ||
 			activeView.value === "payment" ||
 			cameraScannerActive.value ||
-			hasVisibleDialog() ||
-			isEditableElement(document.activeElement)
+			isEditableElement(document.activeElement) ||
+			hasVisibleDialog()
 		) {
 			return;
 		}

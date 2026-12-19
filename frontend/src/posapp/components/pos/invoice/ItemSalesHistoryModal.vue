@@ -61,6 +61,19 @@
 				</div>
 			</v-card-title>
 
+			<v-alert
+				v-if="rateCustomer && item?.uom"
+				class="mx-4 mb-2"
+				variant="tonal"
+				density="compact"
+				type="info"
+				role="status"
+				data-testid="customer-last-sale-rate"
+			>
+				<strong>{{ __("Customer's Last Sale Rate") }}</strong>
+				<span class="ms-2">{{ lastSaleRateLabel }}</span>
+			</v-alert>
+
 			<v-tabs v-model="activeTab" color="primary" class="posa-item-history-tabs">
 				<v-tab
 					value="sales"
@@ -166,7 +179,7 @@
 							<span>{{ __("Loading item sales...") }}</span>
 						</div>
 						<div v-else-if="!historyRows.length" class="posa-item-history-empty">
-							<v-icon size="42" color="medium-emphasis">mdi-receipt-text-search-outline</v-icon>
+							<v-icon size="42" color="medium-emphasis">mdi-text-box-search-outline</v-icon>
 							<div class="text-subtitle-1">{{ __("No sales found for this item") }}</div>
 							<div class="text-caption text-medium-emphasis">
 								{{ __("Try changing the filters or date range.") }}
@@ -402,6 +415,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { isOffline } from "../../../../offline/index";
+import { useOnlineStatus } from "../../../composables/core/useOnlineStatus";
 import { useResponsive } from "../../../composables/core/useResponsive";
 import { useTheme } from "../../../composables/core/useTheme";
 import { canShowItemQuickEdit } from "../../../utils/itemQuickEditPermission";
@@ -417,6 +431,7 @@ interface Props {
 	invoiceType?: string;
 	isReturnInvoice?: boolean;
 	invoiceDoc?: any;
+	rateCustomer?: string;
 	hideQtyDecimals?: boolean;
 	expandedContentClasses?: string | any[] | Record<string, any>;
 	displayCurrency?: string;
@@ -475,7 +490,58 @@ const selectedHistoryIndex = ref(0);
 const reloadTimer = ref<number | null>(null);
 const invoiceDetailDialog = ref(false);
 const selectedInvoiceDetail = ref<any>(null);
-const offline = computed(() => isOffline());
+const { isOnline } = useOnlineStatus();
+const offline = computed(() => props.modelValue && (!isOnline.value || isOffline()));
+type LastSaleRate = { rate: number; currency: string; uom: string; posting_date: string };
+const lastSaleRate = ref<LastSaleRate | null>(null);
+const lastSaleRateLoading = ref(false);
+const lastSaleRateError = ref(false);
+const lastSaleRateLabel = computed(() => {
+	if (offline.value) return __("Available online");
+	if (lastSaleRateLoading.value) return __("Loading…");
+	if (lastSaleRateError.value) return __("Could not load the last sale rate");
+	if (!lastSaleRate.value) return __("No previous sale in this UOM");
+	const { rate, currency, uom, posting_date } = lastSaleRate.value;
+	return `${currency} ${props.formatFloat(Number(rate))} / ${uom} · ${posting_date}`;
+});
+
+watch(
+	() => [
+		props.modelValue,
+		props.rateCustomer,
+		props.item?.item_code,
+		props.item?.uom,
+		props.posProfile?.name,
+		offline.value,
+	] as const,
+	async ([open, customer, itemCode, uom, profile, isOfflineNow], _, onCleanup) => {
+		let active = true;
+		onCleanup(() => {
+			active = false;
+		});
+		lastSaleRate.value = null;
+		lastSaleRateError.value = false;
+		lastSaleRateLoading.value = false;
+		if (!open || !customer || !itemCode || !uom || !profile || isOfflineNow) return;
+
+		lastSaleRateLoading.value = true;
+		try {
+			const { message } = await frappe.call({
+				method: "posawesome.posawesome.api.items.get_customer_last_sale_rate",
+				args: { customer, item_code: itemCode, uom, pos_profile: profile },
+			});
+			if (active) lastSaleRate.value = message ?? null;
+		} catch (error) {
+			if (active) {
+				console.error("Error loading customer last sale rate:", error);
+				lastSaleRateError.value = true;
+			}
+		} finally {
+			if (active) lastSaleRateLoading.value = false;
+		}
+	},
+	{ immediate: true },
+);
 const canUpdateItem = computed(() => canShowItemQuickEdit(props.posProfile));
 const activeKeyboardKey = ref("");
 const activeKeyboardTarget = ref<HTMLElement | null>(null);

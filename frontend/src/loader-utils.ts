@@ -1,5 +1,13 @@
 const DEFAULT_POSAPP_BASE_PATH = "/app/posapp";
 
+/** Frappe v15 /app and v16 Desk shells must retain the same POS subroute. */
+export function resolvePosAppBasePath(pathname: string): string {
+	const match = pathname.match(
+		/^(\/(?:app\/posapp|desk\/(?:[^/]+\/)?posapp))(?:\/|$)/i,
+	);
+	return match?.[1]?.toLowerCase() || DEFAULT_POSAPP_BASE_PATH;
+}
+
 function trimTrailingSlash(path: string): string {
 	if (!path) {
 		return path;
@@ -21,7 +29,11 @@ function resolvePosAppPathMatch(pathname: string, basePath: string) {
 		return null;
 	}
 
-	const normalizedBasePath = trimTrailingSlash(basePath);
+	const normalizedBasePath = trimTrailingSlash(
+		basePath === DEFAULT_POSAPP_BASE_PATH
+			? resolvePosAppBasePath(pathname)
+			: basePath,
+	);
 	const matcher = new RegExp(
 		`^${escapeRegex(normalizedBasePath)}(?:(/.*))?$`,
 		"i",
@@ -60,7 +72,10 @@ export function resolvePosAppNormalizedPath(
 }
 
 export function resolvePosAppRouteFullPath(
-	locationLike: { pathname?: string; search?: string; hash?: string } | null | undefined,
+	locationLike:
+		| { pathname?: string; search?: string; hash?: string }
+		| null
+		| undefined,
 	basePath = DEFAULT_POSAPP_BASE_PATH,
 ): string | null {
 	const pathname = locationLike?.pathname || "";
@@ -75,7 +90,10 @@ export function resolvePosAppRouteFullPath(
 }
 
 export function buildPosAppRecoveryLocation(
-	locationLike: { pathname?: string; search?: string; hash?: string } | null | undefined,
+	locationLike:
+		| { pathname?: string; search?: string; hash?: string }
+		| null
+		| undefined,
 	param: string,
 	token: string | number = Date.now(),
 	basePath = DEFAULT_POSAPP_BASE_PATH,

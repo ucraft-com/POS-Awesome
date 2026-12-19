@@ -331,8 +331,12 @@ export function getLastSyncTotals() {
 export async function syncOfflineInvoices() {
 	if (getInvoiceOutboxMode() === "coordinator") {
 		const result = await syncInvoiceOutboxResource(
-			async (method, args = {}) => {
-				const response = await frappe.call({ method, args });
+			async (method, args = {}, options) => {
+				const response = await frappe.call({
+					method,
+					args,
+					...options,
+				});
 				return typeof response?.message === "undefined"
 					? response || {}
 					: response.message;
@@ -396,8 +400,10 @@ export async function syncOfflineInvoices() {
 					);
 				const response = await frappe.call({
 					method: "posawesome.posawesome.api.offline_sync.invoices.submit_invoice_outbox_entry",
+					silent: true,
 					args: {
-						client_request_id: queuedInvoice.invoice.posa_client_request_id,
+						client_request_id:
+							queuedInvoice.invoice.posa_client_request_id,
 						invoice: queuedInvoice.invoice,
 						data: queuedInvoice.data,
 					},

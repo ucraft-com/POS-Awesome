@@ -29,20 +29,39 @@
 					</div>
 				</div>
 
+				<p v-if="suggestions.length" class="mb-3">
+					{{ __("At or below the reorder level, suggested units cover the target less stock on hand and inbound orders. Review before purchasing.") }}
+				</p>
+				<div v-if="selected.length" class="mb-3">
+					<v-btn variant="tonal" @click="review = !review">
+						{{ review ? __("All suggestions") : __("Review selected lines") }} · {{ selected.length }}
+					</v-btn>
+					<v-btn variant="text" @click="selected = []">{{ __("Clear selection") }}</v-btn>
+					<p v-if="review">{{ __("Review only. No purchase orders have been created.") }}</p>
+				</div>
 				<div v-if="suggestions.length" class="list-stack">
 					<InsightRow
-						v-for="row in suggestions"
-						:key="`reorder-${row.item_code}`"
+						v-for="row in visibleRows"
+						:key="`reorder-${row.warehouse}-${row.item_code}`"
 						:title="row.item_name || row.item_code || '-'"
 					>
+						<template #title>
+							<label class="d-flex align-center ga-2">
+								<input v-model="selected" type="checkbox" :value="row" />
+								{{ row.item_name || row.item_code }}
+							</label>
+						</template>
 						<template #value>
 							<v-chip size="x-small" :color="urgencyColor(row.urgency)" variant="flat">
 								{{ urgencyLabel(row.urgency) }}
 							</v-chip>
 						</template>
 						<template #meta>
-							{{ row.item_code }} . {{ __("Current") }}:
+							{{ row.warehouse }} · {{ row.item_code }} ({{ row.stock_uom }}) · {{ __("Current") }}:
 							{{ formatQuantity(Number(row.current_qty || 0)) }} .
+							{{ __("On order") }}: {{ formatQuantity(Number(row.inbound_qty || 0)) }} ·
+							{{ __("Reorder level") }}: {{ formatQuantity(Number(row.reorder_level || 0)) }} ·
+							{{ __("Target") }}: {{ formatQuantity(Number(row.target_stock || 0)) }} ·
 							{{ __("Suggested") }}:
 							{{ formatQuantity(Number(row.suggested_qty || 0)) }}
 						</template>
@@ -66,12 +85,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
 import EmptyState from "./EmptyState.vue";
 import InsightRow from "./InsightRow.vue";
 
 type DashboardRow = Record<string, any>;
 
-defineProps<{
+const props = defineProps<{
 	rangeLabel: string;
 	summary: DashboardRow;
 	suggestions: DashboardRow[];
@@ -81,6 +101,12 @@ defineProps<{
 	urgencyLabel: (value?: string) => string;
 	urgencyColor: (value?: string) => string;
 }>();
+
+const selected = ref<DashboardRow[]>([]);
+const review = ref(false);
+const visibleRows = computed(() => review.value ? selected.value : props.suggestions);
+watch(() => props.suggestions, () => { selected.value = []; });
+watch(selected, (rows) => { if (!rows.length) review.value = false; });
 
 const __ = (value: string) => (window.__ ? window.__(value) : value);
 </script>

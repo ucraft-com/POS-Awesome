@@ -68,7 +68,7 @@ function getPrecacheUrls(version, assets = {}) {
 }
 
 function isPosRoute(pathname) {
-	return /^\/(?:app|desk)\/posapp(?:\/|$)/.test(pathname);
+	return /^\/(?:app|desk(?:\/[^/]+)?)\/posapp(?:\/|$)/.test(pathname);
 }
 
 function deskAssetUrls(html) {
@@ -622,7 +622,7 @@ self.addEventListener("fetch", (event) => {
 					if (appShell && currentDeskRoot) {
 						const [, requestedRoot] = url.pathname.split("/");
 						if (requestedRoot !== currentDeskRoot) {
-							url.pathname = url.pathname.replace(/^\/[^/]+/, `/${currentDeskRoot}`);
+							url.pathname = url.pathname.replace(/^\/desk\/[^/]+\/posapp(?=\/|$)/, "/desk/posapp").replace(/^\/[^/]+/, `/${currentDeskRoot}`);
 							return Response.redirect(url.href);
 						}
 						return appShell;

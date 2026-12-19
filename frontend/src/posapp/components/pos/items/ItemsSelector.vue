@@ -1,13 +1,17 @@
 <template>
 	<div
+		ref="selectorReorderRoot"
 		class="items-selector-shell"
 		:class="{ 'items-selector-shell--counter-dialog': presentation === 'counter-grid-dialog' }"
 		:style="responsiveStyles"
 		:data-search-ready-query="counterSearchReadyQuery || undefined"
 		:data-search-pending="counterSearchPending ? 'true' : 'false'"
 		:data-alternate-mode="alternateMode ? 'true' : 'false'"
-		@keydown.capture="handleSelectorKeydownCapture"
+		@keydown.capture="handleReorderOrSelectorKeydown"
+		@pointerdown.capture="selectorRowReorder.onPointerDown"
 	>
+		<v-alert v-if="selectorRowOrder.error.value" type="warning" density="compact">{{ __(selectorRowOrder.error.value) }}</v-alert>
+		<span class="sr-only" role="status" aria-live="polite">{{ selectorRowReorder.announcement.value }}</span>
 		<ScanErrorDialog
 			v-model="scanErrorDialog"
 			:message="scanErrorMessage"
@@ -66,6 +70,7 @@
 						@open-new-item="openNewItemDialog"
 						@toggle-settings="toggleItemSettings"
 						@reload-items="forceReloadItems"
+						:variant="isRetailPresentation ? 'retail' : 'classic'"
 						ref="itemHeader"
 					/>
 					<div
@@ -88,6 +93,16 @@
 							:aria-label="__('Loading alternate items')"
 						/>
 					</div>
+					<RetailItemFilters
+						v-if="isRetailPresentation && !alternateMode"
+						v-model="item_group"
+						v-model:items-view="items_view"
+						:items-group="items_group"
+						:group-counts="retailGroupCounts"
+						:total-count="retailTotalCount"
+						:active-price-list="active_price_list"
+						:show-price-list="parseBooleanSetting(pos_profile.posa_enable_price_list_dropdown)"
+					/>
 				</v-card>
 
 				<ItemSettingsDialog
@@ -120,6 +135,7 @@
 								:include-zero-stock="alternateMode || pharmacyIncludeZeroStock"
 								:highlighted-item-code="itemSelection.highlightedItemCode?.value || ''"
 								:pos-profile="pos_profile"
+								:preference-user="currentCashier?.user || ''"
 								:selected-currency="selected_currency"
 								:currency-symbol="currencySymbol"
 								:format-currency="memoizedFormatCurrency"
@@ -178,6 +194,8 @@
 								:format-number="memoizedFormatNumber"
 								:rate-precision="ratePrecision"
 								:is-negative="isNegative"
+								:variant="isRetailPresentation ? 'retail' : 'classic'"
+								:cart-qty-by-code="isRetailPresentation ? retailCartQtyByCode : undefined"
 								:no-items-title="__('No items found')"
 								:no-items-subtitle="__('Try adjusting your search or filters')"
 								:clear-search-label="__('Clear Search')"
@@ -195,6 +213,7 @@
 								:header-props="headerProps"
 								:context="context"
 								:pos-profile="pos_profile"
+								:preference-user="currentCashier?.user || ''"
 								:selected-currency="selected_currency"
 								:selected-exchange-rate="selected_exchange_rate"
 								:selected-conversion-rate="selected_conversion_rate"
@@ -236,8 +255,18 @@
 				</div>
 			</v-expand-transition>
 		</v-card>
+		<div v-if="isRetailPresentation" class="retail-items-footer" data-testid="retail-items-footer">
+			<button type="button" class="retail-link-btn" @click="uiStore.setActiveView('offers')">
+				<v-icon icon="mdi-tag-outline" size="18" />
+				{{ offersCount }} {{ __("Offers") }}
+			</button>
+			<button type="button" class="retail-link-btn" @click="uiStore.setActiveView('coupons')">
+				<v-icon icon="mdi-ticket-percent-outline" size="18" />
+				{{ couponsCount }} {{ __("Coupons") }}
+			</button>
+		</div>
 		<ItemActionToolbar
-			v-if="presentation !== 'counter-grid-dialog'"
+			v-else-if="presentation !== 'counter-grid-dialog'"
 			v-model="item_group"
 			:items-group="items_group"
 			v-model:items-view="items_view"
@@ -273,6 +302,9 @@
 </template>
 
 <script setup lang="ts">
+import { resolveCounterGridSearchResults } from "../../../utils/counterGridDirectEntry";
+import { useRowReorder } from "../../../composables/core/useRowReorder";
+import { useSelectorRowOrder } from "../../../composables/pos/items/useSelectorRowOrder";
 import {
 	getCurrentInstance,
 	onMounted,
@@ -293,6 +325,7 @@ import ItemActionToolbar from "./ItemActionToolbar.vue";
 import ItemSettingsDialog from "./ItemSettingsDialog.vue";
 import ItemHeader from "./ItemHeader.vue";
 import ItemsSelectorCards from "./ItemsSelectorCards.vue";
+import RetailItemFilters from "./RetailItemFilters.vue";
 import ItemsSelectorTable from "./ItemsSelectorTable.vue";
 import PharmacyItemSearchTable from "./PharmacyItemSearchTable.vue";
 import NewItemDialog from "./NewItemDialog.vue";
@@ -346,7 +379,6 @@ import { useEmployeeStore } from "../../../stores/employeeStore";
 
 import { parseBooleanSetting, shouldBlockSaleForStock } from "../../../utils/stock";
 import { shouldFocusCartQtyAfterItemAdd } from "../../../utils/cartFocusSettings";
-import { resolveCounterGridDirectEntry } from "../../../utils/counterGridDirectEntry";
 import { createItemSearchFocusClearGuard } from "../../../utils/itemSearchFocusClearGuard";
 import {
 	getPharmacyItemResultId,
@@ -461,7 +493,7 @@ const {
 // 2. Local State & Settings
 const search_input = ref("");
 const first_search = ref("");
-const items_view = ref("list");
+const items_view = ref<"card" | "list">("list");
 const itemsPerPage = ref(50);
 const clearingSearch = ref(false);
 const isDragging = ref(false);
@@ -528,6 +560,48 @@ const usesLimitSearch = computed(() =>
 const { stockSettings: stock_settings_ref } = storeToRefs(uiStore);
 const stock_settings = computed(() => stock_settings_ref.value || {});
 const items_group = computed(() => itemsIntegration.items_group.value || []);
+
+// --- Retail presentation (display only; selection logic is shared) ---
+const isRetailPresentation = computed(() => props.presentation === "retail");
+const retailCatalog = computed(() => {
+	const source = (itemsIntegration as any).items?.value;
+	return Array.isArray(source) ? source : [];
+});
+const retailGroupCounts = computed(() => {
+	const counts: Record<string, number> = {};
+	if (!isRetailPresentation.value) return counts;
+	for (const item of retailCatalog.value) {
+		const group = item?.item_group;
+		if (group) counts[group] = (counts[group] || 0) + 1;
+	}
+	return counts;
+});
+const retailTotalCount = computed(() => retailCatalog.value.length);
+const retailCartQtyByCode = computed(() => {
+	const quantities: Record<string, number> = {};
+	if (!isRetailPresentation.value) return quantities;
+	const lines = (invoiceStore as any).items;
+	for (const line of Array.isArray(lines) ? lines : []) {
+		const code = line?.item_code;
+		if (!code) continue;
+		quantities[code] = (quantities[code] || 0) + (Number(line.qty) || 0);
+	}
+	return quantities;
+});
+watch(
+	[
+		() => props.presentation,
+		() => pos_profile.value.name,
+		() => parseBooleanSetting(pos_profile.value.posa_default_card_view),
+	],
+	([presentation, , useCardView]) => {
+		items_view.value =
+			presentation === "retail" || (presentation === "classic" && useCardView)
+				? "card"
+				: "list";
+	},
+	{ immediate: true },
+);
 const offersCount = computed(() => uiStore.offersCount || 0);
 const couponsCount = computed(() => uiStore.couponsCount || 0);
 // selected_currency is now a local ref synced via eventBus
@@ -570,19 +644,33 @@ const {
 	syncedItemsCount = ref(0),
 } = itemsIntegration;
 
+const selectorReorderRoot = ref<HTMLElement | null>(null);
+const itemsTable = ref<any>(null);
+const selectorRowScope = computed(() => pos_profile.value?.name ? `posawesome:selector-row-order:v1:${JSON.stringify([currentCashier.value?.user || window.frappe?.session?.user || "", pos_profile.value.name, pos_profile.value.warehouse || "", props.context])}` : "");
+const selectorRowOrder = useSelectorRowOrder(selectorRowScope);
+const selectorRowReorder = useRowReorder(selectorReorderRoot, (drop) => {
+	selectorRowOrder.move(activeResultItems.value, drop.source, drop.target, drop.after, drop.visibleKeys);
+	itemsTable.value?.clearSort?.();
+});
+watch(selectorRowScope, () => selectorRowReorder.cancel());
+function handleReorderOrSelectorKeydown(event: KeyboardEvent) {
+	if ((event.target as Element | null)?.closest("[data-column-reorder-key], [data-column-order-control], [data-column-width-key]")) return;
+	if ((event.target as Element | null)?.closest("[data-row-reorder-key]")) { selectorRowReorder.onKeydown(event); return; }
+	handleSelectorKeydownCapture(event);
+}
 const displayedItems = computed(() => {
 	const baseItems = Array.isArray(filteredItems.value) ? filteredItems.value : [];
 	const rawTerm = first_search.value;
 	const term = (typeof rawTerm === "string" ? rawTerm : "").trim().toLowerCase();
 	const searchAlreadyApplied = term.length >= 3 && filteredItemsSearchTerm.value === term;
-	return filterAndPaginate(baseItems, {
+	return selectorRowOrder.apply(filterAndPaginate(baseItems, {
 		searchTerm: term,
 		searchAlreadyApplied,
 		hideZeroRate: hide_zero_rate_items.value,
 		hideVariants: pos_profile.value?.posa_hide_variants_items,
 		onlyBarcode: showOnlyBarcodeItemsRef.value,
 		limit: enable_custom_items_per_page.value ? items_per_page.value : itemsPerPage.value,
-	});
+	}));
 });
 
 // Item reloads (notably after a customer/price-list change) replace the
@@ -630,7 +718,7 @@ const alternateDisplayItems = computed(
 		})) as any[],
 );
 const activeResultItems = computed(() =>
-	alternateMode.value ? alternateDisplayItems.value : selectableDisplayedItems.value,
+	alternateMode.value ? selectorRowOrder.apply(alternateDisplayItems.value) : selectableDisplayedItems.value,
 );
 const alternateHeaderDetail = computed(() => {
 	const requested = alternates.response.value?.requested_item;
@@ -929,6 +1017,7 @@ const {
 	scheduleCardMetricsUpdate,
 	onListScroll: handleListScroll,
 } = useItemSelectorLayout({
+	presentation: () => props.presentation,
 	resizeDebounce: 100,
 	loadVisibleItems: () => itemsLoader.loadVisibleItems(),
 });
@@ -1083,10 +1172,11 @@ const tryDirectCounterGridEntry = async (rawQuery: unknown) => {
 		return { handled: false, reason: "not-ready" };
 	}
 
-	const resolution = resolveCounterGridDirectEntry(rawQuery, {
-		getItemByCode: itemsIntegration.getItemByCode,
-		getItemByBarcode: itemsIntegration.getItemByBarcode,
-	});
+	let resolution = itemsIntegration.resolveCounterGridEntry(rawQuery);
+	if (resolution.kind === "dialog" && resolution.reason === "not-found") {
+		const results = await itemsIntegration.search_onchange(String(rawQuery || "").trim());
+		resolution = resolveCounterGridSearchResults(rawQuery, results);
+	}
 	if (resolution.kind !== "direct") {
 		return { handled: false, reason: resolution.reason };
 	}
@@ -1701,11 +1791,17 @@ const {
 	isNegative,
 	headerProps,
 	getItemRowClass,
-	getItemRowProps,
+	getItemRowProps: getBaseItemRowProps,
 } = useItemsSelectorDisplayBindings({
 	itemDisplay,
 	itemSelection,
 });
+
+const getItemRowProps = (data: any) => {
+	const base = getBaseItemRowProps(data);
+	const item = data?.item?.raw || data?.item || data?.internalItem?.raw || data;
+	return { ...base, "data-row-reorder-id": String(item?.item_code || "") };
+};
 
 const {
 	scannerLocked,

@@ -2,7 +2,7 @@
 
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import ItemHeader from "../src/posapp/components/pos/items/ItemHeader.vue";
 
@@ -19,13 +19,16 @@ const VColStub = defineComponent({
 });
 
 const VBtnStub = defineComponent({
-	setup(_, { attrs, slots }) {
+	inheritAttrs: false,
+	emits: ["click"],
+	setup(_, { attrs, emit, slots }) {
 		return () =>
 			h(
 				"button",
 				{
 					...attrs,
 					type: "button",
+					onClick: (event: MouseEvent) => emit("click", event),
 				},
 				slots.default?.(),
 			);
@@ -165,11 +168,13 @@ describe("ItemHeader", () => {
 	});
 
 	it("offers New Item from the sales item-search tools", async () => {
+		const openNewItem = vi.fn();
 		const wrapper = mount(ItemHeader, {
 			props: {
 				searchInput: "",
 				qtyInput: 1,
 				context: "pos",
+				onOpenNewItem: openNewItem,
 				posProfile: {
 					posa_input_qty: false,
 					posa_enable_camera_scanning: false,
@@ -192,10 +197,9 @@ describe("ItemHeader", () => {
 		});
 
 		await wrapper.get('[aria-label="Show search tools"]').trigger("click");
-		const newItemButton = wrapper.findAll("button").find((button) => button.text().includes("New Item"));
-
-		expect(newItemButton).toBeDefined();
-		await newItemButton?.trigger("click");
-		expect(wrapper.emitted("open-new-item")).toHaveLength(1);
+		const newItemButton = wrapper.getComponent('[data-test="open-new-item"]');
+		expect(newItemButton.text()).toBe("New Item");
+		await newItemButton.trigger("click");
+		expect(openNewItem).toHaveBeenCalledOnce();
 	});
 });
