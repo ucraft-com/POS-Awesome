@@ -2,6 +2,109 @@
 
 All notable changes.
 
+Release 15.37.0 — December 19, 2026
+### ✨ Features
+- add continuous workspace resizing and live layout controls 
+- customize invoice button order and column layout 
+- add inline mini receipt item previews (invoice-management)
+- add recovery, readiness policies and cashier cart handover (offline)
+- add safe refresh and pending receipt reprint (offline)
+- configure cashier access duration per POS profile (offline)
+- recover scoped carts after browser restart (offline)
+- support cashier PIN switching and preserve sale timestamps (offline)
+- add adjustable table column widths (pos)
+- add authorized read-only settings center and v16 workspace routing (pos)
+- add card drag-and-drop and mouse resizing (pos)
+- add company-scoped customer credit summary (pos)
+- add customer invoice history shortcut and sales new item action (pos)
+- add customizable responsive invoice cards (pos)
+- add drag-and-drop column ordering (pos)
+- add profile-controlled selling price list selection (pos)
+- backfill typed layout settings and mirror authorized profile saves (pos)
+- edit Retail cart cards inline using POS Profile settings (pos)
+- enable selector and invoice row drag ordering (pos)
+- migrate catalog and performance settings with reviewed numeric edits (pos)
+- migrate customer settings and review credit and partial payments together (pos)
+- migrate five printing switches and review them alongside layout settings (pos)
+- migrate offline and recovery settings and verify disconnected restarts (pos)
+- migrate payment controls and scope cash and currency choices to the profile (pos)
+- migrate returns and order controls and align return dates with server policy (pos)
+- migrate sales permissions, discount limits and below-cost policies (pos)
+- migrate stock and barcode settings and validate camera modes (pos)
+- port PR 3167 layout and fixes without rebranding (pos)
+- refresh layout at idle and restore v16 Desk routes after offline restart (pos)
+- resolve linked layout settings for checkout and scoped offline openings (pos)
+- restrict manual price lists by POS Profile (pos)
+- review and save six profile layout switches with revision checks (pos)
+- review quantity and new-line switches and audit layout migration inputs (pos)
+- share Classic column controls with compact Retail cart (pos)
+- unify workspace customization with preview and apply (pos)
+_Total: 35 changes_
+
+### 🐞 Bug Fixes
+- encoding issues on offline reload 
+- let signed-in cashiers create their first PIN at a locked till 
+- Offline Startup Issue 
+- pos app stuck on 67 percent in offline loading 
+- preserve hidden customer name when native summary is unavailable 
+- preserve unavailable customer balances and isolate cached scopes 
+- wrong disabled state of button 
+- restore v15 setup and offline smoke checks (ci)
+- preserve counted amounts and resolve tender currency (closing)
+- support Frappe 15 and 16 count syntax (invoice-preview)
+- explain cache protection with zero pending invoices (offline)
+- preserve sync scope and format recovery notifications (offline)
+- align header cards and stack customer fields (pos)
+- compact counter headers and resolve uncached barcodes directly (pos)
+- compact Retail checkout to show more cart rows (pos)
+- defer below-cost supervisor approval until submission (pos)
+- flag missing rates without blocking price list switches (pos)
+- handle delayed safe refresh without false errors (pos)
+- keep wrapped invoice cards compact (pos)
+- preserve checkout across retail and wholesale layouts (pos)
+- preserve purchase receipt line quantities and scope (pos)
+- print discounted tax on raw receipts (pos)
+- reprice cart on price list switch and preserve overrides (pos)
+- resume cold catalog when server comes online (pos)
+- scroll invoice items below visible header cards (pos)
+- show all eligible price lists when no filter is configured (pos)
+- show credit due date and verify cashier collections (pos)
+- show offline replay conflicts in Invoice Sync (pos)
+- support credit summary on earlier ERPNext v16 (pos)
+- widen customer selection and keep Retail items on one line (pos)
+- wrap invoice controls to available card width (pos)
+- fail fast to browser when QZ printer is unavailable (printing)
+- authorize critical POS write paths (security)
+- harden printer and print paths (security)
+- expose printer profile settings (ui)
+- keep qz tray setup visible (ui)
+_Total: 36 changes_
+
+### 📝 Docs
+- add synthetic desktop and mobile first-PIN evidence 
+- record complete local POS inventory and audit findings 
+- show synthetic desktop and mobile balance regression evidence 
+- update generated API reference [skip ci] 
+- update generated API reference [skip ci] 
+- update generated API reference [skip ci] 
+- update generated API reference [skip ci] 
+- consolidate checkout review in the v16 roadmap (pos)
+- map settings ownership and design unified settings center (pos)
+- record checkout timings on a 1000-item catalog (pos)
+- record remaining physical receipt printer check (pos)
+- verify automatic split tender remainder (pos)
+_Total: 12 changes_
+
+### 🧰 Maintenance
+- remove custom printer profiles (printing)
+_Total: 1 changes_
+
+— Changelog auto-generated by semantic-release. Thanks to all contributors! 🙌
+
+# Changelog
+
+All notable changes.
+
 Release 15.36.0 — September 23, 2026
 ### ✨ Features
 - add combined item exchange receipt printing (pos)
